@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Ναυμαχία</title>
+<style>
+.nv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+.nv .side{gap:10px}
+.sea{position:relative;flex:none;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:1;
+  border:5px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:9px;
+  background:linear-gradient(180deg,rgba(30,84,140,.62),rgba(10,44,92,.68)),var(--wdark) center/cover,#12233f;
+  box-shadow:0 0 0 1px #6f3d19,0 10px 22px rgba(50,20,0,.4),inset 0 4px 10px rgba(0,0,0,.5)}
+.sea.big{width:min(calc(100vw - 28px),calc(100vh - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}
+@supports (height:100dvh){.sea.big{width:min(calc(100vw - 28px),calc(100dvh - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}}
+.sea.small{width:132px;border-width:4px}
+.sea .c{position:relative;border:0;padding:0;margin:0;background:none;box-shadow:inset -1px -1px 0 rgba(4,12,30,.55),inset 1px 1px 0 rgba(170,205,255,.07)}
+.sea.aim .c:not(:disabled){cursor:crosshair}
+.sea .c.miss::after{content:"";position:absolute;inset:35%;border-radius:50%;background:rgba(232,242,255,.8);z-index:3}
+.sea .c.hit::after{content:"";position:absolute;inset:20%;border-radius:50%;z-index:3;background:radial-gradient(circle at 35% 30%,#ffc0aa,#e8502f 55%,#8a2214);box-shadow:0 0 9px rgba(255,100,60,.85)}
+.sea .c.last::after{animation:pop .3s ease-out}
+.ship{position:absolute;z-index:2;pointer-events:none}
+.ship::before{content:"";position:absolute;inset:11%;border-radius:999px;border:2px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);
+  background:linear-gradient(180deg,rgba(255,240,210,.22),rgba(120,60,20,.14)),var(--wblock) center/cover,var(--face);box-shadow:0 2px 4px rgba(0,0,0,.5)}
+.ship.h::before{inset:11% 1.5%}
+.ship.v::before{inset:1.5% 11%}
+.ship.sunk::before{filter:saturate(.35) brightness(.55)}
+.ship.drag{pointer-events:auto;touch-action:none;cursor:grab}
+.ship.moving{z-index:5;opacity:.9}
+.ship.bad::before{background:#c0392b;border-color:#e88;filter:none}
+.under{flex:none;width:100%;max-width:520px;display:flex;align-items:center;justify-content:center;gap:14px;min-height:132px}
+.fleet{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px;font-weight:800;font-size:14px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.fleet .bar{display:flex;gap:2px}
+.fleet .bar i{width:13px;height:13px;border-radius:3px;background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 1px 0 rgba(60,25,5,.5)}
+.fleet .bar.sunk i{background:#de4b31;opacity:.75}
+.own{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:13px;color:var(--soft)}
+.under .btn{height:52px;font-size:18px}
+.ov.solid{background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(60,25,5,.35) 100%),var(--wbg) 0 0/320px 640px,var(--bgc);-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
+</style>
+</head>
+<body class="game">
+<div class="nv">
+  <div class="side">
+    <header class="top">
+      <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+      <h1 class="gold">Ναυμαχία</h1>
+      <button class="rb" id="new" aria-label="Νέα παρτίδα"></button>
+    </header>
+    <div class="seg" role="group" aria-label="Αντίπαλος"><button data-m="2p">2 παίκτες</button><button data-m="ai">Με το κινητό</button></div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <div class="sea big" id="main"></div>
+  <div class="under" id="under"></div>
+</div>
+<div class="ov solid" id="passOv" role="dialog" aria-modal="true"><div class="card">
+  <h2 class="gold" id="passT"></h2><p id="passP"></p>
+  <div class="row"><button class="btn" id="passGo"></button></div>
+</div></div>
+<div class="ov" id="endOv" role="dialog" aria-modal="true"><div class="card">
+  <h2 class="gold" id="endT"></h2><p id="endP"></p>
+  <div class="row"><button class="btn" id="endAgain">Ξανά</button></div>
+  <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+</div></div>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, haptic } = Hub;
+const $ = s => document.querySelector(s);
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const N = 10, SHIPS = [5, 4, 3, 3, 2], TOTAL = SHIPS.reduce((a, b) => a + b, 0);
+const rnd = n => (Math.random() * n) | 0;
+const cellsOf = sh => Array.from({ length: sh.len }, (_, k) => (sh.r + (sh.v ? k : 0)) * N + sh.c + (sh.v ? 0 : k));
+const inside = sh => sh.r >= 0 && sh.c >= 0 && (sh.v ? sh.r + sh.len <= N && sh.c < N : sh.c + sh.len <= N && sh.r < N);
+function fits(fleet, sh, skip) {
+  if (!inside(sh)) return false;
+  const occ = new Set();
+  fleet.forEach((o, i) => { if (i !== skip) cellsOf(o).forEach(k => occ.add(k)); });
+  return cellsOf(sh).every(k => !occ.has(k));
+}
+function randomFleet() {
+  const f = [];
+  for (const len of SHIPS) for (;;) {
+    const v = Math.random() < .5, sh = { len, v, r: rnd(v ? N - len + 1 : N), c: rnd(v ? N : N - len + 1) };
+    if (fits(f, sh, -1)) { f.push(sh); break; }
+  }
+  return f;
+}
+const validFleet = f => Array.isArray(f) && f.length === SHIPS.length && f.every((o, i) => o && o.len === SHIPS[i] && Number.isInteger(o.r) && Number.isInteger(o.c) && fits(f, o, i));
+const validShots = a => Array.isArray(a) && a.length === N * N && a.every(v => v === 0 || v === 1 || v === 2);
+
+const KEY = 'hub.nav';
+const sv = store.get(KEY, {}) || {};
+const okW = w => Array.isArray(w) && w.length === 2 && w.every(Number.isInteger);
+const wins = { '2p': okW(sv.wins && sv.wins['2p']) ? sv.wins['2p'] : [0, 0], ai: okW(sv.wins && sv.wins.ai) ? sv.wins.ai : [0, 0] };
+let mode = sv.mode === '2p' ? '2p' : 'ai';
+let first = sv.first === 1 ? 1 : 0;
+let s = null, timer = 0;
+const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : ['Παίκτης 1', 'Παίκτης 2'];
+const persist = () => store.set(KEY, { mode, wins, first, s: s && s.phase !== 'over' ? { ...s, lock: false } : null });
+// s.shots[p] = οι βολές του παίκτη p πάνω στον στόλο του αντιπάλου (0 τίποτα, 1 άστοχη, 2 χτύπημα)
+const isSunk = (owner, sh) => cellsOf(sh).every(k => s.shots[1 - owner][k] === 2);
+const allSunk = owner => s.fleets[owner].every(sh => isSunk(owner, sh));
+const aiTurn = () => mode === 'ai' && s.phase === 'battle' && s.who === 1;
+
+function fresh() {
+  clearTimeout(timer);
+  $('#endOv').classList.remove('show');
+  s = { phase: 'place', who: 0, fleets: [randomFleet(), randomFleet()], shots: [Array(N * N).fill(0), Array(N * N).fill(0)], msg: '', pass: null, last: -1, lock: false };
+  persist(); render();
+}
+
+/* ---------- Σχεδίαση ---------- */
+function drawSea(el, o) {                           // o: { fleet, shots, showShips, onCell, drag, owner, last }
+  el.textContent = '';
+  for (let i = 0; i < N * N; i++) {
+    const c = document.createElement(o.onCell ? 'button' : 'div');
+    const v = o.shots ? o.shots[i] : 0;
+    c.className = 'c' + (v === 1 ? ' miss' : v === 2 ? ' hit' : '') + (i === o.last ? ' last' : '');
+    if (o.onCell) {
+      c.setAttribute('aria-label', `Γραμμή ${((i / N) | 0) + 1}, στήλη ${i % N + 1}`);
+      c.disabled = !!v || !o.active;
+      c.addEventListener('click', () => o.onCell(i));
+    }
+    el.appendChild(c);
+  }
+  o.fleet.forEach((sh, idx) => {
+    const sunk = o.shots ? cellsOf(sh).every(k => o.shots[k] === 2) : false;
+    if (!o.showShips && !sunk) return;
+    const d = document.createElement('div');
+    d.className = 'ship ' + (sh.v ? 'v' : 'h') + (sunk ? ' sunk' : '') + (o.drag ? ' drag' : '');
+    d.style.left = sh.c * 10 + '%'; d.style.top = sh.r * 10 + '%';
+    d.style.width = (sh.v ? 1 : sh.len) * 10 + '%'; d.style.height = (sh.v ? sh.len : 1) * 10 + '%';
+    if (o.drag) d.addEventListener('pointerdown', e => startDrag(e, idx, d, el));
+    el.appendChild(d);
+  });
+}
+function render() {
+  const nm = names(), main = $('#main'), under = $('#under');
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  const pass = s.pass;
+  $('#passOv').classList.toggle('show', !!pass);
+  if (pass) { $('#passT').textContent = `Δώσε το κινητό στον ${nm[pass.to]}`; $('#passP').textContent = pass.text || ''; $('#passGo').textContent = `Είμαι ο ${nm[pass.to]}`; }
+  under.textContent = '';
+  if (s.phase === 'place') {
+    const p = s.who;
+    $('#status').textContent = (mode === 'ai' ? 'Στήσε τα πλοία σου' : `${nm[p]}: στήσε τα πλοία σου`) + '. Σύρε για μετακίνηση, πάτα για γύρισμα.';
+    main.className = 'sea big';
+    drawSea(main, { fleet: s.fleets[p], showShips: true, drag: true });
+    const mk = (txt, cls, fn) => { const b = document.createElement('button'); b.className = 'btn' + cls; b.textContent = txt; b.addEventListener('click', fn); under.appendChild(b); };
+    mk('Τυχαία', ' sec', () => { s.fleets[p] = randomFleet(); sfx.tap(); persist(); render(); });
+    mk('Έτοιμος', '', ready);
+    return;
+  }
+  const over = s.phase === 'over';
+  const viewer = mode === 'ai' ? 0 : (over ? s.winner : s.who), foe = 1 - viewer;
+  $('#status').textContent = over ? '' : (s.msg || (mode === 'ai' ? (s.who === 0 ? 'Ρίξε στα νερά του κινητού' : 'Το κινητό ρίχνει...') : `${nm[s.who]}: ρίξε στα νερά του αντιπάλου`));
+  main.className = 'sea big aim';
+  drawSea(main, { fleet: s.fleets[foe], shots: s.shots[viewer], showShips: over, onCell: i => shoot(viewer, i), active: !over && !s.lock && !pass && s.who === viewer, last: s.who === viewer ? s.last : -1 });
+  const own = document.createElement('div'); own.className = 'own';
+  const small = document.createElement('div'); small.className = 'sea small';
+  drawSea(small, { fleet: s.fleets[viewer], shots: s.shots[foe], showShips: true, last: s.who !== viewer ? s.last : -1 });
+  const cap = document.createElement('span'); cap.textContent = mode === 'ai' ? 'Τα πλοία σου' : `Πλοία: ${nm[viewer]}`;
+  own.append(small, cap);
+  const fl = document.createElement('div'); fl.className = 'fleet';
+  const t = document.createElement('span'); t.textContent = 'Πλοία αντιπάλου'; fl.appendChild(t);
+  s.fleets[foe].forEach(sh => { const b = document.createElement('div'); b.className = 'bar' + (isSunk(foe, sh) ? ' sunk' : ''); for (let k = 0; k < sh.len; k++) b.appendChild(document.createElement('i')); fl.appendChild(b); });
+  const left = s.fleets[foe].filter(sh => !isSunk(foe, sh)).length;
+  const t2 = document.createElement('span'); t2.textContent = `Απομένουν ${left} από ${SHIPS.length}`; fl.appendChild(t2);
+  under.append(own, fl);
+}
+
+/* ---------- Στήσιμο: σύρσιμο και γύρισμα ---------- */
+function startDrag(e, idx, el, sea) {
+  if (s.phase !== 'place') return;
+  e.preventDefault();
+  const fleet = s.fleets[s.who], sh = fleet[idx];
+  const cs = sea.clientWidth / N, x0 = e.clientX, y0 = e.clientY;
+  let moved = false, cand = { ...sh };
+  try { el.setPointerCapture(e.pointerId); } catch (err) {}
+  el.classList.add('moving');
+  const move = ev => {
+    if (Math.hypot(ev.clientX - x0, ev.clientY - y0) > 8) moved = true;
+    const r = Math.max(0, Math.min(N - (sh.v ? sh.len : 1), sh.r + Math.round((ev.clientY - y0) / cs)));
+    const c = Math.max(0, Math.min(N - (sh.v ? 1 : sh.len), sh.c + Math.round((ev.clientX - x0) / cs)));
+    cand = { ...sh, r, c };
+    el.style.left = c * 10 + '%'; el.style.top = r * 10 + '%';
+    el.classList.toggle('bad', !fits(fleet, cand, idx));
+  };
+  const up = () => {
+    el.removeEventListener('pointermove', move); el.removeEventListener('pointerup', up); el.removeEventListener('pointercancel', up);
+    if (!moved) rotate(idx);
+    else if (fits(fleet, cand, idx)) { fleet[idx] = cand; sfx.place(); }
+    else { sfx.tap(); toast('Εκεί δεν χωράει'); }
+    persist(); render();
+  };
+  el.addEventListener('pointermove', move); el.addEventListener('pointerup', up); el.addEventListener('pointercancel', up);
+}
+function rotate(idx) {
+  const fleet = s.fleets[s.who], sh = fleet[idx];
+  for (let back = 0; back < sh.len; back++) {       // γύρνα γύρω από την αρχή του· αν δεν χωράει, τράβα το λίγο πίσω
+    const t = { ...sh, v: !sh.v };
+    if (t.v) t.r = sh.r - back; else t.c = sh.c - back;
+    t.r = Math.max(0, Math.min(N - (t.v ? t.len : 1), t.r)); t.c = Math.max(0, Math.min(N - (t.v ? 1 : t.len), t.c));
+    if (fits(fleet, t, idx)) { fleet[idx] = t; sfx.tap(); return true; }
+  }
+  toast('Δεν χωράει να γυρίσει εδώ'); return false;
+}
+function ready() {
+  sfx.tap();
+  if (mode === 'ai') { s.fleets[1] = randomFleet(); s.phase = 'battle'; s.who = first; s.msg = ''; }
+  else if (s.who === 0) { s.who = 1; s.pass = { to: 1, text: 'Σειρά σου να στήσεις τα πλοία σου.' }; }
+  else { s.phase = 'battle'; s.who = first; s.msg = ''; s.pass = { to: first, text: 'Τα πλοία στήθηκαν. Ξεκινάς πρώτος.' }; }
+  persist(); render();
+  if (aiTurn()) aiLater();
+}
+
+/* ---------- Μάχη ---------- */
+function shoot(p, i) {
+  if (s.phase !== 'battle' || s.lock || s.pass || s.who !== p || s.shots[p][i]) return;
+  const nm = names(), foe = 1 - p, ship = s.fleets[foe].find(o => cellsOf(o).includes(i));
+  s.shots[p][i] = ship ? 2 : 1; s.last = i;
+  const me = mode === 'ai' && p === 0, phone = mode === 'ai' && p === 1;
+  if (ship) {
+    haptic();
+    const sunk = isSunk(foe, ship);
+    if (sunk) sfx.good(); else sfx.place();
+    s.msg = phone ? (sunk ? `Το κινητό βύθισε το πλοίο σου των ${ship.len}!` : 'Το κινητό σε χτύπησε και ξαναρίχνει...')
+                  : (sunk ? `Βύθισες το πλοίο των ${ship.len}! Ξαναρίξε.` : 'Χτύπημα! Ξαναρίξε.');
+    if (allSunk(foe)) { finish(p); return; }
+    persist(); render();
+    if (aiTurn()) aiLater();
+  } else {
+    sfx.tap();
+    s.msg = phone ? 'Το κινητό αστόχησε.' : 'Άστοχη!';
+    s.lock = true; render();
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      s.lock = false; s.who = foe; s.last = -1; s.msg = '';
+      if (mode === '2p') s.pass = { to: foe, text: `Ο ${nm[p]} αστόχησε. Σειρά σου.` };
+      persist(); render();
+      if (aiTurn()) aiLater();
+    }, me ? 800 : 1000);
+  }
+}
+function finish(p) {
+  const nm = names();
+  s.phase = 'over'; s.winner = p; s.lock = false; s.pass = null;
+  wins[mode][p]++; first = 1 - first;
+  persist(); render();
+  const hits = s.shots[1 - p].filter(v => v === 2).length;
+  $('#endT').textContent = mode === 'ai' ? (p === 0 ? 'Κέρδισες!' : 'Κέρδισε το κινητό') : `Νίκησε ο ${nm[p]}!`;
+  $('#endP').textContent = `Βυθίστηκε όλος ο στόλος. Ο αντίπαλος είχε ${hits} από ${TOTAL} χτυπήματα.\nΝίκες: ${nm[0]} ${wins[mode][0]}, ${nm[1]} ${wins[mode][1]}`;
+  clearTimeout(timer);
+  timer = setTimeout(() => { if (mode === 'ai' && p === 1) sfx.lose(); else sfx.win(); $('#endOv').classList.add('show'); }, 1000);
+}
+// Το κινητό: μετράει για κάθε τετράγωνο πόσες τοποθετήσεις των πλοίων που απομένουν το καλύπτουν
+// και προτιμά όσες περνάνε από χτυπήματα που δεν έχουν βυθιστεί ακόμα.
+function aiPick() {
+  const my = s.shots[1], fleet = s.fleets[0], dead = new Set(), remaining = [];
+  fleet.forEach(o => { if (isSunk(0, o)) cellsOf(o).forEach(k => dead.add(k)); else remaining.push(o.len); });
+  let open = 0; for (let i = 0; i < N * N; i++) if (my[i] === 2 && !dead.has(i)) open++;
+  const w = new Float64Array(N * N);
+  for (const len of remaining) for (const v of [false, true]) {
+    for (let r = 0; r < (v ? N - len + 1 : N); r++) for (let c = 0; c < (v ? N : N - len + 1); c++) {
+      const cs = cellsOf({ len, v, r, c });
+      let h = 0, bad = false;
+      for (const k of cs) { if (my[k] === 1 || dead.has(k)) { bad = true; break; } if (my[k] === 2) h++; }
+      if (bad || (open && !h)) continue;
+      const wt = h ? 25 * h * h : 1;
+      for (const k of cs) if (!my[k]) w[k] += wt;
+    }
+  }
+  let best = -1, pick = [];
+  for (let i = 0; i < N * N; i++) {
+    if (my[i]) continue;
+    const v = w[i] * (open ? 1 : 0.8 + Math.random() * 0.4);      // στο ψάξιμο λίγη τύχη, για να μην παίζει πάντα ίδια
+    if (v > best) { best = v; pick = [i]; } else if (v === best) pick.push(i);
+  }
+  return pick[rnd(pick.length)];
+}
+function aiLater() { clearTimeout(timer); timer = setTimeout(() => { if (aiTurn() && !s.lock) shoot(1, aiPick()); }, 850); }
+
+$('#passGo').addEventListener('click', () => { s.pass = null; sfx.tap(); persist(); render(); });
+$('#endAgain').addEventListener('click', fresh);
+$('#new').addEventListener('click', () => { sfx.tap(); fresh(); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== mode) { mode = b.dataset.m; sfx.tap(); fresh(); } }));
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+const o = sv.s;
+if (o && ['place', 'battle'].includes(o.phase) && (o.who === 0 || o.who === 1) && Array.isArray(o.fleets) && o.fleets.length === 2 && o.fleets.every(validFleet)
+    && Array.isArray(o.shots) && o.shots.length === 2 && o.shots.every(validShots)) {
+  s = { phase: o.phase, who: o.who, fleets: o.fleets, shots: o.shots, msg: '', pass: null, last: -1, lock: false };
+  // με δύο παίκτες, όταν ξανανοίγει η εφαρμογή ζητάει πρώτα να πάρει το κινητό αυτός που παίζει
+  if (mode === '2p' && !(s.phase === 'place' && s.who === 0)) s.pass = { to: s.who, text: 'Η παρτίδα συνεχίζεται.' };
+  render();
+  if (aiTurn()) aiLater();
+} else fresh();
+if (location.hash === '#test') window.__n = {
+  get: () => ({ s: JSON.parse(JSON.stringify(s)), mode, wins: JSON.parse(JSON.stringify(wins)), first }),
+  set: (ns, m) => { clearTimeout(timer); if (m) mode = m; s = { msg: '', pass: null, last: -1, lock: false, ...JSON.parse(JSON.stringify(ns)) }; $('#endOv').classList.remove('show'); persist(); render(); if (aiTurn()) aiLater(); },
+  shoot, ready, rotate, aiPick, cellsOf, fits, randomFleet, validFleet, setFirst: v => { first = v; },
+};
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

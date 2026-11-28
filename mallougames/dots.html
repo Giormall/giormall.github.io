@@ -1,0 +1,121 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Κουκκίδες</title>
+<style>
+.dg{position:absolute;inset:9%}
+.dots .bx{position:absolute;width:20%;height:20%;display:grid;place-items:center;font-weight:900;font-size:clamp(14px,5vw,24px);color:rgba(255,255,255,.9);text-shadow:0 1px 2px rgba(0,0,0,.5)}
+.dots .bx.o1{background:rgba(246,215,155,.38);color:#fff3d2}
+.dots .bx.o2{background:rgba(222,75,49,.45)}
+.dots .bx.new{animation:pop .3s ease-out}
+.dots .ln{position:absolute;z-index:2}
+.dots .ln.h{width:20%;height:34px;transform:translateY(-50%)}
+.dots .ln.v{height:20%;width:34px;transform:translateX(-50%)}
+.dots .ln::before{content:"";position:absolute;border-radius:4px;background:rgba(255,230,180,.13)}
+.dots .ln.h::before{left:7px;right:7px;top:50%;height:7px;margin-top:-3.5px}
+.dots .ln.v::before{top:7px;bottom:7px;left:50%;width:7px;margin-left:-3.5px}
+.dots .ln.l1::before{background:var(--p0);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.dots .ln.l2::before{background:var(--p1);box-shadow:0 1px 3px rgba(0,0,0,.5)}
+.dots .ln.new::before{animation:pulse .5s ease-in-out 3 alternate}
+.dots .dot{position:absolute;z-index:3;width:13px;height:13px;margin:-6.5px 0 0 -6.5px;border-radius:50%;pointer-events:none;
+  background:radial-gradient(circle at 35% 30%,#fff3d2,#e3a96c 60%,#9a5b27);box-shadow:0 1px 2px rgba(0,0,0,.6)}
+</style>
+</head>
+<body>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const N = 5;                                        // 5x5 κουτάκια, 6x6 κουκκίδες
+// Οριζόντιες γραμμές h[r*N + c] (r: 0..N, c: 0..N-1), κάθετες v[r*(N+1) + c] (r: 0..N-1, c: 0..N)
+const sides = (s, r, c) => (s.h[r * N + c] ? 1 : 0) + (s.h[(r + 1) * N + c] ? 1 : 0) + (s.v[r * (N + 1) + c] ? 1 : 0) + (s.v[r * (N + 1) + c + 1] ? 1 : 0);
+function boxesOf(m) {                               // τα κουτάκια που ακουμπάει μια γραμμή
+  const out = [];
+  if (m.t === 'h') { const r = (m.i / N) | 0, c = m.i % N; if (r > 0) out.push([r - 1, c]); if (r < N) out.push([r, c]); }
+  else { const r = (m.i / (N + 1)) | 0, c = m.i % (N + 1); if (c > 0) out.push([r, c - 1]); if (c < N) out.push([r, c]); }
+  return out;
+}
+function moves(s) {
+  const out = [];
+  s.h.forEach((v, i) => { if (!v) out.push({ t: 'h', i }); });
+  s.v.forEach((v, i) => { if (!v) out.push({ t: 'v', i }); });
+  return out;
+}
+function play(s, m) {
+  if (s[m.t][m.i]) return;
+  s[m.t][m.i] = s.turn + 1;
+  let got = 0; s.newBoxes = [];
+  for (const [r, c] of boxesOf(m)) if (!s.own[r * N + c] && sides(s, r, c) === 4) { s.own[r * N + c] = s.turn + 1; s.newBoxes.push(r * N + c); got++; }
+  s.last = m; s.again = got > 0;
+  if (!got) s.turn = 1 - s.turn;                    // όποιος κλείνει κουτάκι ξαναπαίζει
+}
+const count = s => { let a = 0, b = 0; for (const v of s.own) { if (v === 1) a++; else if (v === 2) b++; } return [a, b]; };
+const clone = s => JSON.parse(JSON.stringify(s));
+const closes = (s, m) => boxesOf(m).filter(([r, c]) => sides(s, r, c) === 3).length;
+const givesAway = (s, m) => boxesOf(m).some(([r, c]) => sides(s, r, c) === 2);
+function greedyLoss(s, m) {                         // πόσα κουτάκια μαζεύει ο αντίπαλος αν παίξω εδώ
+  const t = clone(s); play(t, m);
+  let n = 0;
+  for (;;) { const k = moves(t).find(x => closes(t, x) > 0); if (!k) break; n += closes(t, k); play(t, k); }
+  return n;
+}
+const rnd = a => a[(Math.random() * a.length) | 0];
+Hub.duel({
+  id: 'dots', title: 'Κουκκίδες', ratio: 1, aiDelay: 550, endDelay: 700,
+  newState: first => ({ h: Array((N + 1) * N).fill(0), v: Array(N * (N + 1)).fill(0), own: Array(N * N).fill(0), turn: first, last: null, again: false, newBoxes: [] }),
+  play,
+  result(s) { if (s.own.some(v => !v)) return null; const [a, b] = count(s); return { winner: a === b ? -1 : a > b ? 0 : 1 }; },
+  scores: count,
+  note: (s, nm) => s.again ? `${nm[s.turn]}: κουτάκι, ξανά!` : '',
+  ai(s) {
+    const all = moves(s);
+    const take = all.filter(m => closes(s, m) > 0);
+    if (take.length) return rnd(take);
+    const safe = all.filter(m => !givesAway(s, m));
+    if (safe.length) return rnd(safe);
+    let best = Infinity, pick = [];
+    for (const m of all) { const v = greedyLoss(s, m); if (v < best) { best = v; pick = [m]; } else if (v === best) pick.push(m); }
+    return rnd(pick);
+  },
+  draw(el, s, api) {
+    el.className = 'gboard dots'; el.textContent = '';
+    const g = document.createElement('div'); g.className = 'dg'; el.appendChild(g);
+    const pct = k => (k * 100 / N) + '%';
+    s.own.forEach((v, k) => {
+      if (!v) return;
+      const d = document.createElement('div');
+      d.className = 'bx o' + v + (s.newBoxes && s.newBoxes.includes(k) ? ' new' : '');
+      d.style.left = pct(k % N); d.style.top = pct((k / N) | 0); d.textContent = v;
+      g.appendChild(d);
+    });
+    const line = (t, i, r, c) => {
+      const v = s[t][i], b = document.createElement('button');
+      b.className = 'ln ' + t + (v ? ' l' + v : '') + (s.last && s.last.t === t && s.last.i === i ? ' new' : '');
+      b.style.left = pct(c); b.style.top = pct(r);
+      b.setAttribute('aria-label', (t === 'h' ? 'Οριζόντια' : 'Κάθετη') + ` γραμμή ${r + 1}, ${c + 1}`);
+      b.disabled = !!v || !api.can;
+      b.addEventListener('click', () => api.move({ t, i }));
+      g.appendChild(b);
+    };
+    for (let r = 0; r <= N; r++) for (let c = 0; c < N; c++) line('h', r * N + c, r, c);
+    for (let r = 0; r < N; r++) for (let c = 0; c <= N; c++) line('v', r * (N + 1) + c, r, c);
+    for (let r = 0; r <= N; r++) for (let c = 0; c <= N; c++) { const d = document.createElement('i'); d.className = 'dot'; d.style.left = pct(c); d.style.top = pct(r); g.appendChild(d); }
+  },
+});
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,1316 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<title>Τουβλάκια</title>
+<style>
+/* VOICE: ζεστό, ξύλινο, ήσυχο παιχνίδι για διάλειμμα
+   IDEA: ξύλινο κουτί-παζλ: σκούρο σκαλισμένο ταμπλό, ανοιχτά ξύλινα τουβλάκια με λοξοτμημένες άκρες
+   PICTURE: το ταμπλό, μεγάλο, στο κέντρο
+   COLOUR/TYPE: καρυδί φόντο, σκούρο ταμπλό, μελί τουβλάκια, χρυσό σκορ με καφέ περίγραμμα· SF Pro Rounded βαριά
+   LAYOUT: ρεκόρ και ρυθμίσεις πάνω, σκορ, ταμπλό, 3 κομμάτια ελεύθερα από κάτω */
+:root{
+  --wbg:none; --wdark:none; --wblock:none; --bgc:#93582f; --frT:#8d5528; --frS:#b0723f; --frB:#e1ad75;
+  --face:#e3a96c; --bvT:#f8d6a2; --bvL:#efbf85; --bvR:#bf7e43; --bvB:#9a5b27;
+  --ink:#fff6dc; --brown:#6e3a15; --brown2:#4d260c;
+  --cell:42px; --pad:3px; --rim:6px; --B:350px; --bv:3px; --tw:350px; --th:130px;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;overflow:hidden;overscroll-behavior:none;background:var(--bgc)}
+body{
+  position:fixed;inset:0;color:var(--ink);font-family:var(--font);
+  -webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none;
+  background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(60,25,5,.35) 100%),var(--wbg) 0 0/320px 640px,var(--bgc);
+}
+
+#app{
+  position:absolute;inset:0;display:grid;justify-content:center;
+  padding:calc(env(safe-area-inset-top) + 6px) calc(env(safe-area-inset-right) + 16px)
+          calc(env(safe-area-inset-bottom) + 10px) calc(env(safe-area-inset-left) + 16px);
+  grid-template-columns:var(--B);
+  grid-template-rows:56px minmax(90px,1fr) var(--B) var(--th) minmax(0,.35fr);
+  grid-template-areas:"top" "score" "board" "tray" ".";
+  row-gap:14px;
+}
+body.land #app{
+  grid-template-columns:minmax(140px,1fr) var(--B) var(--tw) minmax(0,.35fr);
+  grid-template-rows:52px 1fr;
+  grid-template-areas:"top top top top" "score board tray .";
+  column-gap:20px;align-items:center;
+}
+
+/* ---- Χρυσά γράμματα με καφέ περίγραμμα ---- */
+.gold{
+  font-weight:900;font-variant-numeric:tabular-nums;line-height:1;
+  background:linear-gradient(180deg,#fffef6 0%,#fff3c4 45%,#ffd256 62%,#f4b329 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(1.5px 0 0 var(--brown)) drop-shadow(-1.5px 0 0 var(--brown)) drop-shadow(0 1.5px 0 var(--brown))
+         drop-shadow(0 -1.5px 0 var(--brown)) drop-shadow(0 3px 0 var(--brown2)) drop-shadow(0 5px 6px rgba(40,15,0,.35));
+}
+.top{grid-area:top;display:flex;align-items:center;justify-content:space-between}
+.best{display:flex;align-items:center;gap:7px;font-size:25px;padding-left:2px}
+.best svg{width:32px;height:26px;flex:none;filter:drop-shadow(0 2px 0 var(--brown2)) drop-shadow(0 3px 4px rgba(40,15,0,.3))}
+.tools{display:flex;gap:10px;align-items:center}
+#gear,.rb{position:relative;width:46px;height:46px;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,#a8693a 0%,#8a5128 70%,#7a4520 100%);
+  box-shadow:0 0 0 3px #6d3c19,0 0 0 4.5px rgba(255,214,160,.25),inset 0 2px 3px rgba(255,220,170,.35),inset 0 -3px 4px rgba(50,20,0,.45),0 4px 8px rgba(40,15,0,.35)}
+#gear:active,.rb:active{transform:scale(.93)}
+#gear svg{width:26px;height:26px;fill:#4a230b;filter:drop-shadow(0 1px 0 rgba(255,210,160,.35))}
+.rb svg{width:25px;height:25px;fill:none;stroke:#4a230b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,210,160,.35))}
+.rb:disabled{opacity:.4;filter:saturate(.4);cursor:default}
+.rb:disabled:active{transform:none}
+.cnt{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;display:grid;place-items:center;
+  font:900 12px/1 var(--font);color:#5a2c0e;background:linear-gradient(180deg,#fff3c4,#f4b329);box-shadow:0 0 0 2px #6d3c19}
+
+.score{grid-area:score;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;min-height:0}
+/* ---- Παιχνίδι για δύο ---- */
+.duo{display:none;gap:12px;width:100%}
+body.two .duo{display:flex}
+body.two #score,body.two .best,body.two #undoBtn,body.two #hintBtn,body.two #combo{display:none}
+body.two .top{justify-content:flex-end}
+.pl{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 6px;border-radius:16px;background:rgba(50,20,2,.25);
+  box-shadow:inset 0 2px 4px rgba(40,15,0,.3);opacity:.55;transition:opacity .2s,transform .2s,box-shadow .2s}
+.pl.on{opacity:1;transform:scale(1.04);box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9),0 6px 14px rgba(40,15,0,.35)}
+.pn{font-weight:800;font-size:15px;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2)}
+.pl b{font-size:34px;padding:2px 6px}
+.pl small{font-weight:800;font-size:12px;color:#ffe27a;visibility:hidden}
+.pl.on small{visibility:visible}
+.banner{display:none;font-size:20px;padding:0 6px;text-align:center}
+.combo{display:none;align-items:center;gap:8px;padding:5px 12px 5px 14px;border-radius:99px;font-weight:900;font-size:17px;color:#ffe27a;
+  background:rgba(60,25,5,.35);box-shadow:inset 0 0 0 1.5px rgba(255,214,110,.55);text-shadow:0 1px 0 var(--brown2)}
+.combo.on{display:inline-flex}
+.combo.up{animation:bump .35s ease-out}
+.combo i{width:8px;height:8px;border-radius:50%;background:#ffd24f;box-shadow:0 0 6px rgba(255,210,80,.9)}
+.combo i.off{background:rgba(255,230,180,.25);box-shadow:none}
+.banner.on{display:block;animation:bump .35s ease-out}
+#score{font-size:clamp(44px,14vw,60px);letter-spacing:-1px;padding:6px 8px}
+#score.bump{animation:bump .3s ease-out}
+@keyframes bump{40%{transform:scale(1.08)}}
+body.land #score{font-size:60px}
+
+/* ---- Ταμπλό: σκούρο ξύλο, λεπτές γραμμές, ξύλινο πλαίσιο ---- */
+#board{
+  grid-area:board;position:relative;width:var(--B);height:var(--B);padding:var(--pad);
+  display:grid;grid-template-columns:repeat(8,var(--cell));grid-auto-rows:var(--cell);gap:0;
+  border:var(--rim) solid;border-color:var(--frT) var(--frS) var(--frB) var(--frS);border-radius:7px;
+  background:var(--wdark) center/cover,#2f170a;
+  box-shadow:0 0 0 1px #6f3d19,0 12px 26px rgba(50,20,0,.45),inset 0 0 0 1px rgba(0,0,0,.5),inset 0 4px 10px rgba(0,0,0,.55);
+}
+.cell{position:relative;box-shadow:inset -1px -1px 0 rgba(12,5,1,.75),inset 1px 1px 0 rgba(255,190,130,.05)}
+/* Κάθε κουτάκι έχει ένα πραγματικό στοιχείο-τουβλάκι (.b). Όταν είναι άδειο κρύβεται με display:none,
+   ώστε το iPhone να το σβήνει πάντα από την οθόνη (με ::before + opacity έμεναν «φαντάσματα»). */
+.b{position:absolute;inset:0}
+.b[hidden]{display:none!important}
+[hidden]{display:none!important}
+
+/* Ξύλινο τουβλάκι: πρόσοψη με νερά + λοξοτμημένες άκρες (borders δίνουν τις διαγώνιες γωνίες) */
+.b,.wb{
+  border:var(--bv) solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:2px;
+  background:linear-gradient(180deg,rgba(255,240,210,.18),rgba(255,240,210,0) 45%,rgba(120,60,20,.12)),var(--wblock) center/cover,var(--face);
+  background-clip:padding-box;
+}
+.b.g{opacity:.42}
+.b.w{opacity:1;filter:brightness(1.18) saturate(1.15);box-shadow:0 0 12px rgba(255,214,110,.9);z-index:1;
+  animation:glow .65s ease-in-out infinite alternate}
+@keyframes glow{to{filter:brightness(1.35) saturate(1.2)}}
+.b.p{animation:pop .24s cubic-bezier(.3,1.7,.5,1)}
+@keyframes pop{0%{transform:scale(.8)}100%{transform:scale(1)}}
+.b.x{z-index:2;animation:shatter .42s cubic-bezier(.5,0,.8,.2) both;animation-delay:var(--d,0ms)}
+@keyframes shatter{
+  0%{transform:scale(1)}
+  30%{transform:scale(1.12);filter:brightness(1.5);box-shadow:0 0 18px rgba(255,225,140,1)}
+  100%{transform:scale(.1) rotate(30deg);opacity:0;filter:brightness(1.5)}
+}
+.b.d{filter:saturate(.15) brightness(.62);transition:filter .35s ease;transition-delay:var(--d,0ms)}
+
+/* ---- Κομμάτια από κάτω (χωρίς βάση, με σκιά όπως πάνω σε ξύλο) ---- */
+#tray{grid-area:tray;display:flex;width:var(--tw);height:var(--th)}
+body.land #tray{flex-direction:column}
+.slot{flex:1;display:flex;align-items:center;justify-content:center;min-width:0;min-height:0;cursor:grab}
+.pc{position:relative;flex:none;filter:drop-shadow(3px 4px 0 rgba(70,32,8,.42));transition:opacity .25s,filter .25s}
+.pc .wb{position:absolute}
+.pc.dim{opacity:.42;filter:saturate(0) brightness(.85) drop-shadow(3px 4px 0 rgba(70,32,8,.3))}
+.pc.lifted{visibility:hidden}
+.b.h{opacity:.7;outline:2.5px solid rgba(255,222,110,.95);outline-offset:-2px;box-shadow:0 0 14px rgba(255,214,90,1);z-index:1;animation:hintp .75s ease-in-out infinite alternate}
+@keyframes hintp{to{opacity:.95;box-shadow:0 0 18px rgba(255,214,90,1)}}
+.pc.hint{transform:scale(1.15);filter:drop-shadow(0 0 6px rgba(255,225,130,1)) drop-shadow(3px 4px 0 rgba(70,32,8,.42));transition:transform .2s}
+.pc.new{animation:deal .42s cubic-bezier(.3,1.5,.5,1) both;animation-delay:var(--dd,0ms)}
+@keyframes deal{0%{transform:translateY(26px) scale(.5);opacity:0}100%{transform:none;opacity:1}}
+#drag{position:fixed;left:0;top:0;z-index:40;pointer-events:none;display:none;transform-origin:0 0;will-change:transform}
+#drag .pc{filter:drop-shadow(5px 9px 0 rgba(60,25,5,.35))}
+#fx{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:45}
+
+.pop,.praise{position:absolute;z-index:6;pointer-events:none;white-space:nowrap;font-weight:900;color:#fff7de;
+  text-shadow:2px 0 0 var(--brown),-2px 0 0 var(--brown),0 2px 0 var(--brown),0 -2px 0 var(--brown),
+              1.5px 1.5px 0 var(--brown),-1.5px -1.5px 0 var(--brown),1.5px -1.5px 0 var(--brown),-1.5px 1.5px 0 var(--brown),
+              0 4px 0 var(--brown2),0 6px 10px rgba(40,15,0,.45)}
+.pop{font-size:calc(var(--cell) * .78);animation:popup .95s ease-out forwards}
+@keyframes popup{
+  0%{opacity:0;transform:translate(-50%,-30%) scale(.7)}
+  15%{opacity:1;transform:translate(-50%,-50%) scale(1.12)}
+  100%{opacity:0;transform:translate(-50%,-140%) scale(1)}
+}
+.praise{left:50%;top:50%;z-index:7;font-size:calc(var(--cell) * 1);color:#ffe27a;text-align:center;line-height:1.15;white-space:pre;
+  animation:praise 1.15s cubic-bezier(.2,1.4,.4,1) forwards}
+@keyframes praise{
+  0%{opacity:0;transform:translate(-50%,-50%) scale(.45)}
+  18%{opacity:1;transform:translate(-50%,-50%) scale(1.1)}
+  32%{transform:translate(-50%,-50%) scale(1)}
+  78%{opacity:1}
+  100%{opacity:0;transform:translate(-50%,-75%) scale(1)}
+}
+
+/* ---- Παράθυρα σε ξύλινο ύφος ---- */
+.ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:rgba(45,18,2,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);
+  opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.show{opacity:1;pointer-events:auto}
+.card{width:min(100%,340px);text-align:center;border-radius:20px;padding:26px 22px 22px;color:#fff3d6;
+  border:5px solid;border-color:#e1ad75 #b0723f #7d4720 #b0723f;
+  background:linear-gradient(180deg,rgba(255,230,190,.12),rgba(60,25,5,.15)),var(--wbg) 0 0/320px 640px,#9a5d33;
+  box-shadow:0 24px 60px rgba(30,10,0,.6),inset 0 2px 8px rgba(255,220,170,.15);
+  transform:translateY(24px) scale(.96);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+.ov.show .card{transform:none}
+.card h2{margin:0 0 6px;font-size:26px}
+.card p{margin:6px 0 0;font-size:16px;line-height:1.4;font-weight:600;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2)}
+.lbl{font-size:16px;font-weight:800;margin-top:14px;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2)}
+.big{font-size:64px;margin:6px 0 2px}
+.rec{display:none;margin:12px auto 0;padding:6px 14px;border-radius:99px;width:max-content;
+  background:rgba(60,25,5,.35);color:#ffe27a;font-weight:900;font-size:16px;box-shadow:inset 0 0 0 1.5px rgba(255,214,110,.6)}
+.rec.on{display:block;animation:hit 1.2s ease-out .3s}
+.note{margin-top:12px;font-size:15px;font-weight:700;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2)}
+@keyframes hit{25%{transform:scale(1.15)}}
+.row{display:flex;gap:10px;margin-top:20px}
+.btn{flex:1;height:56px;border:4px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:12px;cursor:pointer;
+  font:inherit;font-size:19px;font-weight:900;color:#5a2c0e;text-shadow:0 1px 0 rgba(255,235,200,.6);
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);
+  background-clip:padding-box;box-shadow:0 4px 0 rgba(60,25,5,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(60,25,5,.35)}
+.btn.sec{filter:brightness(.82) saturate(1.05)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:16px;padding:12px 14px;border-radius:14px;
+  background:rgba(50,20,2,.28);box-shadow:inset 0 2px 4px rgba(40,15,0,.35);font-size:18px;font-weight:800;text-shadow:0 1px 0 var(--brown2)}
+.tog{position:relative;width:58px;height:34px;border-radius:99px;border:0;padding:0;cursor:pointer;flex:none;
+  background:#5a2e12;box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;
+  background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .2s}
+.tog.on{background:#7fae3f}
+.tog.on::after{transform:translateX(24px)}
+@media (prefers-reduced-motion:reduce){.b.w{animation:none}}
+</style>
+</head>
+<body>
+<div id="app">
+  <div class="top">
+    <div class="best" aria-label="Ρεκόρ">
+      <svg viewBox="0 0 40 32" aria-hidden="true">
+        <defs><linearGradient id="cg" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff6c8"/><stop offset=".55" stop-color="#ffd24f"/><stop offset="1" stop-color="#e7a320"/></linearGradient></defs>
+        <path d="M4 10l8 7 8-12 8 12 8-7-3 16H7z" fill="url(#cg)" stroke="#6e3a15" stroke-width="2.2" stroke-linejoin="round"/>
+        <rect x="6.5" y="27" width="27" height="4" rx="1.5" fill="url(#cg)" stroke="#6e3a15" stroke-width="2"/>
+        <circle cx="4" cy="9" r="2.4" fill="url(#cg)" stroke="#6e3a15" stroke-width="1.6"/><circle cx="20" cy="4" r="2.4" fill="url(#cg)" stroke="#6e3a15" stroke-width="1.6"/><circle cx="36" cy="9" r="2.4" fill="url(#cg)" stroke="#6e3a15" stroke-width="1.6"/>
+      </svg>
+      <span class="gold" id="best">0</span>
+    </div>
+    <div class="tools">
+    <button class="rb" id="undoBtn" aria-label="Αναίρεση τελευταίας κίνησης" disabled>
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 14L4 9l5-5"/><path d="M4 9h10.5a5.5 5.5 0 0 1 0 11H11"/></svg>
+    </button>
+    <button class="rb" id="hintBtn" aria-label="Βοήθεια">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z" fill="rgba(255,226,140,.55)"/></svg>
+      <span class="cnt" id="hintCnt">3</span>
+    </button>
+    <button id="gear" aria-label="Ρυθμίσεις">
+      <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
+    </button>
+    </div>
+  </div>
+  <div class="score"><div id="score" class="gold" aria-live="polite">0</div><div id="combo" class="combo" aria-live="polite"></div><div id="banner" class="banner gold" aria-live="polite"></div>
+    <div id="duoBar" class="duo">
+      <div class="pl" id="pl0"><span class="pn">Παίκτης 1</span><b class="gold" id="ps0">0</b><small>Σειρά σου</small></div>
+      <div class="pl" id="pl1"><span class="pn">Παίκτης 2</span><b class="gold" id="ps1">0</b><small>Σειρά σου</small></div>
+    </div></div>
+  <div id="board"></div>
+  <div id="tray">
+    <div class="slot" data-i="0"></div>
+    <div class="slot" data-i="1"></div>
+    <div class="slot" data-i="2"></div>
+  </div>
+</div>
+<div id="drag"></div>
+<canvas id="fx"></canvas>
+
+<div id="overOv" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 class="gold" id="ovTitle">Δεν χωράει άλλο</h2>
+    <div id="rec" class="rec">Νέο ρεκόρ!</div>
+    <div class="lbl" id="ovLbl">Σκορ</div>
+    <div class="big gold" id="ovScore">0</div>
+    <div class="lbl" id="ovBestRow">Ρεκόρ: <span id="ovBest">0</span></div>
+    <div class="note" id="duoNote" hidden></div>
+    <div class="note" id="noSol" hidden>Αυτή η τριάδα δεν χωρούσε με κανέναν τρόπο.</div>
+    <div class="row" id="undoRow"><button class="btn" id="undoOver">Αναίρεση τελευταίας κίνησης</button></div>
+    <div class="row" id="howRow"><button class="btn sec" id="how">Δες πώς χωρούσαν</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="again">Ξανά</button></div>
+    <div class="row" id="menuRow" style="margin-top:10px" hidden><button class="btn sec" id="menuOver">Μενού παιχνιδιών</button></div>
+  </div>
+</div>
+
+<div id="askOv" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 class="gold">Νέο παιχνίδι;</h2>
+    <p>Η παρτίδα που παίζεις τώρα θα χαθεί.</p>
+    <div class="row"><button class="btn sec" id="no">Άκυρο</button><button class="btn" id="yes">Ναι</button></div>
+  </div>
+</div>
+
+<div id="setOv" class="ov" role="dialog" aria-modal="true">
+  <div class="card">
+    <h2 class="gold">Ρυθμίσεις</h2>
+    <div class="set"><span>Ήχος</span><button class="tog" id="sound" aria-label="Ήχος"></button></div>
+    <div class="row"><button class="btn sec" id="restart">Νέο παιχνίδι</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn sec" id="menuBtn">Μενού παιχνιδιών</button></div>
+    <div class="row" style="margin-top:10px"><button class="btn" id="setDone">Συνέχεια</button></div>
+  </div>
+</div>
+
+<script>
+{
+'use strict';
+
+/* ================= Κομμάτια =================
+   X = τουβλάκι, . = κενό, | = νέα σειρά. Ο αριθμός = πόσο συχνά βγαίνει.
+   ΠΡΟΣΟΧΗ: η σειρά αποθηκεύεται στη save. Αν αλλάξει, ανέβασε το SAVE_VER. */
+const DEFS = [
+  ['X',2.5],
+  ['XX',3],['X|X',3],
+  ['XXX',3],['X|X|X',3],
+  ['XXXX',2],['X|X|X|X',2],
+  ['XXXXX',0.7],['X|X|X|X|X',0.7],
+  ['XX|XX',4],
+  ['XXX|XXX|XXX',0.6],
+  ['XX|XX|XX',1],['XXX|XXX',1],
+  ['XX|X.',2],['XX|.X',2],['X.|XX',2],['.X|XX',2],
+  ['X.|X.|XX',1],['.X|.X|XX',1],['XX|X.|X.',1],['XX|.X|.X',1],
+  ['XXX|X..',1],['XXX|..X',1],['X..|XXX',1],['..X|XXX',1],
+  ['XXX|.X.',1],['.X.|XXX',1],['X.|XX|X.',1],['.X|XX|.X',1],
+  ['.XX|XX.',1],['XX.|.XX',1],['X.|XX|.X',1],['.X|XX|X.',1],
+  ['XXX|X..|X..',0.6],['XXX|..X|..X',0.6],['X..|X..|XXX',0.6],['..X|..X|XXX',0.6],
+];
+const N = 8;
+const SAVE_VER = 1;
+const DUO = /*__DUO__*/false;            // true στο «Τουβλάκια για δύο» (ίδιο ταμπλό, παίζετε εναλλάξ)
+const KEY_STATE = DUO ? 'onyx.duo.v1' : 'onyx.state.v' + SAVE_VER, KEY_BEST = 'onyx.best', KEY_SOUND = 'onyx.sound';
+if (DUO) document.body.classList.add('two');
+const PAL = [0, 1, 2, 3, 4, 5, 6];      // κρατάμε 7 «χρώματα» στη save για συμβατότητα· στο ξύλο δεν φαίνονται
+
+const PIECES = DEFS.map(([s, weight], id) => {
+  const rows = s.split('|'), cells = [];
+  rows.forEach((row, r) => [...row].forEach((ch, c) => { if (ch === 'X') cells.push([r, c]); }));
+  return { id, cells, weight, size: cells.length, h: rows.length, w: Math.max(...rows.map(x => x.length)) };
+});
+
+/* ================= Bitboards (γρήγοροι έλεγχοι για τη γεννήτρια) ================= */
+// Κάθε ταμπλό = 2 ακέραιοι 32-bit: lo = σειρές 0-3, hi = σειρές 4-7.
+const PM = PIECES.map(p => {
+  const L = [];
+  for (let r = 0; r <= N - p.h; r++) for (let c = 0; c <= N - p.w; c++) {
+    let lo = 0, hi = 0;
+    for (const [a, b] of p.cells) { const k = (r + a) * N + c + b; if (k < 32) lo |= 1 << k; else hi |= 1 << (k - 32); }
+    L.push(lo >>> 0, hi >>> 0);
+  }
+  return Uint32Array.from(L);
+});
+const LINES = new Uint32Array(32);
+for (let r = 0; r < N; r++) { if (r < 4) LINES[r * 2] = (0xFF << (8 * r)) >>> 0; else LINES[r * 2 + 1] = (0xFF << (8 * (r - 4))) >>> 0; }
+for (let c = 0; c < N; c++) { LINES[(N + c) * 2] = (0x01010101 << c) >>> 0; LINES[(N + c) * 2 + 1] = (0x01010101 << c) >>> 0; }
+let OLO = 0, OHI = 0, ON = 0;
+function put(lo, hi, mlo, mhi) {                 // βάζει κομμάτι και καθαρίζει γραμμές/στήλες
+  lo = (lo | mlo) >>> 0; hi = (hi | mhi) >>> 0;
+  let clo = 0, chi = 0, n = 0;
+  for (let i = 0; i < 32; i += 2) {
+    const a = LINES[i], b = LINES[i + 1];
+    if (((lo & a) >>> 0) === a && ((hi & b) >>> 0) === b) { clo |= a; chi |= b; n++; }
+  }
+  if (n) { lo = (lo & ~clo) >>> 0; hi = (hi & ~chi) >>> 0; }
+  OLO = lo; OHI = hi; ON = n;
+}
+function anyFit(lo, hi, id) {
+  const L = PM[id];
+  for (let j = 0; j < L.length; j += 2) if (!(L[j] & lo) && !(L[j + 1] & hi)) return true;
+  return false;
+}
+function bitsOf(b) {
+  let lo = 0, hi = 0;
+  for (let k = 0; k < 32; k++) if (b[k]) lo |= 1 << k;
+  for (let k = 32; k < 64; k++) if (b[k]) hi |= 1 << (k - 32);
+  return [lo >>> 0, hi >>> 0];
+}
+// Χωράνε ΟΛΑ τα κομμάτια, με κάποια σειρά και θέσεις (μετρώντας και τα καθαρίσματα);
+function solvable(lo, hi, ids) {
+  if (ids.length === 1) return anyFit(lo, hi, ids[0]);
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    if (ids.indexOf(id) !== i) continue;
+    const rest = ids.filter((_, k) => k !== i), L = PM[id];
+    for (let j = 0; j < L.length; j += 2) {
+      if ((L[j] & lo) || (L[j + 1] & hi)) continue;
+      put(lo, hi, L[j], L[j + 1]);
+      if (solvable(OLO, OHI, rest)) return true;
+    }
+  }
+  return false;
+}
+// Ίδιο με το solvable, αλλά επιστρέφει και τις κινήσεις: [[id, r, c], ...]
+function solveSeq(lo, hi, ids) {
+  if (!ids.length) return [];
+  for (let i = 0; i < ids.length; i++) {
+    const id = ids[i];
+    if (ids.indexOf(id) !== i) continue;
+    const rest = ids.filter((_, k) => k !== i), L = PM[id], span = N - PIECES[id].w + 1;
+    for (let j = 0; j < L.length; j += 2) {
+      if ((L[j] & lo) || (L[j + 1] & hi)) continue;
+      put(lo, hi, L[j], L[j + 1]);
+      const s = solveSeq(OLO, OHI, rest);
+      if (s) { const pi = j / 2; return [[id, Math.floor(pi / span), pi % span], ...s]; }
+    }
+  }
+  return null;
+}
+// Πόσο «συγχωρεί» η τριάδα: πόσες φορές τα καταφέρνει κάποιος που βάζει στην τύχη.
+const VB = new Int32Array(64);
+function playouts(lo0, hi0, ids, n) {
+  let ok = 0, okClr = 0;
+  const ord = ids.slice(), m = ord.length;
+  for (let t = 0; t < n; t++) {
+    for (let i = m - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; const x = ord[i]; ord[i] = ord[j]; ord[j] = x; }
+    let lo = lo0, hi = hi0, cl = 0, fail = false;
+    for (let s = 0; s < m; s++) {
+      const L = PM[ord[s]];
+      let cnt = 0;
+      for (let j = 0; j < L.length; j += 2) if (!(L[j] & lo) && !(L[j + 1] & hi)) VB[cnt++] = j;
+      if (!cnt) { fail = true; break; }
+      const j = VB[(Math.random() * cnt) | 0];
+      put(lo, hi, L[j], L[j + 1]); lo = OLO; hi = OHI; cl += ON;
+    }
+    if (!fail) { ok++; if (cl) okClr++; }
+  }
+  return [ok / n, ok ? okClr / ok : 0];
+}
+function pickFrom(list, boostBig) {
+  let tot = 0;
+  for (const p of list) tot += p.weight * (boostBig && p.size >= 4 ? 1.8 : 1);
+  let x = Math.random() * tot;
+  for (const p of list) { x -= p.weight * (boostBig && p.size >= 4 ? 1.8 : 1); if (x < 0) return p.id; }
+  return list[list.length - 1].id;
+}
+// Τυχαία δυσκολία ανά μοίρασμα: 50% χαλαρό, 40% μέτριο, 10% «θέλει σκέψη».
+// Μέτρο = πόσες φορές τα καταφέρνει κάποιος που βάζει στην τύχη. Ποτέ κάτω από 25%.
+const MIN_P = 0.25;
+function sampleTarget() {
+  const x = Math.random();
+  if (x < 0.50) return 0.72 + Math.random() * 0.28;
+  if (x < 0.90) return 0.45 + Math.random() * 0.27;
+  return 0.28 + Math.random() * 0.17;
+}
+// «Διαβάζει» το ταμπλό: για κάθε κομμάτι, πόσο ταιριαστά κάθεται στην καλύτερη θέση του
+// (πόσες άκρες του ακουμπάνε σε τουβλάκια ή στα τοιχώματα) και αν μπορεί να κλείσει γραμμή τώρα.
+const SHAPE = PIECES.map(p => { const s = new Set(p.cells.map(([r, c]) => r * 8 + c)); return s; });
+function quality(b, lo, hi) {
+  return PIECES.map(p => {
+    const L = PM[p.id], span = N - p.w + 1, sh = SHAPE[p.id];
+    let snug = 0, clears = false, fits = false;
+    for (let j = 0; j < L.length; j += 2) {
+      if ((L[j] & lo) || (L[j + 1] & hi)) continue;
+      fits = true;
+      put(lo, hi, L[j], L[j + 1]); if (ON) clears = true;
+      const pi = j / 2, r0 = Math.floor(pi / span), c0 = pi % span;
+      let touch = 0, edges = 0;
+      for (const [a, c] of p.cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ar = a + dr, ac = c + dc;
+        if (ar >= 0 && ac >= 0 && ar < 8 && ac < 8 && sh.has(ar * 8 + ac)) continue;   // άκρη μέσα στο ίδιο κομμάτι
+        edges++;
+        const R = r0 + ar, C = c0 + ac;
+        if (R < 0 || C < 0 || R >= N || C >= N || b[R * N + C]) touch++;
+      }
+      if (touch / edges > snug) snug = touch / edges;
+    }
+    return { snug, clears, fits };
+  });
+}
+function pickHelpful(Q) {
+  let tot = 0; const w = PIECES.map((p, i) => Q[i].fits ? p.weight * (0.25 + 2.2 * Q[i].snug ** 2 + (Q[i].clears ? 1.6 : 0)) : 0);
+  for (const x of w) tot += x;
+  let x = Math.random() * tot;
+  for (let i = 0; i < w.length; i++) { x -= w[i]; if (x < 0) return i; }
+  return 0;
+}
+function construct(lo, hi) {                     // εφεδρικό: χτίζει τριάδα που σίγουρα χωράει
+  const t = [];
+  for (let s = 0; s < 3; s++) {
+    const ok = PIECES.filter(p => anyFit(lo, hi, p.id));
+    const id = pickFrom(ok, false), L = PM[id], pos = [];
+    for (let j = 0; j < L.length; j += 2) if (!(L[j] & lo) && !(L[j + 1] & hi)) pos.push(j);
+    const j = pos[(Math.random() * pos.length) | 0];
+    put(lo, hi, L[j], L[j + 1]); lo = OLO; hi = OHI;
+    t.push(id);
+  }
+  return t;
+}
+let dealInfo = null;
+function deal() {
+  const t0 = performance.now();
+  const [lo, hi] = bitsOf(board);
+  let filled = 0; for (let k = 0; k < N * N; k++) if (board[k]) filled++;
+  const fill = filled / (N * N);
+  // όσο γεμίζει το ταμπλό, τόσο πιο εύκολα και πιο «βοηθητικά» κομμάτια
+  const danger = Math.min(1, Math.max(0, (fill - 0.3) / 0.35));
+  const target = Math.max(sampleTarget(), 0.55 + 0.4 * danger);
+  const Q = quality(board, lo, hi), help = 0.12 + 0.35 * danger;
+  const anyClear = Q.some(q => q.clears);
+  let best = null, bestS = Infinity, bestP = 0;
+  for (let k = 0; k < 48; k++) {
+    // μισές υποψήφιες τριάδες τελείως τυχαίες, μισές από κομμάτια που ταιριάζουν στα κενά
+    const helpful = k % 2 === 1 && fill > 0.15;
+    const t = helpful ? [pickHelpful(Q), pickHelpful(Q), pickHelpful(Q)] : [pickFrom(PIECES, false), pickFrom(PIECES, false), pickFrom(PIECES, false)];
+    if (!solvable(lo, hi, t)) continue;
+    const [p, c] = playouts(lo, hi, t, 120);
+    const snug = (Q[t[0]].snug + Q[t[1]].snug + Q[t[2]].snug) / 3;
+    const rescue = anyClear && fill > 0.35 && !t.some(id => Q[id].clears) ? 0.15 : 0;   // σε στενό ταμπλό: τουλάχιστον ένα που κλείνει γραμμή
+    const s = Math.abs(p - target) - 0.08 * c - help * snug + rescue + (p < MIN_P ? 1 : 0);
+    if (s < bestS) { bestS = s; best = t; bestP = p; }
+  }
+  if (!best) { best = construct(lo, hi); bestP = -1; }
+  tray = best;
+  dealNo++;
+  dealB = Uint8Array.from(board, v => v ? 1 : 0);   // κρατάμε πώς ήταν το ταμπλό όταν μοιράστηκαν
+  dealT = best.slice();
+  const cols = PAL.map((_, i) => i);
+  for (let i = cols.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [cols[i], cols[j]] = [cols[j], cols[i]]; }
+  trayC = cols.slice(0, 3);
+  freshDeal = true;
+  dealInfo = { target, p: bestP, ms: performance.now() - t0 };
+}
+
+
+/* ================= DOM ================= */
+const $ = s => document.querySelector(s);
+const root = document.documentElement, app = $('#app');
+const boardEl = $('#board'), dragEl = $('#drag'), scoreEl = $('#score'), bestEl = $('#best');
+const soundBtn = $('#sound');
+const slots = [...document.querySelectorAll('.slot')];
+const overOv = $('#overOv'), askOv = $('#askOv'), setOv = $('#setOv');
+const cells = [], blks = [];
+for (let i = 0; i < N * N; i++) {
+  const d = document.createElement('div'); d.className = 'cell';
+  const b = document.createElement('i'); b.className = 'b'; b.hidden = true;
+  d.appendChild(b); boardEl.appendChild(d); cells.push(d); blks.push(b);
+}
+
+/* ================= Ξύλο: υφές φτιαγμένες στον κώδικα (καμία εξωτερική εικόνα) ================= */
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function woodTexture(w, h, o) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.fillStyle = o.base; x.fillRect(0, 0, w, h);
+  const across = o.vertical ? w : h, along = o.vertical ? h : w;
+  const rgba = (hex, a) => { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; };
+  for (let i = 0; i < o.bands; i++) {                       // φαρδιές απαλές λωρίδες
+    const bw = 12 + Math.random() * 40, p = bw + Math.random() * (across - 2 * bw);
+    const g = o.vertical ? x.createLinearGradient(p - bw, 0, p + bw, 0) : x.createLinearGradient(0, p - bw, 0, p + bw);
+    const col = Math.random() < .55 ? o.dark : o.light;
+    g.addColorStop(0, rgba(col, 0)); g.addColorStop(.5, rgba(col, .1 + Math.random() * .12)); g.addColorStop(1, rgba(col, 0));
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }
+  for (let i = 0; i < o.lines; i++) {                       // λεπτά νερά, κυματιστά (συνεχίζουν στο επόμενο πλακίδιο)
+    const p = 3 + Math.random() * (across - 6), ph = Math.random() * 6.283;
+    const amp = o.amp * (.3 + Math.random()), fr = 2 * Math.PI / along * (1 + ((Math.random() * 3) | 0));
+    x.strokeStyle = rgba(Math.random() < .72 ? o.dark : o.light, .05 + Math.random() * .2);
+    x.lineWidth = .5 + Math.random() * 1.7;
+    x.beginPath();
+    for (let t = 0; t <= along; t += 4) {
+      const off = p + Math.sin(t * fr + ph) * amp;
+      if (o.vertical) { if (t) x.lineTo(off, t); else x.moveTo(off, t); }
+      else { if (t) x.lineTo(t, off); else x.moveTo(t, off); }
+    }
+    x.stroke();
+  }
+  const img = x.getImageData(0, 0, w, h), d = img.data;     // λίγος κόκκος
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * o.noise; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(img, 0, 0);
+  return `url(${c.toDataURL('image/jpeg', .88)})`;
+}
+// Το ξύλο αλλάζει όσο ανεβαίνει το σκορ. Τα τουβλάκια μένουν πάντα πολύ πιο ανοιχτά από το ταμπλό, για να φαίνονται.
+const TIERS = [
+  { at: 0, name: 'Πεύκο', bgc: '#93582f', bg: { base: '#9a5d33', dark: '#6f3c1b', light: '#c48552' }, board: { base: '#331a0b', dark: '#1b0c04', light: '#4d2812' },
+    block: { base: '#e2a86b', dark: '#c48a52', light: '#f2c98f' }, face: '#e3a96c', bev: ['#f8d6a2', '#bf7e43', '#9a5b27', '#efbf85'], fr: ['#8d5528', '#b0723f', '#e1ad75'] },
+  { at: 1000, name: 'Κερασιά', bgc: '#87462a', bg: { base: '#8e4a2c', dark: '#5f2a15', light: '#b86a44' }, board: { base: '#2e120a', dark: '#170703', light: '#47200f' },
+    block: { base: '#e39a72', dark: '#bf6f47', light: '#f5bd98' }, face: '#e39a72', bev: ['#f9cbab', '#b5653c', '#8c4423', '#eeae88'], fr: ['#7d3f22', '#a55d38', '#dc9a70'] },
+  { at: 3000, name: 'Έβενος', bgc: '#37271f', bg: { base: '#3b2a22', dark: '#20140f', light: '#5a4336' }, board: { base: '#17100c', dark: '#0a0605', light: '#2a1d16' },
+    block: { base: '#ecd3a6', dark: '#cfb07c', light: '#fbeccb' }, face: '#ecd3a6', bev: ['#fff3d6', '#c9a771', '#a5834f', '#f5e2ba'], fr: ['#2a1c15', '#5a4336', '#8a6a52'] },
+  { at: 5000, name: 'Χρυσό', bgc: '#652c1b', bg: { base: '#6b2f1d', dark: '#43170c', light: '#93492f' }, board: { base: '#1f0d07', dark: '#0f0503', light: '#371a0e' },
+    block: { base: '#f2c14a', dark: '#d39a22', light: '#ffe08a' }, face: '#f2c14a', bev: ['#fff0b0', '#c98f1e', '#9c6a0e', '#fbd870'], fr: ['#b8861f', '#e2b23c', '#ffe08a'] },
+];
+const tierTex = new Map();
+let curTier = -1;
+const tierOf = sc => { let t = 0; for (let i = 0; i < TIERS.length; i++) if (sc >= TIERS[i].at) t = i; return t; };
+function applyTier(t) {
+  if (t === curTier) return;
+  curTier = t;
+  const T = TIERS[t], set = (k, v) => root.style.setProperty(k, v);
+  try {
+    if (!tierTex.has(t)) tierTex.set(t, [
+      woodTexture(480, 960, { ...T.bg, vertical: true, bands: 26, lines: 170, amp: 5, noise: 10 }),
+      woodTexture(512, 512, { ...T.board, vertical: true, bands: 18, lines: 120, amp: 4, noise: 8 }),
+      woodTexture(96, 96, { ...T.block, vertical: false, bands: 5, lines: 22, amp: 1.5, noise: 6 }),
+    ]);
+    const [a, b, c] = tierTex.get(t);
+    set('--wbg', a); set('--wdark', b); set('--wblock', c);
+  } catch (e) {}
+  set('--bgc', T.bgc); set('--face', T.face);
+  set('--bvT', T.bev[0]); set('--bvR', T.bev[1]); set('--bvB', T.bev[2]); set('--bvL', T.bev[3]);
+  set('--frT', T.fr[0]); set('--frS', T.fr[1]); set('--frB', T.fr[2]);
+  document.body.dataset.tier = t;
+}
+applyTier(0);
+
+/* ================= Κατάσταση ================= */
+let board = new Uint8Array(N * N);       // 0 = κενό, αλλιώς γεμάτο
+let owner = new Uint16Array(N * N);      // ποιο κομμάτι έβαλε το κάθε τουβλάκι
+let nextOwner = 1;
+let tray = [null, null, null], trayC = [0, 1, 2];
+let score = 0, best = 0, bestAtStart = 0, over = false, recordFlashed = false;
+let shownScore = 0, scoreAnim = 0;
+let ghost = null, will = null;
+let clearing = new Set(), popped = new Set(), dead = false, fxTimer = 0, freshDeal = false;
+let geo = { cell: 42, pad: 3, rim: 6, pitch: 42, tcell: 20, tpitch: 20, B: 350 };
+let drag = null, liftedSlot = null, returning = false, returnTimer = 0;
+let soundOn = true;
+let dealB = null, dealT = null;
+// Combo: μεγαλώνει όταν καθαρίζεις ξανά μέσα σε 3 τοποθετήσεις. Οι πόντοι γραμμών πολλαπλασιάζονται με το combo.
+const COMBO_WINDOW = 3;
+const EMPTY_BONUS = 300;                 // μπόνους όταν καθαρίζεις ΟΛΟ το ταμπλό
+let combo = 0, sinceClear = 0;
+let turn = 0, scores = [0, 0], starter = 0;   // μόνο στο παιχνίδι για δύο
+// Αναίρεση: μία ανά τριάδα. Βοήθεια: 3 ανά παρτίδα.
+const HINTS_PER_GAME = 3;
+let dealNo = 0, undoSnap = null, undoUsedFor = -1, hintsLeft = HINTS_PER_GAME, hintMove = null, overTimers = [];          // ταμπλό + κομμάτια τη στιγμή του τελευταίου μοιράσματος
+let view = null, viewTray = null, replaying = false;
+
+const canPlace = (b, p, r, c) => {
+  if (r < 0 || c < 0 || r + p.h > N || c + p.w > N) return false;
+  for (const [dr, dc] of p.cells) if (b[(r + dr) * N + c + dc]) return false;
+  return true;
+};
+function fullLines(b) {
+  const rows = [], cols = [];
+  for (let r = 0; r < N; r++) { let f = true; for (let c = 0; c < N; c++) if (!b[r * N + c]) { f = false; break; } if (f) rows.push(r); }
+  for (let c = 0; c < N; c++) { let f = true; for (let r = 0; r < N; r++) if (!b[r * N + c]) { f = false; break; } if (f) cols.push(c); }
+  return { rows, cols };
+}
+function lineCells(rows, cols) {
+  const s = new Set();
+  rows.forEach(r => { for (let c = 0; c < N; c++) s.add(r * N + c); });
+  cols.forEach(c => { for (let r = 0; r < N; r++) s.add(r * N + c); });
+  return s;
+}
+const linePoints = n => 10 * n * (n + 1) / 2;   // 1→10, 2→30, 3→60, 4→100
+const checkOver = () => { const [lo, hi] = bitsOf(board); return !tray.some(id => id != null && anyFit(lo, hi, id)); };
+
+/* ================= Ήχος & δόνηση ================= */
+let AC = null;
+function ac() {
+  if (!soundOn) return null;
+  try {
+    if (!AC) {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}  // σέβεται το αθόρυβο
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AC = new C();
+    }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { return null; }
+  return AC;
+}
+function tone(f, d, o = {}) {
+  const a = ac(); if (!a) return;
+  try {
+    const t = a.currentTime + (o.at || 0), osc = a.createOscillator(), g = a.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.vol || 0.1, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); g.connect(a.destination);
+    osc.start(t); osc.stop(t + d + 0.03);
+  } catch (e) {}
+}
+const sfx = {   // ξύλινοι «τοκ» ήχοι
+  pick() { tone(900, .04, { type: 'triangle', vol: .04 }); },
+  place() { tone(330, .07, { type: 'triangle', vol: .22, to: 180 }); tone(160, .09, { vol: .2, to: 90 }); },
+  back() { tone(260, .07, { type: 'triangle', vol: .04, to: 200 }); },
+  clear(n, cb = 1) {
+    const up = Math.pow(2, Math.min(12, Math.max(0, cb - 1) * 2) / 12);   // κάθε combo λίγο πιο ψηλά
+    const ns = [523.25, 659.25, 783.99, 1046.5, 1318.5, 1567.98];
+    for (let i = 0; i < Math.min(6, n + 2); i++) tone(ns[i] * up, .24, { type: 'triangle', vol: .07, at: i * .055 });
+  },
+  over() { [392, 329.63, 261.63, 196].forEach((f, i) => tone(f, .34, { type: 'triangle', vol: .07, at: i * .15 })); },
+};
+const hapEl = (() => {
+  try {
+    const l = document.createElement('label');
+    l.setAttribute('aria-hidden', 'true');
+    l.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+    l.appendChild(i); document.body.appendChild(l); return l;
+  } catch (e) { return null; }
+})();
+function haptic() { try { if (navigator.vibrate) navigator.vibrate(12); else if (hapEl) hapEl.click(); } catch (e) {} }
+function paintSound() { soundBtn.classList.toggle('on', soundOn); soundBtn.setAttribute('aria-pressed', String(soundOn)); }
+
+/* ================= Αποθήκευση ================= */
+function save() {
+  try {
+    localStorage.setItem(KEY_STATE, JSON.stringify({
+      b: Array.from(board), ow: Array.from(owner), t: tray, tc: trayC, s: score, sb: bestAtStart, o: over,
+      db: dealB ? Array.from(dealB) : null, dt: dealT, cb: combo, mc: sinceClear,
+      dn: dealNo, u: undoSnap, uu: undoUsedFor, hl: hintsLeft, tu: turn, sc: scores, st: starter,
+    }));
+    if (!DUO) localStorage.setItem(KEY_BEST, String(best));
+  } catch (e) {}
+}
+function load() {
+  let d = null;
+  try {
+    best = Math.max(0, parseInt(localStorage.getItem(KEY_BEST), 10) || 0);
+    soundOn = localStorage.getItem(KEY_SOUND) !== '0';
+    d = JSON.parse(localStorage.getItem(KEY_STATE) || 'null');
+  } catch (e) { d = null; }
+  paintSound();
+  const isInt = (v, lo, hi) => Number.isInteger(v) && v >= lo && v <= hi;
+  const valid = d && Array.isArray(d.b) && d.b.length === N * N && d.b.every(v => isInt(v, 0, PAL.length))
+    && Array.isArray(d.t) && d.t.length === 3 && d.t.every(v => v === null || isInt(v, 0, PIECES.length - 1))
+    && isInt(d.s, 0, 1e9) && !d.o;
+  if (!valid) { newGame(); return; }
+  board = Uint8Array.from(d.b);
+  owner = Array.isArray(d.ow) && d.ow.length === N * N && d.ow.every(v => isInt(v, 0, 65535))
+    ? Uint16Array.from(d.ow) : Uint16Array.from(d.b.map((v, i) => v ? i + 1 : 0));
+  nextOwner = Math.max(N * N, ...owner) + 1;
+  tray = d.t.slice();
+  trayC = Array.isArray(d.tc) && d.tc.length === 3 && d.tc.every(v => isInt(v, 0, PAL.length - 1)) ? d.tc.slice() : [0, 1, 2];
+  score = d.s;
+  bestAtStart = Number.isInteger(d.sb) ? d.sb : best;
+  const okDeal = Array.isArray(d.db) && d.db.length === N * N && d.db.every(v => v === 0 || v === 1)
+    && Array.isArray(d.dt) && d.dt.length === 3 && d.dt.every(v => isInt(v, 0, PIECES.length - 1));
+  dealB = okDeal ? Uint8Array.from(d.db) : null;
+  dealT = okDeal ? d.dt.slice() : null;
+  combo = isInt(d.cb, 0, 9999) ? d.cb : 0;
+  sinceClear = isInt(d.mc, 0, COMBO_WINDOW) ? d.mc : 0;
+  dealNo = isInt(d.dn, 0, 1e9) ? d.dn : 0;
+  undoUsedFor = Number.isInteger(d.uu) ? d.uu : -1;
+  hintsLeft = isInt(d.hl, 0, HINTS_PER_GAME) ? d.hl : HINTS_PER_GAME;
+  const u = d.u;
+  undoSnap = u && Array.isArray(u.b) && u.b.length === N * N && u.b.every(v => isInt(v, 0, PAL.length))
+    && Array.isArray(u.ow) && u.ow.length === N * N && Array.isArray(u.t) && u.t.length === 3
+    && u.t.every(v => v === null || isInt(v, 0, PIECES.length - 1)) && Array.isArray(u.tc) && isInt(u.s, 0, 1e9) ? u : null;
+  recordFlashed = score > bestAtStart;
+  turn = d.tu === 1 ? 1 : 0; starter = d.st === 1 ? 1 : 0;
+  scores = Array.isArray(d.sc) && d.sc.length === 2 && d.sc.every(v => isInt(v, 0, 1e9)) ? d.sc.slice() : [0, 0];
+  if (!DUO && score > best) best = score;
+  if (tray.every(x => x == null)) deal();
+  over = checkOver();
+  renderAll(true);
+  save();
+  if (over) { dead = true; renderBoard(); showOver(); }
+}
+
+/* ================= Μέγεθος οθόνης ================= */
+function layout() {
+  const cs = getComputedStyle(app);
+  const W = app.clientWidth - parseFloat(cs.paddingLeft) - parseFloat(cs.paddingRight);
+  const H = app.clientHeight - parseFloat(cs.paddingTop) - parseFloat(cs.paddingBottom);
+  const land = W > H * 1.05;
+  document.body.classList.toggle('land', land);
+  const TR = 0.38;
+  let B = land ? Math.min(H - 52 - 16, (W - 140 - 20 * 3) / (1 + TR))
+               : Math.min(W, (H - 56 - 90 - 14 * 4) / (1 + TR));
+  B = Math.max(170, Math.min(B, 560));
+  const rim = Math.max(4, Math.round(B * 0.017));
+  const pad = Math.max(2, Math.round(B * 0.008));
+  const cell = Math.floor((B - 2 * pad - 2 * rim) / N);
+  const real = cell * N + pad * 2 + rim * 2;
+  const th = Math.round(real * TR);
+  const tcell = Math.max(8, Math.floor(Math.min(cell * 0.52, (real / 3 - 12) / 5)));
+  geo = { cell, pad, rim, pitch: cell, tcell, tpitch: tcell, B: real };
+  const set = (k, v) => root.style.setProperty(k, v + 'px');
+  set('--cell', cell); set('--pad', pad); set('--rim', rim); set('--B', real);
+  set('--bv', Math.max(2, Math.round(cell * 0.085)));
+  set('--tw', land ? th : real); set('--th', land ? real : th);
+  sizeFx();
+  renderTray();
+}
+
+/* ================= Σχεδίαση ================= */
+let hintSet = null;
+function renderTools() {
+  $('#undoBtn').disabled = !canUndo();
+  $('#hintBtn').disabled = hintsLeft <= 0 || over || replaying;
+  $('#hintCnt').textContent = hintsLeft;
+}
+function renderBoard() {
+  const bd = view || board;
+  hintSet = hintMove ? new Set(PIECES[tray[hintMove.slot]].cells.map(([a, b]) => (hintMove.r + a) * N + hintMove.c + b)) : null;
+  for (let i = 0; i < N * N; i++) {
+    const f = bd[i] !== 0, g = !f && !!ghost && ghost.has(i), x = clearing.has(i);
+    const h = !f && !g && !drag && !view && !!hintSet && hintSet.has(i);
+    let k = 'b';
+    if (f) k += ' f'; else if (g) k += ' g'; else if (h) k += ' g h';
+    if (will && will.has(i)) k += ' w';
+    if (x && !f) k += ' x';
+    if (popped.has(i)) k += ' p';
+    if (dead && f) k += ' d';
+    const show = f || g || h || (x && !f), b = blks[i];
+    if (b.hidden === show) b.hidden = !show;
+    if (b.className !== k) b.className = k;
+  }
+}
+function buildPiece(p, cell) {
+  const el = document.createElement('div');
+  el.className = 'pc';
+  el.style.width = (p.w * cell) + 'px';
+  el.style.height = (p.h * cell) + 'px';
+  const bv = Math.max(1.5, Math.round(cell * 0.085 * 2) / 2);
+  for (const [r, c] of p.cells) {
+    const b = document.createElement('i');
+    b.className = 'wb';
+    b.style.cssText = `left:${c * cell}px;top:${r * cell}px;width:${cell}px;height:${cell}px;border-width:${bv}px`;
+    el.appendChild(b);
+  }
+  return el;
+}
+function renderTray() {
+  const [lo, hi] = bitsOf(view || board), T = viewTray || tray;
+  slots.forEach((s, i) => {
+    s.textContent = '';
+    const id = T[i];
+    if (id == null) return;
+    const el = buildPiece(PIECES[id], geo.tcell);
+    if (!anyFit(lo, hi, id)) el.classList.add('dim');
+    if (liftedSlot === i) el.classList.add('lifted');
+    if (!view && hintMove && hintMove.slot === i) el.classList.add('hint');
+    if (freshDeal) { el.classList.add('new'); el.style.setProperty('--dd', (i * 70) + 'ms'); }
+    s.appendChild(el);
+  });
+  freshDeal = false;
+}
+function renderCombo(bumped) {
+  const el = $('#combo');
+  const on = combo >= 2 && !over;
+  el.classList.toggle('on', on);
+  if (!on) return;
+  const left = COMBO_WINDOW - sinceClear;          // πόσες τοποθετήσεις έχεις για να το κρατήσεις
+  el.innerHTML = '';
+  el.append('Combo x' + combo);
+  for (let k = 0; k < COMBO_WINDOW; k++) { const d = document.createElement('i'); if (k >= left) d.className = 'off'; el.appendChild(d); }
+  if (bumped) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }
+}
+function renderDuo() {
+  for (const k of [0, 1]) { $('#ps' + k).textContent = scores[k]; $('#pl' + k).classList.toggle('on', !over && turn === k); }
+}
+let tierMsg = 0;
+function updateScore(instant) {
+  if (DUO) renderDuo();
+  const t = DUO ? 0 : tierOf(score);
+  if (t !== curTier) {
+    const up = t > curTier && !instant;
+    applyTier(t);
+    if (up) {                                       // πέρασες σε νέο ξύλο
+      const msg = 'Νέο ξύλο: ' + TIERS[t].name;
+      banner(msg); clearTimeout(tierMsg);
+      tierMsg = setTimeout(() => { if ($('#banner').textContent === msg) banner(''); }, 2400);
+      tone(784, .3, { type: 'triangle', vol: .08, at: .25 }); tone(1174.7, .45, { type: 'triangle', vol: .08, at: .4 });
+    }
+  }
+  bestEl.textContent = best;
+  renderCombo(false);
+  cancelAnimationFrame(scoreAnim);
+  if (instant) { shownScore = score; scoreEl.textContent = score; return; }
+  scoreEl.classList.remove('bump'); void scoreEl.offsetWidth; scoreEl.classList.add('bump');
+  const from = shownScore, to = score, t0 = performance.now(), dur = 380;
+  const step = t => {
+    const k = Math.min(1, (t - t0) / dur);
+    shownScore = Math.round(from + (to - from) * (1 - (1 - k) ** 3));
+    scoreEl.textContent = shownScore;
+    if (k < 1) scoreAnim = requestAnimationFrame(step);
+  };
+  scoreAnim = requestAnimationFrame(step);
+}
+function renderAll(instant) { renderBoard(); renderTray(); updateScore(instant); renderTools(); }
+
+function cellCenter(k) { return [geo.pad + (k % N) * geo.cell + geo.cell / 2, geo.pad + Math.floor(k / N) * geo.cell + geo.cell / 2]; }
+function floatText(cls, text, x, y) {
+  const el = document.createElement('div');
+  el.className = cls; el.textContent = text;
+  if (x != null) { el.style.left = x + 'px'; el.style.top = y + 'px'; }
+  boardEl.appendChild(el);
+  setTimeout(() => el.remove(), 1200);
+}
+
+/* ================= Σωματίδια (ροκανίδια) ================= */
+const fxc = $('#fx'), fctx = fxc.getContext('2d');
+let parts = [], fxOn = false, fxLast = 0, dpr = 1;
+const reduced = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+const CHIPS = ['#e2a86b', '#f6d29d', '#c4864a', '#fff0c8'];
+function sizeFx() { dpr = Math.min(3, window.devicePixelRatio || 1); fxc.width = innerWidth * dpr; fxc.height = innerHeight * dpr; }
+function burst(x, y, delay) {
+  if (reduced) return;
+  for (let i = 0; i < 5; i++) {
+    const a = Math.random() * Math.PI * 2, v = 1.4 + Math.random() * 3.4;
+    parts.push({ x, y, vx: Math.cos(a) * v, vy: Math.sin(a) * v - 2.6, w: 2 + Math.random() * 5, h: 1.5 + Math.random() * 2.5, life: 0,
+      max: 480 + Math.random() * 340, delay, rot: Math.random() * 6, vr: (Math.random() - .5) * .4, c: CHIPS[(Math.random() * CHIPS.length) | 0] });
+  }
+  if (!fxOn) { fxOn = true; fxLast = performance.now(); requestAnimationFrame(fxTick); }
+}
+function fxTick(t) {
+  const dt = Math.min(40, t - fxLast); fxLast = t;
+  fctx.setTransform(dpr, 0, 0, dpr, 0, 0);
+  fctx.clearRect(0, 0, innerWidth, innerHeight);
+  parts = parts.filter(p => {
+    if (p.delay > 0) { p.delay -= dt; return true; }
+    p.life += dt; if (p.life > p.max) return false;
+    const k = dt / 16;
+    p.vy += 0.24 * k; p.x += p.vx * k; p.y += p.vy * k; p.rot += p.vr * k;
+    fctx.globalAlpha = 1 - p.life / p.max;
+    fctx.fillStyle = p.c;
+    fctx.save(); fctx.translate(p.x, p.y); fctx.rotate(p.rot); fctx.fillRect(-p.w / 2, -p.h / 2, p.w, p.h); fctx.restore();
+    return true;
+  });
+  fctx.globalAlpha = 1;
+  if (parts.length) requestAnimationFrame(fxTick);
+  else { fxOn = false; fctx.clearRect(0, 0, innerWidth, innerHeight); }
+}
+
+/* ================= Σύρσιμο ================= */
+function onDown(e) {
+  if (drag || returning || over || replaying || modalOpen()) return;
+  const i = +e.currentTarget.dataset.i, id = tray[i];
+  if (id == null) return;
+  e.preventDefault();
+  ac();                                             // ξεκλειδώνει τον ήχο στο iPhone
+  const p = PIECES[id], br = boardEl.getBoundingClientRect();
+  const tp = slots[i].firstChild, tr = tp ? tp.getBoundingClientRect() : null;
+  drag = {
+    i, id, p, pid: e.pointerId, sx: e.clientX, sy: e.clientY, moved: false,
+    x0: br.left + geo.rim + geo.pad, y0: br.top + geo.rim + geo.pad,
+    W: p.w * geo.cell, H: p.h * geo.cell,
+    lift: Math.round(geo.cell * 1.05 + 16), r: null, c: null, valid: false,
+  };
+  dragEl.textContent = '';
+  dragEl.appendChild(buildPiece(p, geo.cell));
+  dragEl.style.transition = 'none';
+  if (tr) dragEl.style.transform = `translate3d(${tr.left}px,${tr.top}px,0) scale(${geo.tcell / geo.cell})`;
+  dragEl.style.display = 'block';
+  liftedSlot = i;
+  if (tp) tp.classList.add('lifted');
+  sfx.pick();
+  void dragEl.offsetWidth;
+  dragEl.style.transition = 'transform .11s ease-out';
+  setTimeout(() => { if (drag && drag.pid === e.pointerId) dragEl.style.transition = 'none'; }, 120);
+  moveTo(e.clientX, e.clientY);
+}
+function moveTo(fx, fy) {
+  const d = drag;
+  if (!d.moved && Math.hypot(fx - d.sx, fy - d.sy) > 8) d.moved = true;
+  const left = fx - d.W / 2, top = fy - d.H - d.lift;
+  dragEl.style.transform = `translate3d(${left}px,${top}px,0)`;
+  // «μαγνήτης»: η πιο κοντινή έγκυρη θέση γύρω από το σημείο
+  const fc = (left - d.x0) / geo.cell, fr = (top - d.y0) / geo.cell;
+  let br = null, bc = null;
+  const r0 = Math.round(fr), c0 = Math.round(fc);
+  if (canPlace(board, d.p, r0, c0)) { br = r0; bc = c0; }
+  else {                                  // η πιο κοντινή θέση είναι πιασμένη: δοκίμασε γειτονική μόνο αν είσαι πολύ κοντά
+    let bd = 0.3;
+    for (const r of [Math.floor(fr), Math.ceil(fr)]) for (const c of [Math.floor(fc), Math.ceil(fc)]) {
+      const dd = (r - fr) ** 2 + (c - fc) ** 2;
+      if (dd <= bd && canPlace(board, d.p, r, c)) { bd = dd; br = r; bc = c; }
+    }
+  }
+  if (br === d.r && bc === d.c) return;
+  d.r = br; d.c = bc; d.valid = br !== null;
+  if (d.valid) {
+    ghost = new Set(d.p.cells.map(([a, b]) => (br + a) * N + bc + b));
+    const tmp = board.slice();
+    ghost.forEach(k => { tmp[k] = 1; });
+    const { rows, cols } = fullLines(tmp);
+    will = rows.length || cols.length ? lineCells(rows, cols) : null;
+  } else { ghost = null; will = null; }
+  renderBoard();
+}
+function onMove(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  e.preventDefault();
+  moveTo(e.clientX, e.clientY);
+}
+function onUp(e) {
+  if (!drag || e.pointerId !== drag.pid) return;
+  moveTo(e.clientX, e.clientY);
+  if (drag.valid && drag.moved) commit(drag);
+  else returnPiece(true);
+}
+function onCancel(e) {
+  if (!drag || (e && e.pointerId !== undefined && e.pointerId !== drag.pid)) return;
+  returnPiece(true);
+}
+function returnPiece(animate) {
+  const d = drag;
+  drag = null; ghost = null; will = null;
+  renderBoard();
+  const tp = slots[d.i].firstChild;
+  const finish = () => {
+    clearTimeout(returnTimer);
+    dragEl.style.display = 'none';
+    dragEl.style.transition = 'none';
+    returning = false;
+    liftedSlot = null;
+    renderTray();
+  };
+  if (!animate || !tp) { finish(); return; }
+  if (d.moved) sfx.back();
+  const tr = tp.getBoundingClientRect();
+  returning = true;
+  dragEl.style.transition = 'transform .18s cubic-bezier(.3,1.2,.5,1)';
+  dragEl.style.transform = `translate3d(${tr.left}px,${tr.top}px,0) scale(${geo.tcell / geo.cell})`;
+  returnTimer = setTimeout(finish, 190);
+}
+function renumberOwners() {
+  const map = new Map(); let n = 1;
+  for (let k = 0; k < N * N; k++) if (board[k]) { if (!map.has(owner[k])) map.set(owner[k], n++); owner[k] = map.get(owner[k]); } else owner[k] = 0;
+  nextOwner = n;
+}
+function commit(d) {
+  const { p, r, c, i } = d;
+  undoSnap = {
+    b: Array.from(board), ow: Array.from(owner), t: tray.slice(), tc: trayC.slice(), s: score, best, rf: recordFlashed,
+    cb: combo, mc: sinceClear, db: dealB ? Array.from(dealB) : null, dt: dealT ? dealT.slice() : null, dn: dealNo,
+  };
+  hintMove = null;
+  drag = null; ghost = null; will = null; liftedSlot = null;
+  dragEl.style.display = 'none';
+  if (nextOwner > 65000) renumberOwners();
+  const placed = [], color = trayC[i] + 1, oid = nextOwner++;
+  for (const [a, b] of p.cells) { const k = (r + a) * N + c + b; board[k] = color; owner[k] = oid; placed.push(k); }
+  const { rows, cols } = fullLines(board);
+  const cleared = lineCells(rows, cols);
+  cleared.forEach(k => { board[k] = 0; owner[k] = 0; });
+  const n = rows.length + cols.length;
+  if (!DUO) {
+    sinceClear++;
+    if (n) { combo = combo > 0 && sinceClear <= COMBO_WINDOW ? combo + 1 : 1; sinceClear = 0; }
+    else if (sinceClear >= COMBO_WINDOW) { combo = 0; sinceClear = 0; }
+  }
+  const emptied = n > 0 && board.every(v => !v);
+  const gain = p.cells.length + linePoints(n) * Math.max(1, combo) + (emptied ? EMPTY_BONUS : 0);
+  score += gain;
+  if (DUO) { scores[turn] += gain; turn = 1 - turn; }   // οι πόντοι στον παίκτη που έπαιξε, μετά παίζει ο άλλος
+  else if (score > best) best = score;
+  tray[i] = null;
+  if (tray.every(x => x == null)) deal();
+  over = checkOver();
+
+  haptic();
+  sfx.place();
+  clearing = cleared;
+  popped = new Set(placed.filter(k => !cleared.has(k)));
+  if (n) {
+    const pr = r + p.h / 2 - .5, pc = c + p.w / 2 - .5;
+    const brc = boardEl.getBoundingClientRect(), ox = brc.left + geo.rim, oy = brc.top + geo.rim;
+    let sx = 0, sy = 0;
+    cleared.forEach(k => {
+      const delay = Math.min(240, Math.hypot(Math.floor(k / N) - pr, (k % N) - pc) * 30);
+      blks[k].style.setProperty('--d', delay + 'ms');
+      const [x, y] = cellCenter(k);
+      sx += x; sy += y;
+      burst(ox + x, oy + y, delay + 90);
+    });
+    sfx.clear(n, combo);
+    floatText('pop', '+' + gain, sx / cleared.size, sy / cleared.size);
+    const words = { 2: 'Ωραίο!', 3: 'Τέλειο!', 4: 'Φοβερό!' };
+    const w = emptied ? 'Καθάρισε όλο! +' + EMPTY_BONUS : (n >= 5 ? 'Απίθανο!' : words[n]);
+    if (emptied) {                                  // λίγη γιορτή: ροκανίδια από όλο το ταμπλό
+      for (let k = 0; k < N * N; k += 3) { const [x, y] = cellCenter(k); burst(ox + x, oy + y, 150 + Math.random() * 250); }
+      tone(1046.5, .5, { type: 'triangle', vol: .08, at: .3 }); tone(1568, .6, { type: 'triangle', vol: .07, at: .42 });
+    }
+    const lines = [w, combo >= 2 ? 'Combo x' + combo : ''].filter(Boolean);
+    if (lines.length) floatText('praise', lines.join('\n'));
+  }
+  if (!DUO && !recordFlashed && bestAtStart > 0 && score > bestAtStart) {
+    recordFlashed = true;
+    const b = $('.best'); b.animate([{ transform: 'scale(1)' }, { transform: 'scale(1.18)' }, { transform: 'scale(1)' }], { duration: 700, easing: 'ease-out' });
+  }
+  renderAll(false);
+  if (n && combo >= 2) renderCombo(true);
+  clearTimeout(fxTimer);
+  fxTimer = setTimeout(() => { clearing = new Set(); popped = new Set(); renderBoard(); }, 700);
+  save();
+  if (over) overTimers.push(setTimeout(gameOverSequence, n ? 750 : 450));
+}
+function gameOverSequence() {
+  if (!over) return;
+  for (let k = 0; k < N * N; k++) blks[k].style.setProperty('--d', (Math.floor(k / N) * 55 + Math.random() * 40) + 'ms');
+  dead = true;
+  renderBoard();
+  sfx.over();
+  overTimers.push(setTimeout(showOver, 800));
+}
+
+/* ================= Οθόνες ================= */
+const modalOpen = () => overOv.classList.contains('show') || askOv.classList.contains('show') || setOv.classList.contains('show');
+function dealSolution() {
+  if (!dealB || !dealT) return null;
+  const [lo, hi] = bitsOf(dealB);
+  return solveSeq(lo, hi, dealT);
+}
+function showOver() {
+  if (!over || replaying) return;
+  if (DUO) {                                        // χάνει όποιος δεν έχει πού να βάλει κομμάτι
+    const loser = turn + 1, winner = 2 - turn;
+    $('#ovTitle').textContent = `Νίκησε ο Παίκτης ${winner}!`;
+    $('#rec').classList.remove('on');
+    $('#ovLbl').textContent = 'Πόντοι';
+    $('#ovScore').textContent = scores[0] + ' - ' + scores[1];
+    for (const id of ['ovBestRow', 'noSol', 'undoRow', 'howRow']) $('#' + id).hidden = true;
+    $('#duoNote').hidden = false;
+    $('#duoNote').textContent = `Ο Παίκτης ${loser} δεν είχε πού να βάλει κομμάτι.`;
+    $('#menuRow').hidden = false;
+    renderDuo(); renderTools();
+    overOv.classList.add('show');
+    return;
+  }
+  const sol = dealSolution();
+  $('#howRow').hidden = !sol;
+  $('#noSol').hidden = !!sol || !dealB;
+  $('#ovScore').textContent = score;
+  $('#ovBest').textContent = best;
+  $('#rec').classList.toggle('on', score > 0 && score > bestAtStart && score >= best);
+  $('#undoRow').hidden = !canUndo();
+  renderTools();
+  overOv.classList.add('show');
+}
+const canUndo = () => !DUO && !!undoSnap && undoUsedFor !== undoSnap.dn && !replaying;
+function doUndo() {
+  if (!canUndo() || drag) return;
+  overTimers.forEach(clearTimeout); overTimers = [];
+  const u = undoSnap;
+  board = Uint8Array.from(u.b); owner = Uint16Array.from(u.ow);
+  tray = u.t.slice(); trayC = u.tc.slice();
+  score = u.s; best = u.best; recordFlashed = u.rf; combo = u.cb; sinceClear = u.mc;
+  dealB = u.db ? Uint8Array.from(u.db) : null; dealT = u.dt ? u.dt.slice() : null; dealNo = u.dn;
+  undoUsedFor = u.dn; undoSnap = null;
+  over = false; dead = false; hintMove = null;
+  ghost = null; will = null; clearing = new Set(); popped = new Set();
+  overOv.classList.remove('show');
+  sfx.back();
+  renderAll(true);
+  save();
+}
+// Καλύτερη κίνηση: πρώτα να χωράνε μετά και τα υπόλοιπα κομμάτια, μετά γραμμές που κλείνουν, μετά ταίριασμα.
+function bestMove() {
+  const [lo, hi] = bitsOf(board);
+  const held = tray.map((id, slot) => [id, slot]).filter(x => x[0] != null);
+  let best = null;
+  for (const [id, slot] of held) {
+    const rest = held.filter(x => x[1] !== slot).map(x => x[0]);
+    const p = PIECES[id], L = PM[id], span = N - p.w + 1, sh = new Set(p.cells.map(([a, b]) => a * 8 + b));
+    for (let j = 0; j < L.length; j += 2) {
+      if ((L[j] & lo) || (L[j + 1] & hi)) continue;
+      put(lo, hi, L[j], L[j + 1]);
+      const nlo = OLO, nhi = OHI, n = ON;
+      const ok = rest.length ? solvable(nlo, nhi, rest) : true;
+      const pi = j / 2, r = Math.floor(pi / span), c = pi % span;
+      let touch = 0;
+      for (const [a, b] of p.cells) for (const [dr, dc] of [[1, 0], [-1, 0], [0, 1], [0, -1]]) {
+        const ar = a + dr, ac = b + dc;
+        if (ar >= 0 && ac >= 0 && sh.has(ar * 8 + ac)) continue;
+        const R = r + ar, C = c + ac;
+        if (R < 0 || C < 0 || R >= N || C >= N || board[R * N + C]) touch++;
+      }
+      let room = 0;
+      for (const q of rest) { const Q = PM[q]; for (let k = 0; k < Q.length; k += 2) if (!(Q[k] & nlo) && !(Q[k + 1] & nhi)) room++; }
+      const sc = (ok ? 1000 : 0) + n * 40 + touch * 3 + room * 0.05;
+      if (!best || sc > best.sc) best = { slot, r, c, sc };
+    }
+  }
+  return best;
+}
+function showHint() {
+  if (DUO || hintsLeft <= 0 || over || drag || replaying || modalOpen()) return;
+  const m = bestMove();
+  if (!m) return;
+  hintsLeft--;
+  hintMove = { slot: m.slot, r: m.r, c: m.c };
+  sfx.pick();
+  renderAll(true);
+  save();
+}
+$('#undoBtn').addEventListener('click', doUndo);
+$('#undoOver').addEventListener('click', doUndo);
+$('#hintBtn').addEventListener('click', showHint);
+const sleep = ms => new Promise(res => setTimeout(res, ms));
+function banner(text) { const b = $('#banner'); b.textContent = text; b.classList.toggle('on', !!text); }
+// Ξαναπαίζει πάνω στο ταμπλό την τελευταία τριάδα, από το σημείο που μοιράστηκε, με μια λύση που χωράει.
+async function showSolution() {
+  if (replaying) return;
+  const seq = dealSolution();
+  if (!seq) return;
+  replaying = true;
+  overOv.classList.remove('show');
+  const vb = Uint8Array.from(dealB);
+  view = vb; viewTray = dealT.slice();
+  dead = false; ghost = null; will = null; clearing = new Set(); popped = new Set();
+  banner('Έτσι χωρούσαν');
+  renderBoard(); renderTray();
+  await sleep(900);
+  for (let s = 0; s < seq.length; s++) {
+    const [id, r, c] = seq[s], p = PIECES[id], slot = viewTray.indexOf(id);
+    banner(`Βήμα ${s + 1} από ${seq.length}`);
+    const tp = slots[slot] && slots[slot].firstChild;
+    if (tp) tp.classList.add('hint');
+    ghost = new Set(p.cells.map(([a, b]) => (r + a) * N + c + b));
+    renderBoard();
+    await sleep(900);
+    ghost = null;
+    const placed = [];
+    for (const [a, b] of p.cells) { const k = (r + a) * N + c + b; vb[k] = 1; placed.push(k); }
+    const { rows, cols } = fullLines(vb), cl = lineCells(rows, cols);
+    cl.forEach(k => { vb[k] = 0; blks[k].style.setProperty('--d', '0ms'); });
+    viewTray[slot] = null;
+    clearing = cl; popped = new Set(placed.filter(k => !cl.has(k)));
+    sfx.place(); if (cl.size) sfx.clear(rows.length + cols.length);
+    renderBoard(); renderTray();
+    await sleep(cl.size ? 900 : 650);
+    clearing = new Set(); popped = new Set(); renderBoard();
+  }
+  banner('Χωρούσαν και τα 3!');
+  await sleep(1400);
+  view = null; viewTray = null; dead = true;
+  banner('');
+  replaying = false;
+  renderAll(true);
+  showOver();
+}
+$('#how').addEventListener('click', showSolution);
+function newGame() {
+  if (drag) returnPiece(false);
+  if (replaying) return;
+  board = new Uint8Array(N * N);
+  owner = new Uint16Array(N * N); nextOwner = 1;
+  score = 0; over = false; dead = false; bestAtStart = best; recordFlashed = false;
+  combo = 0; sinceClear = 0;
+  turn = starter; starter = 1 - starter; scores = [0, 0];   // στο παιχνίδι για δύο ξεκινάτε εναλλάξ
+  overTimers.forEach(clearTimeout); overTimers = [];
+  undoSnap = null; undoUsedFor = -1; hintsLeft = HINTS_PER_GAME; hintMove = null;
+  clearing = new Set(); popped = new Set();
+  deal();
+  overOv.classList.remove('show');
+  askOv.classList.remove('show');
+  setOv.classList.remove('show');
+  renderAll(true);
+  save();
+}
+$('#gear').addEventListener('click', () => { if (!drag && !replaying) setOv.classList.add('show'); });
+$('#setDone').addEventListener('click', () => setOv.classList.remove('show'));
+const goMenu = () => { save(); location.href = './'; };
+$('#menuBtn').addEventListener('click', goMenu);
+$('#menuOver').addEventListener('click', goMenu);
+setOv.addEventListener('click', e => { if (e.target === setOv) setOv.classList.remove('show'); });
+$('#again').addEventListener('click', newGame);
+$('#restart').addEventListener('click', () => {
+  if (over || score === 0) newGame();
+  else { setOv.classList.remove('show'); askOv.classList.add('show'); }
+});
+$('#yes').addEventListener('click', newGame);
+$('#no').addEventListener('click', () => askOv.classList.remove('show'));
+soundBtn.addEventListener('click', () => {
+  soundOn = !soundOn;
+  try { localStorage.setItem(KEY_SOUND, soundOn ? '1' : '0'); } catch (e) {}
+  paintSound();
+  if (soundOn) sfx.pick();
+});
+
+/* ================= Events ================= */
+slots.forEach(s => s.addEventListener('pointerdown', onDown));
+window.addEventListener('pointermove', onMove, { passive: false });
+window.addEventListener('pointerup', onUp);
+window.addEventListener('pointercancel', onCancel);
+document.addEventListener('touchmove', e => e.preventDefault(), { passive: false });
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
+let rz = 0;
+const onResize = () => {
+  cancelAnimationFrame(rz);
+  rz = requestAnimationFrame(() => { if (drag) returnPiece(false); layout(); });
+};
+window.addEventListener('resize', onResize);
+window.addEventListener('orientationchange', onResize);
+document.addEventListener('visibilitychange', () => { if (document.hidden) { if (drag) returnPiece(false); save(); } });
+window.addEventListener('pagehide', save);
+window.addEventListener('blur', () => { if (drag) returnPiece(false); });
+
+// Hook μόνο για τεστ (ενεργό μόνο με #test στο URL)
+if (location.hash === '#test') {
+  window.__t = {
+    pieces: PIECES,
+    get: () => ({ board: Array.from(board), owner: Array.from(owner), tray: tray.slice(), score, best, over, combo, sinceClear, turn, scores: scores.slice(), tier: curTier,
+      geo: { ...geo, pad: geo.pad + geo.rim }, dealInfo }),
+    set: o => {
+      if (o.board) { board = Uint8Array.from(o.board); owner = Uint16Array.from(o.owner || o.board.map((v, i) => v ? i + 1 : 0)); nextOwner = 100; }
+      if (o.tray) tray = o.tray.slice();
+      if ('score' in o) score = o.score;
+      combo = o.combo || 0; sinceClear = o.since || 0;
+      if (o.scores) scores = o.scores.slice();
+      if ('turn' in o) turn = o.turn;
+      over = checkOver(); dead = false;
+      renderAll(true); save();
+      if (over) { dead = true; renderBoard(); showOver(); }
+    },
+    dealFor: b => { const keep = board; board = Uint8Array.from(b); deal(); const r = { tray: tray.slice(), ...dealInfo }; board = keep; return r; },
+    solvable: (b, ids) => { const [lo, hi] = bitsOf(b); return solvable(lo, hi, ids); },
+    snapDeal: () => { dealB = Uint8Array.from(board, v => v ? 1 : 0); dealT = tray.slice(); save(); },
+    solution: () => ({ b: dealB ? Array.from(dealB) : null, t: dealT, seq: dealSolution() }),
+    replaying: () => replaying,
+    tools: () => ({ canUndo: canUndo(), hintsLeft, hintMove, dealNo, undoUsedFor }),
+    resetTools: () => { undoSnap = null; undoUsedFor = -1; hintsLeft = HINTS_PER_GAME; hintMove = null; renderTools(); save(); },
+  };
+}
+
+/* ================= Εκκίνηση ================= */
+layout();
+load();
+if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    // Αυτόματη ενημέρωση: έλεγχος για νέα έκδοση σε κάθε άνοιγμα/επιστροφή στην εφαρμογή και, μόλις κατέβει, επαναφόρτωση.
+    window.addEventListener('load', () => {
+      const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
+      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+      sw.register('sw.js').then(reg => {
+        const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+      }).catch(() => {});
+    });
+}
+}
+</script>
+</body>
+</html>

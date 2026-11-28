@@ -1,0 +1,192 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Κρεμάλα</title>
+<style>
+.hm{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 10px)}
+.hm .side{gap:10px}
+.stage{flex:1 1 0;min-height:90px;width:100%;max-width:520px;display:flex;align-items:center;justify-content:center;border:5px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:9px;
+  background:var(--wdark) center/cover,#2f170a;box-shadow:inset 0 4px 10px rgba(0,0,0,.55),0 8px 18px rgba(50,20,0,.35)}
+.stage svg{height:100%;max-width:100%}
+.stage .wood{stroke:#e3a96c;stroke-width:7;stroke-linecap:round;fill:none}
+.stage .rope{stroke:#c9a25c;stroke-width:3}
+.stage .man{stroke:#fff3d2;stroke-width:5;stroke-linecap:round;fill:none;opacity:0;transition:opacity .25s}
+.stage .man.on{opacity:1}
+.stage.dead .man{stroke:#de4b31}
+.word{flex:none;display:flex;justify-content:center;gap:5px;min-height:50px;align-items:center;max-width:100%}
+.word .sl{--w:min(42px,calc((100vw - 30px) / var(--n) - 5px));width:var(--w);height:calc(var(--w) * 1.12);display:grid;place-items:center;border-radius:7px;font-weight:900;font-size:calc(var(--w) * .58);
+  color:#fff6dc;background:rgba(40,16,4,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 -3px 0 rgba(255,214,160,.35)}
+.word .sl.miss{color:#ff9d86}
+.word .sl.new{animation:pop .2s ease-out}
+.word .hintTxt{font-weight:800;font-size:16px;color:#f3cf9c;text-align:center;padding:0 10px}
+.eye{flex:none;margin-left:6px}
+.kb.noedit .wide{visibility:hidden}
+</style>
+</head>
+<body class="game">
+<div class="hm">
+  <div class="side">
+    <header class="top">
+      <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+      <h1 class="gold">Κρεμάλα</h1>
+      <button class="rb" id="new" aria-label="Νέος γύρος"></button>
+    </header>
+    <div class="seg" role="group" aria-label="Αντίπαλος"><button data-m="2p">2 παίκτες</button><button data-m="ai">Με το κινητό</button></div>
+    <div class="players">
+      <div class="chip" id="chip0"><i class="pd d0"></i><div class="who"><span class="nm"></span><small class="wn"></small></div><b class="gold pts"></b></div>
+      <div class="chip" id="chip1"><i class="pd d1"></i><div class="who"><span class="nm"></span><small class="wn"></small></div><b class="gold pts"></b></div>
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <div class="stage" id="stage">
+    <svg viewBox="0 0 200 150" aria-hidden="true">
+      <path class="wood" d="M22 140h96M50 140V16M50 16h82M50 44l26-28"/>
+      <path class="wood rope" d="M130 16v16"/>
+      <circle class="man" cx="130" cy="44" r="12"/>
+      <path class="man" d="M130 56v40"/>
+      <path class="man" d="M130 66l-18 18"/>
+      <path class="man" d="M130 66l18 18"/>
+      <path class="man" d="M130 96l-16 24"/>
+      <path class="man" d="M130 96l16 24"/>
+    </svg>
+  </div>
+  <div class="word" id="word"></div>
+  <div id="kb"></div>
+</div>
+<div class="ov" id="endOv" role="dialog" aria-modal="true"><div class="card">
+  <h2 class="gold" id="endT"></h2><p id="endP"></p>
+  <div class="gold" id="endW" style="font-size:34px;letter-spacing:2px;margin-top:8px"></div>
+  <div class="row"><button class="btn" id="endAgain">Επόμενος γύρος</button></div>
+  <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+</div></div>
+<script src="common.js"></script>
+<script src="words-el.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, haptic, AL } = Hub;
+const $ = s => document.querySelector(s);
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const MAXW = 6, MINL = 3, MAXL = 12;
+const HW = ((window.WORDS || {}).h || '').split(' ').filter(Boolean);          // λέξεις για το «με το κινητό»
+const KEY = 'hub.kremala';
+const sv = store.get(KEY, {}) || {};
+const okW = w => Array.isArray(w) && w.length === 2 && w.every(Number.isInteger);
+const wins = { '2p': okW(sv.wins && sv.wins['2p']) ? sv.wins['2p'] : [0, 0], ai: okW(sv.wins && sv.wins.ai) ? sv.wins.ai : [0, 0] };
+let mode = sv.mode === 'ai' ? 'ai' : '2p';
+let used = Array.isArray(sv.used) ? sv.used.filter(Number.isInteger) : [];
+let s = null, endT = 0;
+const isWord = w => typeof w === 'string' && w.length >= MINL && w.length <= MAXL && [...w].every(c => AL.includes(c));
+if (sv.s && ['set', 'guess'].includes(sv.s.phase) && (sv.s.phase === 'set' || isWord(sv.s.word)) && Array.isArray(sv.s.tried)) s = sv.s;
+
+const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : ['Παίκτης 1', 'Παίκτης 2'];
+const persist = () => store.set(KEY, { mode, wins, used, s: s && s.phase !== 'done' ? s : null, setter: s ? s.setter : 0 });
+function phoneWord() {                              // λέξη που δεν έχει ξαναβγεί
+  const seen = new Set(used);
+  let free = HW.map((_, i) => i).filter(i => !seen.has(i));
+  if (!free.length) { used = []; free = HW.map((_, i) => i); }
+  const i = free[(Math.random() * free.length) | 0];
+  used.push(i);
+  return Hub.decodeWord(HW[i]);
+}
+function fresh(setter) {
+  clearTimeout(endT); $('#endOv').classList.remove('show');
+  if (mode === 'ai') s = { phase: 'guess', setter: 1, word: phoneWord(), typing: '', show: false, tried: [], wrong: 0, last: '' };
+  else s = { phase: 'set', setter: setter === 1 ? 1 : 0, word: '', typing: '', show: false, tried: [], wrong: 0, last: '' };
+  persist(); render();
+}
+const guesser = () => 1 - s.setter;
+const found = () => [...s.word].every(c => s.tried.includes(c));
+let kb = null;
+function render() {
+  const nm = names();
+  [0, 1].forEach(k => {
+    const c = $('#chip' + k);
+    c.classList.toggle('on', s.phase === 'set' ? s.setter === k : s.phase === 'guess' ? guesser() === k : false);
+    c.querySelector('.nm').textContent = nm[k];
+    c.querySelector('.wn').textContent = s.phase === 'done' ? 'Νίκες' : (s.setter === k ? 'κρύβει λέξη' : 'μαντεύει');
+    c.querySelector('.pts').textContent = wins[mode][k];
+  });
+  document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+  const wordEl = $('#word'); wordEl.textContent = '';
+  const stage = $('#stage');
+  document.querySelectorAll('.stage .man').forEach((m, i) => m.classList.toggle('on', i < s.wrong));
+  stage.classList.toggle('dead', s.wrong >= MAXW);
+  if (s.phase === 'set') {
+    $('#status').textContent = `${nm[s.setter]}: γράψε κρυφή λέξη. Ο ${nm[guesser()]} δεν κοιτάει!`;
+    if (!s.typing) { const h = document.createElement('div'); h.className = 'hintTxt'; h.textContent = `Από ${MINL} έως ${MAXL} γράμματα, μετά πάτα ΟΚ`; wordEl.appendChild(h); }
+    else {
+      wordEl.style.setProperty('--n', Math.max(7, s.typing.length + 1));
+      for (const ch of s.typing) { const d = document.createElement('div'); d.className = 'sl'; d.textContent = s.show ? ch : '●'; wordEl.appendChild(d); }
+      const eye = document.createElement('button'); eye.className = 'rb eye'; eye.setAttribute('aria-label', s.show ? 'Κρύψε τη λέξη' : 'Δείξε τη λέξη');
+      eye.style.cssText = 'width:38px;height:38px';
+      eye.innerHTML = s.show ? '<svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>' : '<svg viewBox="0 0 24 24"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg>';
+      eye.addEventListener('click', () => { s.show = !s.show; render(); });
+      wordEl.appendChild(eye);
+    }
+    kb.mark({}); kb.disable(null); kb.enable(true); $('#kb').classList.remove('noedit');
+  } else {
+    const dead = s.wrong >= MAXW, over = s.phase === 'done';
+    $('#status').textContent = over ? '' : `${nm[guesser()]}: βρες τη λέξη  ·  Λάθη ${s.wrong} από ${MAXW}`;
+    wordEl.style.setProperty('--n', Math.max(7, s.word.length));
+    for (const ch of s.word) {
+      const d = document.createElement('div'), has = s.tried.includes(ch);
+      d.className = 'sl' + (has ? (ch === s.last ? ' new' : '') : over ? ' miss' : '');
+      d.textContent = has || over ? ch : '';
+      wordEl.appendChild(d);
+    }
+    const map = {}; for (const ch of s.tried) map[ch] = s.word.includes(ch) ? 'ok' : 'no';
+    kb.mark(map); kb.disable(new Set(s.tried)); kb.enable(!over && !dead); $('#kb').classList.add('noedit');
+  }
+}
+function key(ch) {
+  if (s.phase === 'set') { if (s.typing.length < MAXL) { s.typing += ch; persist(); render(); } return; }
+  if (s.phase !== 'guess' || s.tried.includes(ch)) return;
+  s.tried.push(ch); s.last = ch;
+  if (s.word.includes(ch)) sfx.good(); else { s.wrong++; sfx.place(); haptic(); }
+  if (found() || s.wrong >= MAXW) finish(); else { persist(); render(); }
+}
+function back() { if (s.phase === 'set' && s.typing) { s.typing = s.typing.slice(0, -1); persist(); render(); } }
+function enter() {
+  if (s.phase !== 'set') return;
+  if (s.typing.length < MINL) { toast(`Τουλάχιστον ${MINL} γράμματα`); return; }
+  s.word = s.typing; s.typing = ''; s.show = false; s.phase = 'guess';
+  sfx.tap(); persist(); render();
+  toast(`Δώσε το κινητό στον ${names()[guesser()]}`, 2200);
+}
+function finish() {
+  const win = found(), nm = names(), w = win ? guesser() : s.setter;
+  s.phase = 'done';
+  wins[mode][w]++;
+  persist(); render();
+  $('#endT').textContent = mode === 'ai' ? (win ? 'Τη βρήκες!' : 'Δεν τη βρήκες') : (win ? `Τη βρήκε ο ${nm[w]}!` : `Κερδίζει ο ${nm[w]}`);
+  $('#endP').textContent = (win ? `Με ${s.wrong} λάθη. ` : '') + 'Η λέξη ήταν:';
+  $('#endW').textContent = s.word;
+  clearTimeout(endT);
+  endT = setTimeout(() => { if (win) sfx.win(); else sfx.lose(); $('#endOv').classList.add('show'); }, 900);
+}
+kb = Hub.keyboard($('#kb'), { onKey: key, onEnter: enter, onBack: back });
+$('#endAgain').addEventListener('click', () => fresh(1 - s.setter));
+$('#new').addEventListener('click', () => { sfx.tap(); fresh(s.setter); });
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== mode) { mode = b.dataset.m; sfx.tap(); fresh(0); } }));
+if (s) render(); else fresh(sv.setter === 1 ? 1 : 0);
+if (location.hash === '#test') window.__k = { get: () => ({ s: JSON.parse(JSON.stringify(s)), mode, wins: JSON.parse(JSON.stringify(wins)), used: used.slice(), words: HW.length }), key, enter, back };
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

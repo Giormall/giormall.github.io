@@ -1,0 +1,82 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Τρίλιζα</title>
+<style>
+.ttt{display:grid;grid-template-columns:repeat(3,1fr);grid-template-rows:repeat(3,1fr)}
+.ttt .c{position:relative;width:100%;height:100%;box-shadow:inset -1.5px -1.5px 0 rgba(12,5,1,.8),inset 1.5px 1.5px 0 rgba(255,190,130,.06)}
+.ttt .c svg{position:absolute;inset:16%;width:68%;height:68%;filter:drop-shadow(0 3px 3px rgba(0,0,0,.5))}
+.ttt .c.new svg{animation:pop .25s ease-out}
+.ttt .c.win svg{animation:pulse .5s ease-in-out infinite alternate}
+.ttt .c.dimmed svg{opacity:.35}
+</style>
+</head>
+<body>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const X = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 5l14 14M19 5L5 19" fill="none" stroke="#f6d79b" stroke-width="4.2" stroke-linecap="round"/></svg>';
+const O = '<svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="7.6" fill="none" stroke="#de4b31" stroke-width="4.2"/></svg>';
+const LINES = [[0, 1, 2], [3, 4, 5], [6, 7, 8], [0, 3, 6], [1, 4, 7], [2, 5, 8], [0, 4, 8], [2, 4, 6]];
+function result(b) {
+  for (const l of LINES) if (b[l[0]] && b[l[0]] === b[l[1]] && b[l[1]] === b[l[2]]) return { winner: b[l[0]] - 1, line: l };
+  return b.every(v => v) ? { winner: -1 } : null;
+}
+// Τέλειο παιχνίδι (minimax). Το κινητό κάνει πού και πού μια τυχαία κίνηση, αλλιώς δεν θα κέρδιζες ποτέ.
+function minimax(b, p, me) {
+  const r = result(b);
+  if (r) return r.winner < 0 ? 0 : (r.winner + 1 === me ? 10 : -10);
+  let best = p === me ? -99 : 99;
+  for (let i = 0; i < 9; i++) if (!b[i]) {
+    b[i] = p; const v = minimax(b, 3 - p, me); b[i] = 0;
+    best = p === me ? Math.max(best, v) : Math.min(best, v);
+  }
+  return best;
+}
+Hub.duel({
+  id: 'ttt', title: 'Τρίλιζα', ratio: 1, icons: [X, O],
+  newState: first => ({ b: Array(9).fill(0), turn: first, last: -1 }),
+  play(s, m) { if (s.b[m]) return; s.b[m] = s.turn + 1; s.last = m; s.turn = 1 - s.turn; },
+  result: s => result(s.b),
+  ai(s) {
+    const free = s.b.map((v, i) => v ? -1 : i).filter(i => i >= 0), me = s.turn + 1;
+    if (Math.random() < 0.22) return free[(Math.random() * free.length) | 0];
+    let best = -99, pick = [];
+    for (const i of free) {
+      s.b[i] = me; const v = minimax(s.b, 3 - me, me); s.b[i] = 0;
+      if (v > best) { best = v; pick = [i]; } else if (v === best) pick.push(i);
+    }
+    return pick[(Math.random() * pick.length) | 0];
+  },
+  draw(el, s, api) {
+    el.className = 'gboard ttt'; el.textContent = '';
+    const line = api.done && api.done.line;
+    s.b.forEach((v, i) => {
+      const c = document.createElement('button');
+      c.className = 'c' + (i === s.last ? ' new' : '') + (line ? (line.includes(i) ? ' win' : ' dimmed') : '');
+      c.setAttribute('aria-label', `Θέση ${i + 1}` + (v ? (v === 1 ? ': Χ' : ': Ο') : ''));
+      c.disabled = !!v || !api.can;
+      if (v) c.innerHTML = v === 1 ? X : O;
+      c.addEventListener('click', () => api.move(i));
+      el.appendChild(c);
+    });
+  },
+});
+}
+</script>
+</body>
+</html>

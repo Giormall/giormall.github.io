@@ -1,0 +1,108 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>MallouGames</title>
+<style>
+.hub{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px)}
+.hub .top h1{font-size:clamp(20px,calc((100vw - 160px) / 7),40px);text-align:left;padding:6px 2px;min-width:0;white-space:nowrap}
+.logo{flex:none;border-radius:13px;box-shadow:0 0 0 2px #6d3c19,0 5px 10px rgba(40,15,0,.4)}
+.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.tile{display:flex;flex-direction:column;gap:9px;padding:10px 10px 12px;text-decoration:none;border:4px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:14px;
+  color:#5a2c0e;background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;
+  box-shadow:0 5px 0 rgba(60,25,5,.35),0 12px 18px rgba(40,15,0,.25)}
+.tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(60,25,5,.35)}
+.tile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px}
+.ic{flex:none;width:100%;aspect-ratio:16/10;border-radius:9px;background:var(--wdark) center/cover,#2f170a;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,240,210,.5);display:grid;place-items:center}
+.tile.wide .ic{width:96px;aspect-ratio:1}
+.ic svg{width:64%;max-height:84%}
+.tile.wide .ic svg{width:74%}
+.tx{min-width:0}
+.tile b{display:block;font-size:19px;font-weight:900;text-shadow:0 1px 0 rgba(255,235,200,.6)}
+.tile small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#7a4520}
+</style>
+</head>
+<body>
+<main class="hub">
+  <header class="top">
+    <img class="logo" src="app-icon-192.png" alt="" width="54" height="54">
+    <h1 class="gold">MallouGames</h1>
+    <button class="rb" id="snd" aria-label="Ήχος"></button>
+  </header>
+
+  <h2 class="sec">Για έναν</h2>
+  <div class="tiles">
+    <a class="tile" href="onyx.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"><rect x="20" y="6" width="12" height="12" rx="1.5"/><rect x="20" y="19" width="12" height="12" rx="1.5"/><rect x="20" y="32" width="12" height="12" rx="1.5"/><rect x="33" y="32" width="12" height="12" rx="1.5"/><rect x="48" y="6" width="12" height="12" rx="1.5"/><rect x="48" y="19" width="12" height="12" rx="1.5"/></g></svg></span>
+      <span class="tx"><b>Τουβλάκια</b><small id="rec">Κλείσε γραμμές και στήλες</small></span>
+    </a>
+    <a class="tile" href="lexi.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g font-family="system-ui,sans-serif" font-weight="900" font-size="13" text-anchor="middle"><rect x="9" y="16" width="18" height="18" rx="3" fill="#5f9e3e"/><text x="18" y="30" fill="#fff">Λ</text><rect x="31" y="16" width="18" height="18" rx="3" fill="#d9a520"/><text x="40" y="30" fill="#fff">Ε</text><rect x="53" y="16" width="18" height="18" rx="3" fill="#4a3526"/><text x="62" y="30" fill="#c9ae96">Ξ</text></g></svg></span>
+      <span class="tx"><b>Λέξη</b><small>Βρες την κρυφή λέξη</small></span>
+    </a>
+  </div>
+
+  <h2 class="sec">Για δύο, ή με το κινητό</h2>
+  <div class="tiles">
+    <a class="tile" href="nav.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="8" y="5" width="64" height="40" rx="4" fill="#1c4f86"/><rect x="14" y="12" width="34" height="9" rx="4.5" fill="#e3a96c"/><rect x="52" y="20" width="9" height="20" rx="4.5" fill="#e3a96c"/><circle cx="26" cy="16.5" r="3.4" fill="#e8502f"/><circle cx="24" cy="34" r="2.6" fill="#e8f2ff"/><circle cx="40" cy="30" r="2.6" fill="#e8f2ff"/></svg></span>
+      <span class="tx"><b>Ναυμαχία</b><small>Βύθισε τον στόλο</small></span>
+    </a>
+    <a class="tile" href="kremala.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M16 44h30M24 44V7M24 7h24M24 17l9-10" stroke="#e3a96c" stroke-width="4"/><path d="M48 7v6" stroke="#c9a25c" stroke-width="2"/><circle cx="48" cy="18" r="5" stroke="#fff3d2" stroke-width="2.6"/><path d="M48 23v12M48 27l-6 6M48 27l6 6" stroke="#fff3d2" stroke-width="2.6"/></g><g fill="#f6d79b"><rect x="58" y="36" width="5" height="2.5"/><rect x="65" y="36" width="5" height="2.5"/><rect x="72" y="36" width="5" height="2.5"/></g></svg></span>
+      <span class="tx"><b>Κρεμάλα</b><small>Κρύψε μια λέξη</small></span>
+    </a>
+    <a class="tile" href="ttt.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g stroke="#7a4a24" stroke-width="2"><path d="M33 4v42M47 4v42M19 18h42M19 32h42"/></g><path d="M22 7l8 8M30 7l-8 8M50 35l8 8M58 35l-8 8" stroke="#f6d79b" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="25" r="4.5" fill="none" stroke="#de4b31" stroke-width="3"/><circle cx="54" cy="11" r="4.5" fill="none" stroke="#de4b31" stroke-width="3"/></svg></span>
+      <span class="tx"><b>Τρίλιζα</b><small>Τρία στη σειρά</small></span>
+    </a>
+    <a class="tile" href="c4.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#1a0c05"><circle cx="19" cy="11" r="6"/><circle cx="33" cy="11" r="6"/><circle cx="47" cy="11" r="6"/><circle cx="61" cy="11" r="6"/><circle cx="19" cy="25" r="6"/><circle cx="61" cy="25" r="6"/></g><g fill="#f6d79b"><circle cx="33" cy="25" r="6"/><circle cx="19" cy="39" r="6"/><circle cx="47" cy="39" r="6"/></g><g fill="#de4b31"><circle cx="47" cy="25" r="6"/><circle cx="33" cy="39" r="6"/><circle cx="61" cy="39" r="6"/></g></svg></span>
+      <span class="tx"><b>Σκορ 4</b><small>Τέσσερα στη σειρά</small></span>
+    </a>
+    <a class="tile" href="reversi.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#f6d79b"><circle cx="26" cy="13" r="9"/><circle cx="54" cy="37" r="9"/><circle cx="40" cy="25" r="9"/></g><g fill="#de4b31"><circle cx="54" cy="13" r="9"/><circle cx="26" cy="37" r="9"/></g></svg></span>
+      <span class="tx"><b>Ριβέρσι</b><small>Γύρνα τα πούλια</small></span>
+    </a>
+    <a class="tile" href="dots.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="26" y="11" width="14" height="14" fill="#de4b31" opacity=".5"/><rect x="40" y="25" width="14" height="14" fill="#f6d79b" opacity=".45"/><g stroke-width="3" stroke-linecap="round"><path d="M26 11h14v14H26z" stroke="#de4b31" fill="none"/><path d="M40 25h14v14H40z" stroke="#f6d79b" fill="none"/><path d="M54 11v14" stroke="#de4b31"/></g><g fill="#e3a96c"><circle cx="26" cy="11" r="3"/><circle cx="40" cy="11" r="3"/><circle cx="54" cy="11" r="3"/><circle cx="26" cy="25" r="3"/><circle cx="40" cy="25" r="3"/><circle cx="54" cy="25" r="3"/><circle cx="26" cy="39" r="3"/><circle cx="40" cy="39" r="3"/><circle cx="54" cy="39" r="3"/></g></svg></span>
+      <span class="tx"><b>Κουκκίδες</b><small>Κλείσε κουτάκια</small></span>
+    </a>
+  </div>
+
+  <h2 class="sec">Μόνο για δύο</h2>
+  <div class="tiles">
+    <a class="tile wide" href="duo.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"><rect x="10" y="6" width="12" height="12" rx="1.5"/><rect x="10" y="19" width="12" height="12" rx="1.5"/><rect x="10" y="32" width="12" height="12" rx="1.5"/><rect x="23" y="32" width="12" height="12" rx="1.5"/></g><circle cx="52" cy="25" r="9" fill="#f6d79b"/><circle cx="66" cy="25" r="9" fill="#de4b31"/></svg></span>
+      <span class="tx"><b>Τουβλάκια για δύο</b><small>Ίδιο ταμπλό, παίζετε εναλλάξ</small></span>
+    </a>
+  </div>
+</main>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const snd = document.querySelector('#snd');
+const paint = () => { snd.innerHTML = Hub.sound.on ? Hub.ICON.soundOn : Hub.ICON.soundOff; snd.setAttribute('aria-label', Hub.sound.on ? 'Ήχος: ανοιχτός' : 'Ήχος: κλειστός'); };
+snd.addEventListener('click', () => { Hub.sound.on = !Hub.sound.on; paint(); if (Hub.sound.on) Hub.sfx.tap(); });
+paint();
+const best = parseInt(Hub.store.raw('onyx.best'), 10) || 0;
+if (best > 0) document.querySelector('#rec').textContent = 'Ρεκόρ: ' + best;
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

@@ -1,0 +1,309 @@
+// Κοινός κώδικας για το μενού και τα παιχνίδια για δύο: ξύλινες υφές, ήχος, αποθήκευση,
+// και το «πλαίσιο» ενός παιχνιδιού με σειρά (παίκτες, σκορ, νίκες, αντίπαλος-κινητό).
+(() => {
+'use strict';
+const root = document.documentElement;
+
+/* ---------- Ξύλο (φτιάχνεται στον κώδικα, καμία εικόνα) ---------- */
+function hexRgb(h) { const n = parseInt(h.slice(1), 16); return [n >> 16 & 255, n >> 8 & 255, n & 255]; }
+function woodTexture(w, h, o) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h;
+  const x = c.getContext('2d');
+  x.fillStyle = o.base; x.fillRect(0, 0, w, h);
+  const across = o.vertical ? w : h, along = o.vertical ? h : w;
+  const rgba = (hex, a) => { const [r, g, b] = hexRgb(hex); return `rgba(${r},${g},${b},${a})`; };
+  for (let i = 0; i < o.bands; i++) {
+    const bw = 12 + Math.random() * 40, p = bw + Math.random() * (across - 2 * bw);
+    const g = o.vertical ? x.createLinearGradient(p - bw, 0, p + bw, 0) : x.createLinearGradient(0, p - bw, 0, p + bw);
+    const col = Math.random() < .55 ? o.dark : o.light;
+    g.addColorStop(0, rgba(col, 0)); g.addColorStop(.5, rgba(col, .1 + Math.random() * .12)); g.addColorStop(1, rgba(col, 0));
+    x.fillStyle = g; x.fillRect(0, 0, w, h);
+  }
+  for (let i = 0; i < o.lines; i++) {
+    const p = 3 + Math.random() * (across - 6), ph = Math.random() * 6.283;
+    const amp = o.amp * (.3 + Math.random()), fr = 2 * Math.PI / along * (1 + ((Math.random() * 3) | 0));
+    x.strokeStyle = rgba(Math.random() < .72 ? o.dark : o.light, .05 + Math.random() * .2);
+    x.lineWidth = .5 + Math.random() * 1.7;
+    x.beginPath();
+    for (let t = 0; t <= along; t += 4) {
+      const off = p + Math.sin(t * fr + ph) * amp;
+      if (o.vertical) { if (t) x.lineTo(off, t); else x.moveTo(off, t); }
+      else { if (t) x.lineTo(t, off); else x.moveTo(t, off); }
+    }
+    x.stroke();
+  }
+  const img = x.getImageData(0, 0, w, h), d = img.data;
+  for (let i = 0; i < d.length; i += 4) { const n = (Math.random() - .5) * o.noise; d[i] += n; d[i + 1] += n; d[i + 2] += n; }
+  x.putImageData(img, 0, 0);
+  return `url(${c.toDataURL('image/jpeg', .88)})`;
+}
+try {
+  root.style.setProperty('--wbg', woodTexture(480, 960, { base: '#9a5d33', dark: '#6f3c1b', light: '#c48552', vertical: true, bands: 26, lines: 170, amp: 5, noise: 10 }));
+  root.style.setProperty('--wdark', woodTexture(512, 512, { base: '#331a0b', dark: '#1b0c04', light: '#4d2812', vertical: true, bands: 18, lines: 120, amp: 4, noise: 8 }));
+  root.style.setProperty('--wblock', woodTexture(96, 96, { base: '#e2a86b', dark: '#c48a52', light: '#f2c98f', vertical: false, bands: 5, lines: 22, amp: 1.5, noise: 6 }));
+} catch (e) {}
+
+/* ---------- Αποθήκευση ---------- */
+const store = {
+  get(k, d) { try { const v = JSON.parse(localStorage.getItem(k)); return v == null ? d : v; } catch (e) { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch (e) {} },
+  raw(k) { try { return localStorage.getItem(k); } catch (e) { return null; } },
+};
+
+/* ---------- Ήχος & δόνηση (ίδια ρύθμιση με τα Τουβλάκια) ---------- */
+const sound = {
+  get on() { return store.raw('onyx.sound') !== '0'; },
+  set on(v) { try { localStorage.setItem('onyx.sound', v ? '1' : '0'); } catch (e) {} },
+};
+let AC = null;
+function ac() {
+  if (!sound.on) return null;
+  try {
+    if (!AC) {
+      try { if (navigator.audioSession) navigator.audioSession.type = 'ambient'; } catch (e) {}
+      const C = window.AudioContext || window.webkitAudioContext;
+      if (!C) return null;
+      AC = new C();
+    }
+    if (AC.state === 'suspended') AC.resume();
+  } catch (e) { return null; }
+  return AC;
+}
+function tone(f, d, o = {}) {
+  const a = ac(); if (!a) return;
+  try {
+    const t = a.currentTime + (o.at || 0), osc = a.createOscillator(), g = a.createGain();
+    osc.type = o.type || 'sine';
+    osc.frequency.setValueAtTime(f, t);
+    if (o.to) osc.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    g.gain.setValueAtTime(0.0001, t);
+    g.gain.exponentialRampToValueAtTime(o.vol || 0.1, t + 0.006);
+    g.gain.exponentialRampToValueAtTime(0.0001, t + d);
+    osc.connect(g); g.connect(a.destination);
+    osc.start(t); osc.stop(t + d + 0.03);
+  } catch (e) {}
+}
+const sfx = {
+  tap() { tone(900, .04, { type: 'triangle', vol: .04 }); },
+  place() { tone(330, .07, { type: 'triangle', vol: .2, to: 180 }); tone(160, .09, { vol: .18, to: 90 }); },
+  good() { [659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .2, { type: 'triangle', vol: .07, at: i * .06 })); },
+  win() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, .3, { type: 'triangle', vol: .08, at: i * .09 })); },
+  lose() { [392, 329.63, 261.63, 196].forEach((f, i) => tone(f, .34, { type: 'triangle', vol: .07, at: i * .15 })); },
+  draw() { [440, 440].forEach((f, i) => tone(f, .25, { type: 'triangle', vol: .06, at: i * .22 })); },
+};
+const hapEl = (() => {
+  try {
+    const l = document.createElement('label');
+    l.setAttribute('aria-hidden', 'true');
+    l.style.cssText = 'position:fixed;left:-9999px;top:0;width:1px;height:1px;opacity:0;pointer-events:none';
+    const i = document.createElement('input'); i.type = 'checkbox'; i.setAttribute('switch', ''); i.tabIndex = -1;
+    l.appendChild(i); (document.body || root).appendChild(l); return l;
+  } catch (e) { return null; }
+})();
+function haptic() { try { if (navigator.vibrate) navigator.vibrate(10); else if (hapEl) hapEl.click(); } catch (e) {} }
+
+document.addEventListener('gesturestart', e => e.preventDefault());
+document.addEventListener('dblclick', e => e.preventDefault());
+document.addEventListener('contextmenu', e => e.preventDefault());
+
+const ICON = {
+  back: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M15 5l-7 7 7 7"/></svg>',
+  again: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M20 12a8 8 0 1 1-2.35-5.65"/><path d="M20 4v5h-5"/></svg>',
+  soundOn: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#4a230b"/><path d="M15.5 9a4.5 4.5 0 0 1 0 6"/><path d="M18 6.5a8 8 0 0 1 0 11"/></svg>',
+  soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#4a230b"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
+};
+
+/* ---------- Πλαίσιο παιχνιδιού για δύο ----------
+   G = { id, title, ratio, icons?, newState(first), play(s, move), result(s) -> null | {winner: 0|1|-1, ...},
+         scores?(s) -> [a, b], note?(s, names) -> string, ai(s) -> move, draw(el, s, api) }
+   Η κατάσταση s πρέπει να είναι απλό JSON και να έχει s.turn (0 ή 1). */
+function duel(G) {
+  const KEY = 'hub.' + G.id;
+  document.body.classList.add('game');
+  document.body.insertAdjacentHTML('afterbegin', `
+<div class="duel">
+  <div class="side">
+    <header class="top">
+      <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών">${ICON.back}</a>
+      <h1 class="gold">${G.title}</h1>
+      <button class="rb" id="new" aria-label="Νέα παρτίδα">${ICON.again}</button>
+    </header>
+    <div class="seg" role="group" aria-label="Αντίπαλος"><button data-m="2p">2 παίκτες</button><button data-m="ai">Με το κινητό</button></div>
+    <div class="players">
+      ${[0, 1].map(k => `<div class="chip" id="chip${k}"><i class="pd d${k}"></i><div class="who"><span class="nm"></span><small class="wn"></small></div><b class="gold pts"></b></div>`).join('')}
+    </div>
+    <div class="status" id="status" aria-live="polite"></div>
+  </div>
+  <div class="gboard" id="board" style="--ratio:${G.ratio || 1}"></div>
+</div>
+<div class="ov" id="endOv" role="dialog" aria-modal="true"><div class="card">
+  <h2 class="gold" id="endT"></h2><p id="endP"></p>
+  <div class="row"><button class="btn" id="endAgain">Ξανά</button></div>
+  <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+</div></div>`);
+  const $ = s => document.querySelector(s);
+  const boardEl = $('#board'), endOv = $('#endOv');
+  if (G.icons) [0, 1].forEach(k => { const d = $(`#chip${k} .pd`); d.className = 'pd'; d.innerHTML = G.icons[k]; });
+
+  const sv = store.get(KEY, {}) || {};
+  let mode = sv.mode === 'ai' ? 'ai' : '2p';
+  const okW = w => Array.isArray(w) && w.length === 2 && w.every(Number.isInteger);
+  const wins = { '2p': okW(sv.wins && sv.wins['2p']) ? sv.wins['2p'] : [0, 0], ai: okW(sv.wins && sv.wins.ai) ? sv.wins.ai : [0, 0] };
+  let first = sv.first === 1 ? 1 : 0;
+  let s = null, done = null, busy = false, timer = 0;
+  try { if (sv.s && (sv.s.turn === 0 || sv.s.turn === 1) && !G.result(sv.s)) s = sv.s; } catch (e) { s = null; }
+  if (!s) s = G.newState(first);
+
+  const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : ['Παίκτης 1', 'Παίκτης 2'];
+  const persist = () => store.set(KEY, { mode, wins, first, s: done ? null : s });
+  const aiTurn = () => mode === 'ai' && s.turn === 1 && !done;
+
+  function render() {
+    const nm = names(), sc = G.scores ? G.scores(s) : null;
+    [0, 1].forEach(k => {
+      const c = $('#chip' + k);
+      c.classList.toggle('on', !done && s.turn === k);
+      c.querySelector('.nm').textContent = nm[k];
+      c.querySelector('.wn').textContent = sc ? 'Νίκες: ' + wins[mode][k] : 'Νίκες';
+      c.querySelector('.pts').textContent = sc ? sc[k] : wins[mode][k];
+    });
+    document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
+    let st = '';
+    if (!done) {
+      const note = G.note ? G.note(s, nm) : '';
+      st = note || (mode === 'ai' ? (s.turn === 0 ? 'Η σειρά σου' : 'Παίζει το κινητό...') : 'Παίζει ο ' + nm[s.turn]);
+    }
+    $('#status').textContent = st;
+    G.draw(boardEl, s, { move, can: !done && !busy && !aiTurn(), done, mode });
+  }
+  function move(m) {
+    if (done || busy || aiTurn()) return;
+    apply(m);
+  }
+  function apply(m) {
+    G.play(s, m);
+    sfx.place(); haptic();
+    after();
+  }
+  function after() {
+    done = G.result(s);
+    if (done) { finish(); return; }
+    persist();
+    if (aiTurn()) {
+      busy = true; render();
+      clearTimeout(timer);
+      timer = setTimeout(() => { busy = false; if (!aiTurn()) { render(); return; } apply(G.ai(s)); }, G.aiDelay || 600);
+    } else render();
+  }
+  function finish() {
+    const nm = names(), w = done.winner;
+    if (w >= 0) wins[mode][w]++;
+    first = 1 - first;
+    persist(); render();
+    const sc = G.scores ? G.scores(s) : null;
+    $('#endT').textContent = w < 0 ? 'Ισοπαλία' : mode === 'ai' ? (w === 0 ? 'Κέρδισες!' : 'Κέρδισε το κινητό') : 'Νίκησε ο ' + nm[w] + '!';
+    $('#endP').textContent = sc ? `${nm[0]}: ${sc[0]}\n${nm[1]}: ${sc[1]}` : `Νίκες\n${nm[0]}: ${wins[mode][0]}\n${nm[1]}: ${wins[mode][1]}`;
+    clearTimeout(timer);
+    timer = setTimeout(() => {
+      if (w < 0) sfx.draw(); else if (mode === 'ai' && w === 1) sfx.lose(); else sfx.win();
+      endOv.classList.add('show');
+    }, G.endDelay || 900);
+  }
+  function fresh() {
+    clearTimeout(timer); busy = false; done = null;
+    endOv.classList.remove('show');
+    s = G.newState(first);
+    after();
+  }
+  $('#new').addEventListener('click', () => { sfx.tap(); fresh(); });
+  $('#endAgain').addEventListener('click', fresh);
+  document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+    if (b.dataset.m === mode) return;
+    mode = b.dataset.m; sfx.tap(); fresh();
+  }));
+  document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+  window.addEventListener('pagehide', persist);
+  if (location.hash === '#test') window.__h = {
+    get: () => ({ s: JSON.parse(JSON.stringify(s)), mode, wins: JSON.parse(JSON.stringify(wins)), done, busy, first }),
+    set: (ns, m) => { clearTimeout(timer); busy = false; done = null; endOv.classList.remove('show'); if (m) mode = m; s = ns; after(); },
+    move: m => move(m), G,
+  };
+  after();
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    // Αυτόματη ενημέρωση: έλεγχος για νέα έκδοση σε κάθε άνοιγμα/επιστροφή στην εφαρμογή και, μόλις κατέβει, επαναφόρτωση.
+    window.addEventListener('load', () => {
+      const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
+      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+      sw.register('sw.js').then(reg => {
+        const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+      }).catch(() => {});
+    });
+  }
+}
+
+/* ---------- Ελληνικό πληκτρολόγιο οθόνης (χωρίς τόνους, 24 γράμματα) ---------- */
+const AL = 'ΑΒΓΔΕΖΗΘΙΚΛΜΝΞΟΠΡΣΤΥΦΧΨΩ';
+function greekKey(e) {                              // γράμμα από κανονικό πληκτρολόγιο (για υπολογιστή)
+  if (!e.key || e.key.length !== 1) return null;
+  const k = e.key.normalize('NFD').replace(/[\u0300-\u036f]/g, '').toUpperCase().replace('ς', 'Σ');
+  return AL.includes(k) ? k : null;
+}
+function keyboard(el, o) {
+  const ROWS = ['ΕΡΤΥΘΙΟΠ', 'ΑΣΔΦΓΗΞΚΛ', 'ΖΧΨΩΒΝΜ'];
+  el.classList.add('kb'); el.textContent = '';
+  const keys = {};
+  ROWS.forEach((row, ri) => {
+    const r = document.createElement('div'); r.className = 'kr';
+    const add = (label, cls, fn, aria) => {
+      const b = document.createElement('button');
+      if (cls) b.className = cls;
+      b.innerHTML = label; if (aria) b.setAttribute('aria-label', aria);
+      b.addEventListener('click', () => { if (!el.classList.contains('off')) fn(); });
+      r.appendChild(b); return b;
+    };
+    if (ri === 2 && o.onEnter) add(o.enterLabel || 'ΟΚ', 'wide', () => o.onEnter(), 'Υποβολή');
+    for (const ch of row) keys[ch] = add(ch, '', () => { sfx.tap(); o.onKey(ch); });
+    if (ri === 2 && o.onBack) add('<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9 5h11v14H9l-6-7z"/><path d="M12.5 9.5l5 5M17.5 9.5l-5 5"/></svg>', 'wide', () => o.onBack(), 'Σβήσιμο');
+    el.appendChild(r);
+  });
+  document.addEventListener('keydown', e => {
+    if (el.classList.contains('off') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.key === 'Enter' && o.onEnter) { e.preventDefault(); o.onEnter(); }
+    else if (e.key === 'Backspace' && o.onBack) { e.preventDefault(); o.onBack(); }
+    else { const k = greekKey(e); if (k && !keys[k].disabled) o.onKey(k); }
+  });
+  return {
+    keys,
+    mark(map) { for (const ch of AL) { keys[ch].className = map[ch] || ''; } },      // map: γράμμα -> 'ok' | 'mid' | 'no'
+    disable(set) { for (const ch of AL) keys[ch].disabled = !!set && set.has(ch); },
+    enable(on) { el.classList.toggle('off', !on); },
+  };
+}
+let toastEl = null, toastT = 0;
+function toast(msg, ms = 1500) {
+  if (!toastEl) { toastEl = document.createElement('div'); toastEl.className = 'toast'; toastEl.setAttribute('role', 'status'); document.body.appendChild(toastEl); }
+  toastEl.textContent = msg; toastEl.classList.add('on');
+  clearTimeout(toastT); toastT = setTimeout(() => toastEl.classList.remove('on'), ms);
+}
+// Λέξεις από το words-el.js (γράμματα a..x = Α..Ω)
+const decodeWords = (s, L) => { const out = []; for (let i = 0; i + L <= s.length; i += L) { let w = ''; for (let k = 0; k < L; k++) w += AL[s.charCodeAt(i + k) - 97]; out.push(w); } return out; };
+const decodeWord = t => { let w = ''; for (let k = 0; k < t.length; k++) w += AL[t.charCodeAt(k) - 97]; return w; };
+function registerSW() {
+  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+    // Αυτόματη ενημέρωση: έλεγχος για νέα έκδοση σε κάθε άνοιγμα/επιστροφή στην εφαρμογή και, μόλις κατέβει, επαναφόρτωση.
+    window.addEventListener('load', () => {
+      const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
+      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+      sw.register('sw.js').then(reg => {
+        const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+      }).catch(() => {});
+    });
+  }
+}
+
+window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW };
+})();

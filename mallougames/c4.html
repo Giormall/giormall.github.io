@@ -1,0 +1,134 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Σκορ 4</title>
+<style>
+.c4{display:grid;grid-template-columns:repeat(7,1fr);grid-template-rows:repeat(6,1fr);overflow:hidden;
+  background:linear-gradient(180deg,rgba(255,240,210,.12),rgba(120,60,20,.15)),var(--wblock) 0 0/96px 96px,var(--face) !important}
+.c4 .c{position:relative;width:100%;height:100%}
+.c4 .c::before{content:"";position:absolute;inset:9%;border-radius:50%;background:#2a1408;box-shadow:inset 0 3px 6px rgba(0,0,0,.75),0 1px 0 rgba(255,235,200,.5)}
+.c4 .d{position:absolute;inset:9%;border-radius:50%;z-index:1}
+.c4 .d.p1{background:radial-gradient(circle at 35% 30%,#fff6dc,var(--p0) 50%,var(--p0d));box-shadow:inset 0 -3px 0 rgba(120,80,20,.35),inset 0 0 0 3px rgba(255,255,255,.18)}
+.c4 .d.p2{background:radial-gradient(circle at 35% 30%,#ff9a80,var(--p1) 50%,var(--p1d));box-shadow:inset 0 -3px 0 rgba(80,10,0,.35),inset 0 0 0 3px rgba(255,255,255,.14)}
+.c4 .d.new{animation:drop .32s cubic-bezier(.5,0,.9,.6)}
+@keyframes drop{0%{transform:translateY(var(--from))}80%{transform:translateY(0)}90%{transform:translateY(-6%)}100%{transform:translateY(0)}}
+.c4 .d.win{animation:pulse .5s ease-in-out infinite alternate}
+.c4 .d.dimmed{opacity:.45}
+</style>
+</head>
+<body>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const R = 6, C = 7;
+const rowFor = (b, c) => { for (let r = R - 1; r >= 0; r--) if (!b[r * C + c]) return r; return -1; };
+const DIRS = [[0, 1], [1, 0], [1, 1], [1, -1]];
+function result(b) {
+  for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) {
+    const v = b[r * C + c]; if (!v) continue;
+    for (const [dr, dc] of DIRS) {
+      const line = [r * C + c];
+      for (let k = 1; k < 4; k++) { const rr = r + dr * k, cc = c + dc * k; if (rr < 0 || rr >= R || cc < 0 || cc >= C || b[rr * C + cc] !== v) break; line.push(rr * C + cc); }
+      if (line.length === 4) return { winner: v - 1, line };
+    }
+  }
+  return b.every(v => v) ? { winner: -1 } : null;
+}
+// Όλες οι τετράδες του ταμπλό, για την αξιολόγηση
+const WINDOWS = [];
+for (let r = 0; r < R; r++) for (let c = 0; c < C; c++) for (const [dr, dc] of DIRS) {
+  const rr = r + dr * 3, cc = c + dc * 3;
+  if (rr >= 0 && rr < R && cc >= 0 && cc < C) WINDOWS.push([0, 1, 2, 3].map(k => (r + dr * k) * C + c + dc * k));
+}
+function evaluate(b, me) {
+  let sc = 0;
+  for (const w of WINDOWS) {
+    let a = 0, o = 0;
+    for (const i of w) { if (b[i] === me) a++; else if (b[i]) o++; }
+    if (a && o) continue;
+    if (a === 4) sc += 10000; else if (a === 3) sc += 6; else if (a === 2) sc += 2;
+    if (o === 4) sc -= 10000; else if (o === 3) sc -= 7; else if (o === 2) sc -= 2;
+  }
+  for (let r = 0; r < R; r++) if (b[r * C + 3] === me) sc += 3;
+  return sc;
+}
+const ORDER = [3, 2, 4, 1, 5, 0, 6];
+function wonAt(b, i) {
+  const v = b[i], r0 = (i / C) | 0, c0 = i % C;
+  for (const [dr, dc] of DIRS) {
+    let n = 1;
+    for (const sg of [1, -1]) for (let k = 1; k < 4; k++) { const r = r0 + dr * k * sg, c = c0 + dc * k * sg; if (r < 0 || r >= R || c < 0 || c >= C || b[r * C + c] !== v) break; n++; }
+    if (n >= 4) return true;
+  }
+  return false;
+}
+function search(b, p, me, depth, alpha, beta) {
+  if (depth === 0) return evaluate(b, me);
+  let any = false, best = p === me ? -1e9 : 1e9;
+  for (const c of ORDER) {
+    const r = rowFor(b, c); if (r < 0) continue;
+    any = true;
+    const i = r * C + c; b[i] = p;
+    const v = wonAt(b, i) ? (p === me ? 100000 + depth : -100000 - depth) : search(b, 3 - p, me, depth - 1, alpha, beta);
+    b[i] = 0;
+    if (p === me) { if (v > best) best = v; if (best > alpha) alpha = best; }
+    else { if (v < best) best = v; if (best < beta) beta = best; }
+    if (alpha >= beta) break;
+  }
+  return any ? best : 0;
+}
+Hub.duel({
+  id: 'c4', title: 'Σκορ 4', ratio: 7 / 6, aiDelay: 650,
+  newState: first => ({ b: Array(R * C).fill(0), turn: first, last: -1 }),
+  play(s, c) { const r = rowFor(s.b, c); if (r < 0) return; s.b[r * C + c] = s.turn + 1; s.last = r * C + c; s.turn = 1 - s.turn; },
+  result: s => result(s.b),
+  ai(s) {
+    const me = s.turn + 1, b = s.b.slice();
+    let best = -Infinity, pick = [];
+    for (const c of ORDER) {
+      const r = rowFor(b, c); if (r < 0) continue;
+      const i = r * C + c; b[i] = me;
+      const v = wonAt(b, i) ? 1e7 : search(b, 3 - me, me, 4, -1e9, 1e9);
+      b[i] = 0;
+      if (v > best) { best = v; pick = [c]; } else if (v === best) pick.push(c);
+    }
+    return pick[(Math.random() * pick.length) | 0];
+  },
+  draw(el, s, api) {
+    el.className = 'gboard c4'; el.textContent = '';
+    const line = api.done && api.done.line;
+    for (let i = 0; i < R * C; i++) {
+      const r = (i / C) | 0, c = i % C, v = s.b[i];
+      const cell = document.createElement('button');
+      cell.className = 'c';
+      cell.setAttribute('aria-label', `Στήλη ${c + 1}`);
+      cell.disabled = !api.can || rowFor(s.b, c) < 0;
+      cell.addEventListener('click', () => api.move(c));
+      if (v) {
+        const d = document.createElement('i');
+        d.className = 'd p' + v + (i === s.last ? ' new' : '') + (line ? (line.includes(i) ? ' win' : ' dimmed') : '');
+        d.style.setProperty('--from', `-${(r + 1) * 122}%`);
+        cell.appendChild(d);
+      }
+      el.appendChild(cell);
+    }
+  },
+});
+}
+</script>
+</body>
+</html>

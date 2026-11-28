@@ -1,0 +1,233 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Λέξη</title>
+<style>
+.lex{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 10px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 10px)}
+.lex .top{width:100%;max-width:520px;flex:none}
+.info{flex:none;min-height:22px;font-weight:800;font-size:15px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.gw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
+.grid{--t:min(calc((100vw - 40px - (var(--L) - 1) * 5px) / var(--L)),calc((100vh - 292px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--R) - 1) * 5px) / var(--R)),62px);
+  display:grid;grid-template-columns:repeat(var(--L),var(--t));grid-auto-rows:var(--t);gap:5px}
+@supports (height:100dvh){.grid{--t:min(calc((100vw - 40px - (var(--L) - 1) * 5px) / var(--L)),calc((100dvh - 292px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--R) - 1) * 5px) / var(--R)),62px)}}
+.tl{display:grid;place-items:center;border-radius:7px;font-weight:900;font-size:calc(var(--t) * .56);color:#fff6dc;
+  background:rgba(40,16,4,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,214,160,.14)}
+.tl.fill{box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,214,160,.6);animation:pop .12s ease-out}
+.tl.ok,.tl.mid,.tl.no{box-shadow:inset 0 -3px 0 rgba(0,0,0,.22),0 2px 3px rgba(0,0,0,.35);text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.tl.ok{background:#5f9e3e}
+.tl.mid{background:#d9a520}
+.tl.no{background:#4a3526;color:#c9ae96}
+.tl.flip{animation:flip .45s ease both;animation-delay:calc(var(--i) * 130ms)}
+@keyframes flip{0%{transform:rotateX(90deg)}100%{transform:rotateX(0)}}
+.rowshake .tl{animation:shake .35s}
+.wordbig{font-size:38px;letter-spacing:3px;margin-top:8px}
+.stats{display:flex;justify-content:center;gap:18px;margin-top:14px}
+.stats div{display:flex;flex-direction:column;font-weight:700;font-size:13px;color:#f3cf9c}
+.stats b{font-size:26px}
+.legend{display:flex;flex-direction:column;gap:6px;margin-top:12px;text-align:left;font-size:14px;font-weight:700;color:var(--soft)}
+.legend span{display:flex;align-items:center;gap:8px}
+.legend i{flex:none;width:22px;height:22px;border-radius:5px}
+</style>
+</head>
+<body class="game">
+<div class="lex">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Λέξη</h1>
+    <button class="rb" id="gear" aria-label="Ρυθμίσεις"><svg viewBox="0 0 24 24" aria-hidden="true" style="fill:#4a230b;stroke:none;width:26px;height:26px"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg></button>
+  </header>
+  <div class="info" id="info" aria-live="polite"></div>
+  <div class="gw"><div class="grid" id="grid"></div></div>
+  <div id="kb"></div>
+</div>
+
+<div class="ov" id="endOv" role="dialog" aria-modal="true"><div class="card">
+  <h2 class="gold" id="endT"></h2>
+  <p id="endP"></p>
+  <div class="wordbig gold" id="endW"></div>
+  <div class="stats"><div><b class="gold" id="stPlayed">0</b>Παρτίδες</div><div><b class="gold" id="stWin">0%</b>Νίκες</div><div><b class="gold" id="stStreak">0</b>Σερί</div><div><b class="gold" id="stBest">0</b>Καλύτερο</div></div>
+  <div class="row"><button class="btn" id="next">Επόμενη λέξη</button></div>
+  <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+</div></div>
+
+<div class="ov" id="setOv" role="dialog" aria-modal="true"><div class="card">
+  <h2 class="gold">Ρυθμίσεις</h2>
+  <div class="set"><span>Γράμματα</span><div class="seg" id="segL"><button data-l="5">5</button><button data-l="6">6</button></div></div>
+  <div class="set"><span>Προσπάθειες</span><div class="step"><button id="minus" aria-label="Λιγότερες">−</button><b id="maxV">6</b><button id="plus" aria-label="Περισσότερες">+</button></div></div>
+  <div class="set"><span>Και σπάνιες λέξεις<small id="poolTxt"></small></span><button class="tog" id="rare" aria-label="Και σπάνιες λέξεις"></button></div>
+  <div class="legend">
+    <span><i style="background:#5f9e3e"></i>Σωστό γράμμα στη σωστή θέση</span>
+    <span><i style="background:#d9a520"></i>Υπάρχει στη λέξη, σε άλλη θέση</span>
+    <span><i style="background:#4a3526"></i>Δεν υπάρχει στη λέξη</span>
+  </div>
+  <div class="row"><button class="btn sec" id="giveUp">Τα παρατάω, δείξε τη λέξη</button></div>
+  <div class="row"><button class="btn" id="setDone">Έτοιμο</button></div>
+</div></div>
+
+<script src="common.js"></script>
+<script src="words-el.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, haptic, decodeWords, AL } = Hub;
+const $ = s => document.querySelector(s);
+$('#back').innerHTML = Hub.ICON.back;
+const W = window.WORDS || {};
+const lists = {};
+function L_(L) {                                    // t = συνηθισμένες, x = σπάνιες, v = όλες οι έγκυρες μορφές
+  if (!lists[L]) { const t = decodeWords(W['t' + L] || '', L), x = decodeWords(W['x' + L] || '', L); lists[L] = { t, x, all: t.concat(x), v: new Set(decodeWords(W['v' + L] || '', L)) }; }
+  return lists[L];
+}
+const int = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
+let cfg = store.get('hub.lexi.cfg', {}) || {};
+cfg = { L: cfg.L === 6 ? 6 : 5, max: int(cfg.max, 5, 10, 6), rare: !!cfg.rare };
+let used = store.get('hub.lexi.used', {}) || {};
+for (const L of [5, 6]) used[L] = Array.isArray(used[L]) ? used[L].filter(Number.isInteger) : [];
+let stats = store.get('hub.lexi.stats', {}) || {};
+stats = { played: int(stats.played, 0, 1e9, 0), wins: int(stats.wins, 0, 1e9, 0), streak: int(stats.streak, 0, 1e9, 0), best: int(stats.best, 0, 1e9, 0) };
+let g = null, busy = false, endT = 0;
+
+const poolSize = (L, rare) => L_(L).t.length + (rare ? L_(L).x.length : 0);
+// Καινούρια λέξη που δεν έχει ξαναβγεί. Όταν τελειώσουν όλες, ξεκινάνε από την αρχή.
+function pick(L, rare) {
+  const n = poolSize(L, rare), seen = new Set(used[L]);
+  let free = []; for (let i = 0; i < n; i++) if (!seen.has(i)) free.push(i);
+  if (!free.length) { used[L] = used[L].filter(i => i >= n); free = Array.from({ length: n }, (_, i) => i); toast('Τις έπαιξες όλες! Ξεκινάνε από την αρχή.', 2600); }
+  const idx = free[(Math.random() * free.length) | 0];
+  used[L].push(idx); store.set('hub.lexi.used', used);
+  return idx;
+}
+function newGame() {
+  clearTimeout(endT); busy = false;
+  const idx = pick(cfg.L, cfg.rare);
+  g = { L: cfg.L, max: cfg.max, rare: cfg.rare, idx, target: L_(cfg.L).all[idx], guesses: [], cur: '', done: null };
+  $('#endOv').classList.remove('show');
+  save(); render();
+}
+const save = () => store.set('hub.lexi.game', g);
+// Χρώματα μιας προσπάθειας: πρώτα οι σωστές θέσεις, μετά τα «υπάρχει αλλού» όσες φορές υπάρχει το γράμμα
+function score(guess, target) {
+  const res = Array(guess.length).fill('no'), left = {};
+  for (let i = 0; i < guess.length; i++) { if (guess[i] === target[i]) res[i] = 'ok'; else left[target[i]] = (left[target[i]] || 0) + 1; }
+  for (let i = 0; i < guess.length; i++) if (res[i] !== 'ok' && left[guess[i]] > 0) { res[i] = 'mid'; left[guess[i]]--; }
+  return res;
+}
+let kb = null;
+function render(flipRow = -1) {
+  const grid = $('#grid');
+  grid.style.setProperty('--L', g.L); grid.style.setProperty('--R', g.max);
+  grid.textContent = '';
+  const keyState = {}, rank = { no: 1, mid: 2, ok: 3 };
+  for (let r = 0; r < g.max; r++) {
+    const word = r < g.guesses.length ? g.guesses[r] : r === g.guesses.length && !g.done ? g.cur : '';
+    const sc = r < g.guesses.length ? score(word, g.target) : null;
+    for (let c = 0; c < g.L; c++) {
+      const t = document.createElement('div');
+      t.className = 'tl' + (sc ? ' ' + sc[c] + (r === flipRow ? ' flip' : '') : word[c] ? ' fill' : '');
+      t.style.setProperty('--i', c);
+      t.textContent = word[c] || '';
+      t.dataset.r = r;
+      grid.appendChild(t);
+      if (sc && (rank[sc[c]] > (rank[keyState[word[c]]] || 0))) keyState[word[c]] = sc[c];
+    }
+  }
+  kb.mark(keyState);
+  kb.enable(!g.done && !busy);
+  const n = used[g.L].filter(i => i < poolSize(g.L, g.rare)).length;
+  $('#info').textContent = `Λέξη ${n} από ${poolSize(g.L, g.rare).toLocaleString('el-GR')}  ·  ${g.L} γράμματα, ${g.max} προσπάθειες`;
+}
+function shake(msg) {
+  toast(msg); haptic();
+  const r = g.guesses.length;
+  document.querySelectorAll(`.tl[data-r="${r}"]`).forEach(t => { t.parentNode.classList.remove('rowshake'); t.style.animation = 'none'; void t.offsetWidth; t.style.animation = 'shake .35s'; });
+}
+function key(ch) { if (g.done || busy || g.cur.length >= g.L) return; g.cur += ch; save(); render(); }
+function back() { if (g.done || busy || !g.cur) return; g.cur = g.cur.slice(0, -1); save(); render(); }
+function enter() {
+  if (g.done || busy) return;
+  if (g.cur.length < g.L) { shake('Λείπουν γράμματα'); return; }
+  if (!L_(g.L).v.has(g.cur)) { shake('Δεν υπάρχει στο λεξικό'); return; }
+  const guess = g.cur;
+  g.guesses.push(guess); g.cur = '';
+  if (guess === g.target) g.done = 'win'; else if (g.guesses.length >= g.max) g.done = 'lose';
+  sfx.place();
+  if (g.done) finish(false);
+  save(); render(g.guesses.length - 1);
+}
+function finish(gaveUp) {
+  stats.played++;
+  if (g.done === 'win') { stats.wins++; stats.streak++; stats.best = Math.max(stats.best, stats.streak); } else stats.streak = 0;
+  store.set('hub.lexi.stats', stats);
+  busy = true; clearTimeout(endT);
+  endT = setTimeout(() => { busy = false; if (g.done === 'win') sfx.win(); else sfx.lose(); showEnd(); }, gaveUp ? 200 : 1300);
+}
+function showEnd() {
+  const win = g.done === 'win', n = g.guesses.length;
+  $('#endT').textContent = win ? (n === 1 ? 'Με την πρώτη!' : 'Τη βρήκες!') : 'Δεν τη βρήκες';
+  $('#endP').textContent = win ? `Σε ${n} από ${g.max} προσπάθειες` : 'Η λέξη ήταν:';
+  $('#endW').textContent = g.target;
+  $('#stPlayed').textContent = stats.played;
+  $('#stWin').textContent = (stats.played ? Math.round(stats.wins * 100 / stats.played) : 0) + '%';
+  $('#stStreak').textContent = stats.streak; $('#stBest').textContent = stats.best;
+  $('#endOv').classList.add('show');
+}
+
+/* ---------- Ρυθμίσεις ---------- */
+function paintSet() {
+  document.querySelectorAll('#segL button').forEach(b => b.classList.toggle('on', +b.dataset.l === cfg.L));
+  $('#maxV').textContent = cfg.max; $('#minus').disabled = cfg.max <= 5; $('#plus').disabled = cfg.max >= 10;
+  $('#rare').classList.toggle('on', cfg.rare);
+  $('#poolTxt').textContent = poolSize(cfg.L, cfg.rare).toLocaleString('el-GR') + ' λέξεις με ' + cfg.L + ' γράμματα';
+  $('#giveUp').hidden = !!g.done;
+}
+function cfgChanged() {
+  store.set('hub.lexi.cfg', cfg); paintSet();
+  if (!g.done && g.guesses.length) { toast('Ισχύει από την επόμενη λέξη'); return; }
+  if (!g.done) used[g.L] = used[g.L].filter(i => i !== g.idx);      // η λέξη που δεν παίχτηκε γυρνάει πίσω
+  newGame();
+}
+document.querySelectorAll('#segL button').forEach(b => b.addEventListener('click', () => { if (+b.dataset.l !== cfg.L) { cfg.L = +b.dataset.l; cfgChanged(); } }));
+$('#minus').addEventListener('click', () => { if (cfg.max > 5) { cfg.max--; cfgChanged(); } });
+$('#plus').addEventListener('click', () => { if (cfg.max < 10) { cfg.max++; cfgChanged(); } });
+$('#rare').addEventListener('click', () => { cfg.rare = !cfg.rare; cfgChanged(); });
+$('#gear').addEventListener('click', () => { if (!busy) { paintSet(); $('#setOv').classList.add('show'); } });
+$('#setDone').addEventListener('click', () => $('#setOv').classList.remove('show'));
+$('#setOv').addEventListener('click', e => { if (e.target === $('#setOv')) $('#setOv').classList.remove('show'); });
+$('#giveUp').addEventListener('click', () => {
+  if (g.done) return;
+  $('#setOv').classList.remove('show');
+  g.done = 'lose'; g.cur = ''; finish(true); save(); render();
+});
+$('#next').addEventListener('click', newGame);
+
+kb = Hub.keyboard($('#kb'), { onKey: key, onEnter: enter, onBack: back, enterLabel: 'ΟΚ' });
+const sv = store.get('hub.lexi.game', null);
+const okSave = sv && (sv.L === 5 || sv.L === 6) && typeof sv.target === 'string' && sv.target.length === sv.L && L_(sv.L).all[sv.idx] === sv.target
+  && Array.isArray(sv.guesses) && sv.guesses.every(x => typeof x === 'string' && x.length === sv.L) && int(sv.max, 5, 10, 0) && sv.guesses.length <= sv.max;
+if (okSave) { g = { L: sv.L, max: sv.max, rare: !!sv.rare, idx: sv.idx, target: sv.target, guesses: sv.guesses, cur: typeof sv.cur === 'string' ? sv.cur.slice(0, sv.L) : '', done: sv.done === 'win' || sv.done === 'lose' ? sv.done : null }; render(); if (g.done) showEnd(); }
+else newGame();
+if (location.hash === '#test') window.__w = {
+  get: () => ({ g: JSON.parse(JSON.stringify(g)), cfg: { ...cfg }, used: JSON.parse(JSON.stringify(used)), stats: { ...stats }, busy }),
+  lists: L => ({ t: L_(L).t, x: L_(L).x, v: L_(L).v.size }), has: (L, w) => L_(L).v.has(w), score, key, enter, back,
+  setTarget: w => { g.target = w; g.idx = L_(g.L).all.indexOf(w); g.guesses = []; g.cur = ''; g.done = null; busy = false; clearTimeout(endT); $('#endOv').classList.remove('show'); save(); render(); },
+  setUsed: (L, arr) => { used[L] = arr; store.set('hub.lexi.used', used); },
+};
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

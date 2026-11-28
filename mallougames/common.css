@@ -1,0 +1,131 @@
+/* Κοινό ξύλινο στυλ για το μενού και τα παιχνίδια για δύο.
+   VOICE: ζεστό, ξύλινο, επιτραπέζιο
+   IDEA: ξύλινο κουτί με επιτραπέζια· κάθε παιχνίδι ένα σκαλιστό ταμπλό
+   PICTURE: το ταμπλό του παιχνιδιού, μεγάλο, στο κέντρο
+   COLOUR/TYPE: καρυδί φόντο, σκούρο ταμπλό, κρεμ εναντίον κερασί για τους δύο παίκτες· SF Pro Rounded
+   LAYOUT: τίτλος και παίκτες πάνω, ταμπλό κάτω */
+:root{
+  --wbg:none; --wdark:none; --wblock:none; --bgc:#93582f;
+  --face:#e3a96c; --bvT:#f8d6a2; --bvL:#efbf85; --bvR:#bf7e43; --bvB:#9a5b27;
+  --ink:#fff6dc; --soft:#ffe9c4; --brown:#6e3a15; --brown2:#4d260c;
+  --p0:#f6d79b; --p0d:#b98d4a; --p1:#de4b31; --p1d:#8a2214;
+  --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{height:100%}
+html,body{margin:0;background:var(--bgc)}
+body{min-height:100vh}
+body{
+  color:var(--ink);font-family:var(--font);-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;
+  background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(60,25,5,.35) 100%),var(--wbg) 0 0/320px 640px,var(--bgc);
+  background-attachment:fixed;
+}
+body.game{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+button,a{font:inherit;touch-action:manipulation}
+[hidden]{display:none!important}
+
+.gold{
+  font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05;margin:0;
+  background:linear-gradient(180deg,#fffef6 0%,#fff3c4 45%,#ffd256 62%,#f4b329 100%);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+  filter:drop-shadow(1.5px 0 0 var(--brown)) drop-shadow(-1.5px 0 0 var(--brown)) drop-shadow(0 1.5px 0 var(--brown))
+         drop-shadow(0 -1.5px 0 var(--brown)) drop-shadow(0 3px 0 var(--brown2)) drop-shadow(0 5px 6px rgba(40,15,0,.35));
+}
+.rb{position:relative;width:46px;height:46px;flex:none;border-radius:50%;border:0;padding:0;cursor:pointer;display:grid;place-items:center;
+  background:radial-gradient(circle at 50% 45%,#a8693a 0%,#8a5128 70%,#7a4520 100%);
+  box-shadow:0 0 0 3px #6d3c19,0 0 0 4.5px rgba(255,214,160,.25),inset 0 2px 3px rgba(255,220,170,.35),inset 0 -3px 4px rgba(50,20,0,.45),0 4px 8px rgba(40,15,0,.35)}
+.rb:active{transform:scale(.93)}
+.rb svg{width:25px;height:25px;fill:none;stroke:#4a230b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,210,160,.35))}
+.rb.off{opacity:.5}
+
+/* ---- Κάρτες / παράθυρα ---- */
+.ov{position:fixed;inset:0;z-index:60;display:flex;align-items:center;justify-content:center;padding:22px;
+  background:rgba(45,18,2,.55);-webkit-backdrop-filter:blur(5px);backdrop-filter:blur(5px);opacity:0;pointer-events:none;transition:opacity .3s}
+.ov.show{opacity:1;pointer-events:auto}
+.card{width:min(100%,340px);text-align:center;border-radius:20px;padding:26px 22px 22px;color:#fff3d6;
+  border:5px solid;border-color:#e1ad75 #b0723f #7d4720 #b0723f;
+  background:linear-gradient(180deg,rgba(255,230,190,.12),rgba(60,25,5,.15)),var(--wbg) 0 0/320px 640px,#9a5d33;
+  box-shadow:0 24px 60px rgba(30,10,0,.6),inset 0 2px 8px rgba(255,220,170,.15);
+  transform:translateY(24px) scale(.96);transition:transform .4s cubic-bezier(.2,1.3,.4,1)}
+.ov.show .card{transform:none}
+.card h2{font-size:28px}
+.card p{white-space:pre-line;margin:10px 0 0;font-size:17px;line-height:1.4;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.row{display:flex;gap:10px;margin-top:18px}
+.row + .row{margin-top:10px}
+.btn{flex:1;height:56px;display:grid;place-items:center;text-decoration:none;border:4px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:12px;cursor:pointer;
+  font-size:19px;font-weight:900;color:#5a2c0e;text-shadow:0 1px 0 rgba(255,235,200,.6);
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);
+  background-clip:padding-box;box-shadow:0 4px 0 rgba(60,25,5,.35)}
+.btn:active{transform:translateY(2px);box-shadow:0 2px 0 rgba(60,25,5,.35)}
+.btn.sec{filter:brightness(.82) saturate(1.05)}
+
+/* ---- Σελίδα παιχνιδιού για δύο ---- */
+.duel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+.side{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;flex:none}
+.top{display:flex;align-items:center;justify-content:space-between;gap:10px}
+.top h1{font-size:30px;text-align:center;flex:1;min-width:0;padding:4px 0}
+.seg{display:flex;padding:4px;border-radius:14px;background:rgba(50,20,2,.3);box-shadow:inset 0 2px 4px rgba(40,15,0,.35)}
+.seg button{flex:1;height:38px;border:0;border-radius:10px;background:none;color:var(--soft);font-weight:800;font-size:15px;cursor:pointer;text-shadow:0 1px 0 var(--brown2)}
+.seg button.on{color:#5a2c0e;text-shadow:0 1px 0 rgba(255,235,200,.6);background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);
+  box-shadow:0 2px 0 rgba(60,25,5,.35),inset 0 1px 0 rgba(255,245,220,.5)}
+.players{display:flex;gap:10px}
+.chip{flex:1;min-width:0;display:flex;align-items:center;gap:9px;padding:9px 12px;border-radius:16px;background:rgba(50,20,2,.25);
+  box-shadow:inset 0 2px 4px rgba(40,15,0,.3);opacity:.6;transition:opacity .2s,box-shadow .2s,transform .2s}
+.chip.on{opacity:1;transform:scale(1.03);box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9),0 6px 14px rgba(40,15,0,.35)}
+.pd{width:26px;height:26px;flex:none;border-radius:50%;display:grid;place-items:center}
+.pd.d0{background:radial-gradient(circle at 35% 30%,#fff3d2,var(--p0) 55%,var(--p0d));box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.pd.d1{background:radial-gradient(circle at 35% 30%,#ff8f73,var(--p1) 55%,var(--p1d));box-shadow:0 2px 3px rgba(0,0,0,.4)}
+.pd svg{width:100%;height:100%}
+.who{flex:1;min-width:0;display:flex;flex-direction:column;line-height:1.15}
+.nm{font-weight:800;font-size:15px;color:var(--soft);text-shadow:0 1px 0 var(--brown2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.wn{font-weight:700;font-size:12px;color:#f3cf9c;opacity:.9}
+.pts{font-size:28px;padding:2px 3px}
+.status{min-height:26px;text-align:center;font-weight:800;font-size:17px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2),0 2px 6px rgba(40,15,0,.4)}
+.gboard{position:relative;flex:none;margin:auto 0;width:min(calc(100vw - 28px),calc((100vh - 318px) * var(--ratio,1)),520px);aspect-ratio:var(--ratio,1);
+  border:6px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:9px;background:var(--wdark) center/cover,#2f170a;
+  box-shadow:0 0 0 1px #6f3d19,0 12px 26px rgba(50,20,0,.45),inset 0 0 0 1px rgba(0,0,0,.5),inset 0 4px 10px rgba(0,0,0,.55)}
+@supports (height:100dvh){.gboard{width:min(calc(100vw - 28px),calc((100dvh - 318px) * var(--ratio,1)),520px)}}
+.gboard button{border:0;padding:0;margin:0;background:none;cursor:pointer;display:block}
+.gboard button:disabled{cursor:default}
+@media (orientation:landscape) and (max-height:520px){
+  .duel{flex-direction:row;justify-content:center;align-items:center;gap:22px}
+  .side{width:auto;flex:1;max-width:320px}
+  .gboard{width:auto;height:calc(100vh - 30px);max-width:55vw}
+}
+@keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
+@keyframes pulse{to{filter:brightness(1.35) drop-shadow(0 0 8px rgba(255,220,120,.9))}}
+@media (prefers-reduced-motion:reduce){*{animation-duration:.01ms!important}}
+
+/* ---- Ελληνικό πληκτρολόγιο (Λέξη, Κρεμάλα) ---- */
+.kb{width:100%;max-width:520px;display:flex;flex-direction:column;gap:6px;flex:none}
+.kb .kr{display:flex;gap:5px;justify-content:center}
+.kb button{flex:1 1 0;min-width:0;height:48px;border:0;padding:0;border-radius:8px;font-weight:900;font-size:19px;color:#5a2c0e;cursor:pointer;
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);
+  box-shadow:0 3px 0 rgba(60,25,5,.45),inset 0 1px 0 rgba(255,245,220,.6)}
+.kb button:active{transform:translateY(2px);box-shadow:0 1px 0 rgba(60,25,5,.45)}
+.kb button.wide{flex:1.7 1 0;font-size:15px}
+.kb button svg{width:24px;height:24px;fill:none;stroke:#5a2c0e;stroke-width:2.4;stroke-linecap:round;stroke-linejoin:round;vertical-align:middle}
+.kb button.ok{background:#5f9e3e;color:#fff;box-shadow:0 3px 0 #3c6a25,inset 0 1px 0 rgba(255,255,255,.3)}
+.kb button.mid{background:#d9a520;color:#3d2606;box-shadow:0 3px 0 #9a7210,inset 0 1px 0 rgba(255,255,255,.35)}
+.kb button.no{background:#4a3526;color:#b89a80;box-shadow:0 3px 0 #2a1c12}
+.kb button:disabled{cursor:default}
+.kb.off button{pointer-events:none}
+.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);z-index:70;transform:translate(-50%,-12px);opacity:0;pointer-events:none;
+  padding:10px 16px;border-radius:12px;background:#2e170a;color:#ffe9c4;font-weight:800;font-size:16px;white-space:nowrap;
+  box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,214,110,.5);transition:opacity .2s,transform .2s}
+.toast.on{opacity:1;transform:translate(-50%,0)}
+.set{display:flex;align-items:center;justify-content:space-between;gap:12px;margin-top:14px;padding:10px 14px;border-radius:14px;text-align:left;
+  background:rgba(50,20,2,.28);box-shadow:inset 0 2px 4px rgba(40,15,0,.35);font-size:17px;font-weight:800;text-shadow:0 1px 0 var(--brown2)}
+.set small{display:block;font-size:13px;font-weight:700;color:#f3cf9c}
+.set .seg{flex:none;width:120px}
+.tog{position:relative;width:58px;height:34px;border-radius:99px;border:0;padding:0;cursor:pointer;flex:none;background:#5a2e12;box-shadow:inset 0 2px 4px rgba(0,0,0,.45)}
+.tog::after{content:"";position:absolute;top:3px;left:3px;width:28px;height:28px;border-radius:50%;background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 2px 3px rgba(0,0,0,.35);transition:transform .2s}
+.tog.on{background:#7fae3f}
+.tog.on::after{transform:translateX(24px)}
+.step{display:flex;align-items:center;gap:10px;flex:none}
+.step button{width:38px;height:38px;border-radius:50%;border:0;font-size:24px;font-weight:900;line-height:1;color:#5a2c0e;cursor:pointer;
+  background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+.step button:disabled{opacity:.4}
+.step b{min-width:26px;text-align:center;font-size:22px}
+@keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
