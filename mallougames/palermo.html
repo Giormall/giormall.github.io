@@ -63,6 +63,9 @@ details.rules b{color:#ffe27a}
 .rrow.dis{opacity:.45}
 .rname{flex:1;min-width:0;border:0;background:none;padding:4px 0;text-align:left;cursor:pointer;color:var(--soft);font-weight:800;font-size:17px;text-shadow:0 1px 0 var(--brown2)}
 .rname small{display:block;font-size:12.5px;font-weight:700;color:#f3cf9c;line-height:1.25}
+.chipb.fit{box-shadow:inset 0 0 0 2px #ffd256}
+.chipb.on.fit{box-shadow:0 3px 0 rgba(60,25,5,.4),inset 0 0 0 2px #b07a12}
+.chipb.del.fit{box-shadow:inset 0 0 0 2px #de4b31}
 .rdesc{margin:0 0 8px;padding:9px 12px;border-radius:12px;background:rgba(40,16,4,.4);font-size:14px;line-height:1.4;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
 .presets{display:flex;gap:8px;margin-bottom:12px}
 .presets .btn{height:44px;font-size:15px}
@@ -87,12 +90,19 @@ details.rules b{color:#ffe27a}
     </div>
     <div class="panel">
       <h3>Ρόλοι</h3>
-      <div class="presets"><button class="btn sec" id="preClassic" type="button">Κλασικό</button><button class="btn sec" id="preSuggest" type="button">Πρόταση</button></div>
+      <div class="fld" style="margin-top:0"><span id="readyT">Έτοιμα σετ</span><div class="chips" id="readySets"></div></div>
+      <div class="fld"><span>Τα δικά μου σετ</span><div class="chips" id="mySets"></div>
+        <form class="addrow" id="setForm"><input class="inp" id="setName" type="text" maxlength="16" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Όνομα για το σετ"><button class="btn" type="submit">Αποθήκευση</button></form>
+        <button class="lnk" id="setDel" type="button" hidden>Διαγραφή σετ</button>
+        <div class="set" style="margin-top:6px"><div>Αυτόματο σετ<small>φορτώνει το δικό σου σετ που ταιριάζει στο πόσοι είστε</small></div><button class="tog" id="autoSet" type="button" role="switch" aria-label="Αυτόματο σετ ανάλογα με τους παίκτες"></button></div>
+      </div>
+      <div class="rgrp" style="margin-top:16px">Ή διάλεξε έναν έναν</div>
       <div id="roleList"></div>
       <p class="hint" id="rolesInfo"></p>
     </div>
     <div class="panel">
       <h3>Κανόνες</h3>
+      <div class="set"><div>Φωνή αφηγητή<small id="voiceInfo"></small></div><button class="tog" id="voice" type="button" role="switch" aria-label="Φωνή αφηγητή"></button></div>
       <div class="set"><div>Χρόνος συζήτησης<small>κάθε μέρα</small></div><div class="seg" id="talk" style="width:auto"><button data-t="0" type="button">Χωρίς</button><button data-t="120" type="button">2΄</button><button data-t="180" type="button">3΄</button><button data-t="300" type="button">5΄</button></div></div>
       <div class="set"><div>Φανέρωμα ρόλου<small>όταν κάποιος βγαίνει</small></div><button class="tog" id="reveal" type="button" role="switch" aria-label="Φανέρωμα ρόλου όταν κάποιος βγαίνει"></button></div>
       <div class="set"><div>Αλεξίσφαιρος για πάντα<small id="alexInfo"></small></div><button class="tog" id="alexAlways" type="button" role="switch" aria-label="Ο αλεξίσφαιρος γλιτώνει κάθε νύχτα"></button></div>
@@ -198,9 +208,15 @@ const isKiller = r => r === 'kk' || r === 'fk';
 const alexText = always => 'Είσαι πολίτης. Οι δολοφόνοι δεν μπορούν να σε σκοτώσουν τη νύχτα' + (always ? '' : ', αλλά μόνο την πρώτη φορά που θα σε σημαδέψουν') + '. Βγαίνεις με ψηφοφορία ή από ειδική κίνηση άλλου παίκτη.';
 
 const sv = store.get(KEY, {}) || {}, sc = sv.cfg || {};
-const cfg = { narrator: sc.narrator === 'human' ? 'human' : 'phone', talk: TALKS.includes(sc.talk) ? sc.talk : 0, reveal: sc.reveal === true, alexAlways: sc.alexAlways === true, parity: sc.parity !== false, roles: {} };
+const cfg = { narrator: sc.narrator === 'human' ? 'human' : 'phone', talk: TALKS.includes(sc.talk) ? sc.talk : 0, reveal: sc.reveal === true, alexAlways: sc.alexAlways === true, parity: sc.parity !== false,
+  voice: sc.voice !== false, autoSet: sc.autoSet !== false, roles: {}, sets: [] };
 { const r = sc.roles && typeof sc.roles === 'object' ? sc.roles : { kk: 1, fk: 1, cop: 1 };
-  PICKABLE.forEach(k => { const v = r[k]; cfg.roles[k] = k === 'kk' ? (Number.isInteger(v) && v >= 0 && v <= MAXKK ? v : 1) : v ? 1 : 0; }); }
+  const clean = (r, d) => { const o = {}; PICKABLE.forEach(k => { const v = r[k]; o[k] = k === 'kk' ? (Number.isInteger(v) && v >= 0 && v <= MAXKK ? v : d) : v ? 1 : 0; }); return o; };
+  cfg.roles = clean(r, 1);
+  (Array.isArray(sc.sets) ? sc.sets : []).forEach(x => {
+    if (x && typeof x.name === 'string' && x.name && x.name.length <= 16 && Number.isInteger(x.n) && x.n >= MINP && x.n <= MAXP && x.roles && typeof x.roles === 'object' && cfg.sets.length < 12 && !cfg.sets.some(y => y.name === x.name))
+      cfg.sets.push({ name: x.name, n: x.n, roles: clean(x.roles, 0), alexAlways: x.alexAlways === true, parity: x.parity !== false });
+  }); }
 let g = null, cd = null, ros = null, last = null;
 const isName = v => typeof v === 'string' && v.length > 0 && v.length <= 12;
 const persist = () => store.set(KEY, { cfg, g });
@@ -228,6 +244,43 @@ function suggest(n) {                                // λογική πρότα�
   [[7, 'ruf'], [7, 'alex'], [8, 'doc'], [9, 'trela'], [10, 'avenger'], [11, 'det'], [12, 'mayor'], [13, 'kam'], [14, 'lover'], [16, 'soldier'], [18, 'hit']].forEach(([m, k]) => { if (n >= m) r[k] = 1; });
   return r;
 }
+// Έτοιμα σετ που προσαρμόζονται στο πόσοι είστε: [όνομα, [από πόσους παίκτες, ρόλος], ...]
+const mk = (n, list) => { const r = {}; PICKABLE.forEach(k => { r[k] = 0; }); r.kk = 1; list.forEach(([m, k, v]) => { if (n >= m) r[k] = v || 1; }); return r; };
+const READY = [
+  ['classic', 'Κλασικό', n => mk(n, [[6, 'fk'], [6, 'cop'], [15, 'kk', 2]])],
+  ['bal', 'Ισορροπημένο', suggest],
+  ['night', 'Με δυνάμεις', n => mk(n, [[5, 'doc'], [6, 'fk'], [6, 'cop'], [7, 'det'], [8, 'alex'], [9, 'sci'], [10, 'aide'], [11, 'hit'], [12, 'neigh'], [13, 'mag']])],
+  ['chaos', 'Χάος', n => mk(n, [[5, 'avenger'], [6, 'fk'], [6, 'soldier'], [7, 'gamb'], [7, 'trela'], [8, 'kam'], [8, 'mayor'], [9, 'mt'], [11, 'clown'], [12, 'lover'], [14, 'ruf'], [15, 'friend']])],
+];
+const sameRoles = (a, b) => PICKABLE.every(k => (a[k] || 0) === (b[k] || 0));
+let setDel = false, lastN = null;
+function paintSets(n) {
+  const N = Math.max(MINP, n), rb = $('#readySets'), mb = $('#mySets'); rb.textContent = ''; mb.textContent = '';
+  $('#readyT').textContent = `Έτοιμα σετ για ${N} παίκτες`;
+  READY.forEach(([id, label, fn]) => {
+    const r = fn(N), b = el('button', 'chipb' + (sameRoles(r, cfg.roles) ? ' on' : ''), label); b.type = 'button'; b.dataset.set = id;
+    b.addEventListener('click', () => { cfg.roles = fn(N); sfx.tap(); persist(); paintSetup(); });
+    rb.appendChild(b);
+  });
+  if (!cfg.sets.length) setDel = false;
+  const order = cfg.sets.map((x, i) => i).sort((a, b) => (cfg.sets[b].n === n) - (cfg.sets[a].n === n) || b - a);
+  order.forEach(i => {
+    const x = cfg.sets[i], cur = sameRoles(x.roles, cfg.roles) && x.alexAlways === cfg.alexAlways && x.parity === cfg.parity;
+    const b = el('button', 'chipb' + (setDel ? ' del' : cur ? ' on' : '') + (x.n === n ? ' fit' : ''), `${x.name} · ${x.n}`); b.type = 'button'; b.dataset.name = x.name;
+    b.setAttribute('aria-label', (setDel ? 'Διαγραφή σετ: ' : 'Σετ: ') + `${x.name}, για ${x.n} παίκτες`);
+    b.addEventListener('click', async () => {
+      sfx.tap();
+      if (setDel) { if (await Hub.ask('Διαγραφή', `Να σβηστεί το σετ: ${x.name};`, 'Διαγραφή', 'Άκυρο')) { cfg.sets = cfg.sets.filter(y => y !== x); persist(); paintSetup(); } return; }
+      loadSet(x); paintSetup();
+    });
+    mb.appendChild(b);
+  });
+  if (!cfg.sets.length) mb.appendChild(el('small', 'rinfo', 'Κανένα ακόμα. Φτιάξε τους ρόλους όπως τους θέλεις και πάτα «Αποθήκευση».'));
+  $('#setDel').hidden = !cfg.sets.length; $('#setDel').textContent = setDel ? 'Τέλος διαγραφής' : 'Διαγραφή σετ';
+  $('#setName').placeholder = `Σετ για ${N}`;
+  $('#autoSet').classList.toggle('on', cfg.autoSet); $('#autoSet').setAttribute('aria-checked', cfg.autoSet ? 'true' : 'false');
+}
+function loadSet(x) { cfg.roles = Object.assign({}, x.roles); cfg.alexAlways = x.alexAlways; cfg.parity = x.parity; persist(); }
 const open = new Set();
 function paintRoles(n) {
   const box = $('#roleList'); box.textContent = '';
@@ -258,16 +311,22 @@ function paintRoles(n) {
 function paintSetup() {
   if (!ros) return;
   const n = ros.names().length;
+  if (lastN !== null && n !== lastN && cfg.autoSet) {      // άλλαξε το πόσοι είστε: αν έχεις δικό σου σετ για τόσους, φόρτωσέ το
+    const fit = cfg.sets.filter(x => x.n === n).pop();
+    if (fit && !(sameRoles(fit.roles, cfg.roles) && fit.alexAlways === cfg.alexAlways && fit.parity === cfg.parity)) { loadSet(fit); toast(`Φορτώθηκε το σετ: ${fit.name}`, 2200); }
+  }
+  lastN = n;
   $$('#narr button').forEach(b => b.classList.toggle('on', b.dataset.n === cfg.narrator));
+  paintSets(n);
   $('#narrInfo').textContent = cfg.narrator === 'phone'
     ? 'Παίζουν όλοι. Τη νύχτα το κινητό περνάει από κάθε ζωντανό παίκτη και πατάει κάτι ο καθένας, ώστε να μη φαίνεται ποιος έχει ρόλο.'
     : 'Ο αφηγητής κρατάει το κινητό και δεν παίζει, οπότε μην τον βάλεις στους παίκτες. Τη νύχτα κλείνετε όλοι τα μάτια και το κινητό του λέει ποιον να ξυπνήσει και τι να πει.';
   paintRoles(n);
   $$('#talk button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.talk));
+  paintVoice();
   for (const k of ['reveal', 'alexAlways', 'parity']) { $('#' + k).classList.toggle('on', cfg[k]); $('#' + k).setAttribute('aria-checked', cfg[k] ? 'true' : 'false'); }
   $('#alexInfo').textContent = cfg.alexAlways ? 'γλιτώνει κάθε νύχτα' : 'γλιτώνει μόνο την πρώτη φορά';
   $('#parInfo').textContent = cfg.parity ? 'οι δολοφόνοι κερδίζουν όταν γίνουν όσοι οι υπόλοιποι' : 'οι δολοφόνοι κερδίζουν μόνο όταν μείνουν μόνοι τους';
-  $('#preSuggest').textContent = n >= MINP ? `Πρόταση για ${n}` : 'Πρόταση';
   const info = $('#rolesInfo'); let ok = n >= MINP;
   if (!ok) { info.textContent = `Θέλει τουλάχιστον ${MINP} παίκτες. Έχεις ${n}.`; info.className = 'hint err'; }
   else {
@@ -286,8 +345,39 @@ ros = Hub.roster($('#roster'), { id: 'palermo', min: MINP, max: MAXP, onChange: 
 $$('#narr button').forEach(b => b.addEventListener('click', () => { cfg.narrator = b.dataset.n; sfx.tap(); persist(); paintSetup(); }));
 $$('#talk button').forEach(b => b.addEventListener('click', () => { cfg.talk = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
 for (const k of ['reveal', 'alexAlways', 'parity']) $('#' + k).addEventListener('click', () => { cfg[k] = !cfg[k]; sfx.tap(); persist(); paintSetup(); });
-$('#preClassic').addEventListener('click', () => { PICKABLE.forEach(k => { cfg.roles[k] = 0; }); cfg.roles.kk = cfg.roles.fk = cfg.roles.cop = 1; sfx.tap(); persist(); paintSetup(); });
-$('#preSuggest').addEventListener('click', () => { cfg.roles = suggest(Math.max(MINP, ros.names().length)); sfx.tap(); persist(); paintSetup(); });
+$('#setForm').addEventListener('submit', e => {
+  e.preventDefault();
+  const n = ros.names().length, inp = $('#setName');
+  if (n < MINP) { toast(`Βάλε πρώτα τουλάχιστον ${MINP} παίκτες`, 2200); return; }
+  const b = build(n); if (b.err) { toast('Οι ρόλοι δεν βγαίνουν ακόμα: δες το κόκκινο μήνυμα', 2600); return; }
+  const name = Hub.cleanName(inp.value, 16) || `Σετ για ${n}`, old = cfg.sets.findIndex(x => x.name === name);
+  if (old < 0 && cfg.sets.length >= 12) { toast('Μέχρι 12 σετ. Σβήσε ένα πρώτα.', 2400); return; }
+  const set = { name, n, roles: Object.assign({}, cfg.roles), alexAlways: cfg.alexAlways, parity: cfg.parity };
+  if (old >= 0) cfg.sets.splice(old, 1);
+  cfg.sets.push(set); inp.value = ''; inp.blur(); sfx.good(); persist(); paintSetup(); toast(`Αποθηκεύτηκε: ${name} (για ${n})`, 2200);
+});
+$('#setDel').addEventListener('click', () => { setDel = !setDel; sfx.tap(); paintSetup(); });
+$('#autoSet').addEventListener('click', () => { cfg.autoSet = !cfg.autoSet; sfx.tap(); persist(); paintSetup(); });
+
+/* ---------- Φωνή αφηγητή ----------
+   Λέει δυνατά μόνο όσα είναι για όλους (νύχτα, ξημέρωμα, τι έγινε, ποιος κέρδισε). Ποτέ ρόλους ή κρυφές επιλογές. */
+const TTS = 'speechSynthesis' in window && typeof window.SpeechSynthesisUtterance === 'function';
+let elVoice = null, anyVoice = false;
+function findVoice() { try { const v = speechSynthesis.getVoices() || []; anyVoice = v.length > 0; elVoice = v.find(x => /^el/i.test(x.lang || '')) || null; } catch (e) {} const i = $('#voiceInfo'); if (i) paintVoice(); }
+const voiceOk = () => TTS && (elVoice || !anyVoice);     // αν η λίστα φωνών δεν έχει έρθει ακόμα, δοκίμασε πάντως
+function paintVoice() {
+  $('#voice').classList.toggle('on', cfg.voice && TTS); $('#voice').setAttribute('aria-checked', cfg.voice && TTS ? 'true' : 'false'); $('#voice').disabled = !TTS;
+  $('#voiceInfo').textContent = !TTS ? 'δεν υποστηρίζεται σε αυτή τη συσκευή' : anyVoice && !elVoice ? 'δεν βρέθηκε ελληνική φωνή σε αυτή τη συσκευή' : 'το κινητό λέει δυνατά τι γίνεται';
+}
+let pre = '';                                        // κάτι που πρέπει να ειπωθεί πριν από την επόμενη ανακοίνωση (π.χ. «ξημερώνει»)
+function speak(text) {
+  const t = (pre + ' ' + (text || '')).trim(); pre = '';
+  if (!cfg.voice || !voiceOk() || !t) return;
+  try { if (speechSynthesis.speaking || speechSynthesis.pending) speechSynthesis.cancel(); const u = new SpeechSynthesisUtterance(t.replace(/[«»]/g, '').replace(/\n+/g, '. ')); u.lang = 'el-GR'; if (elVoice) u.voice = elVoice; u.rate = 0.95; speechSynthesis.speak(u); } catch (e) {}
+}
+const hush = () => { try { if (TTS) speechSynthesis.cancel(); } catch (e) {} };
+if (TTS) { findVoice(); try { speechSynthesis.addEventListener('voiceschanged', findVoice); } catch (e) {} }
+$('#voice').addEventListener('click', () => { cfg.voice = !cfg.voice; sfx.tap(); persist(); paintVoice(); if (cfg.voice) speak('Νύχτα στο Παλέρμο.'); else hush(); });
 
 /* ---------- Κατάσταση παιχνιδιού ---------- */
 function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
@@ -400,7 +490,7 @@ function avenger() {                                 // φανερά: ο Εκδ�
   show('sVote'); $('#voteT').textContent = 'Εκδικητής'; $('#voteBack').hidden = true; $('#voteOk').disabled = true; $('#voteOk').textContent = 'Εντάξει';
   $('#voteL').textContent = g.news.concat([`${g.players[a]} ήταν ο Εκδικητής.`, 'Πριν φύγει, διαλέγει ποιον παίρνει μαζί του.']).join('\n');
   pickList($('#voteList'), named(aliveIdx()).concat([[-1, 'Κανέναν']]), () => { $('#voteOk').disabled = false; });
-  mode = 'avenger';
+  mode = 'avenger'; speak($('#voteL').textContent);
 }
 
 /* ---------- Μέρα ---------- */
@@ -425,11 +515,12 @@ function day() {
   $('#dayCd').hidden = true; $('#dayTimer').hidden = !g.talk; $('#dayTimer').disabled = false;
   $('#dayPeek').hidden = g.narrator !== 'human';
   $('#dayAct').hidden = !g.roles.some(r => ['kam', 'soldier', 'mayor', 'gamb'].includes(r));
+  speak(['Μέρα ' + g.day + '.'].concat(g.news).join(' '));
   $('#dayVote').textContent = g.noVote ? (g.noNight ? 'Επόμενη μέρα (χωρίς ψηφοφορία)' : 'Πέφτει η νύχτα (χωρίς ψηφοφορία)') : 'Ψηφοφορία';
 }
 $('#dayTimer').addEventListener('click', () => {
   sfx.tap(); $('#dayTimer').disabled = true; stopClock(); $('#dayCd').hidden = false;
-  cd = Hub.countdown($('#dayCd'), g.talk, { onEnd: () => { sfx.lose(); toast(g.noVote ? 'Τέλος χρόνου.' : 'Τέλος χρόνου. Ώρα για ψηφοφορία!', 2600); } });
+  cd = Hub.countdown($('#dayCd'), g.talk, { onEnd: () => { sfx.lose(); toast(g.noVote ? 'Τέλος χρόνου.' : 'Τέλος χρόνου. Ώρα για ψηφοφορία!', 2600); speak(g.noVote ? 'Τέλος χρόνου.' : 'Τέλος χρόνου. Ώρα για ψηφοφορία.'); } });
 });
 Hub.hold($('#dayPeek'), () => { if (g) plist($('#dayList'), true); }, () => { if (g) plist($('#dayList'), false); });
 let mode = '', actor = -1;                           // τι δείχνει η οθόνη επιλογής: vote | avenger | who | act
@@ -500,7 +591,7 @@ $('#voteOk').addEventListener('click', async () => {
   }
 });
 function out() {
-  show('sOut'); newsBox($('#outNews'));
+  show('sOut'); newsBox($('#outNews')); speak(g.news.join(' '));
   if (g.next !== 'day' && g.news.some(l => l.startsWith('Με ψηφοφορία βγήκε') || l.includes('πήρε μαζί'))) $('#outNews').append('\nΌποιος βγαίνει δεν μιλάει άλλο για το παιχνίδι.');
   $('#outNext').textContent = g.next === 'day' ? 'Συνεχίζουμε' : g.next === 'newday' ? 'Επόμενη μέρα' : 'Πέφτει η νύχτα';
   if (g.news.some(l => l.includes('βγήκε') || l.includes('πήρε') || l.includes('πυροβόλησε'))) sfx.lose();
@@ -524,12 +615,14 @@ function night() {
     if (g.roles.some(isKiller)) steps.push({ kind: 'kill' });
     for (const k of ['hit', 'doc', 'det', 'mag', 'sci']) if (g.roles.includes(k)) steps.push({ kind: k, i: g.roles.indexOf(k) });
     show('sNight', true); $('#nightT').textContent = 'Νύχτα ' + g.day;
-    $('#nightL').textContent = 'Πες: «Νύχτα στο Παλέρμο. Όλοι κλείνουν τα μάτια.»\nΜετά ακολούθησε τα βήματα. Φώναξε κάθε ρόλο, ακόμα κι αν έχει βγει, για να μην καταλάβουν ποιος λείπει.';
+    $('#nightL').textContent = 'Πες: «Νύχτα στο Παλέρμο. Όλοι κλείνουν τα μάτια.»\nΜετά ακολούθησε τα βήματα. Φώναξε κάθε ρόλο, ακόμα κι αν έχει βγει, για να μην καταλάβουν ποιος λείπει.' + (cfg.voice && voiceOk() ? '\nΜε ανοιχτή τη φωνή, τα λέει το κινητό αντί για σένα.' : '');
+    speak('Νύχτα στο Παλέρμο. Όλοι κλείνουν τα μάτια.');
     return;
   }
   steps = al.map(i => { const r = g.roles[i]; return { i, kind: isKiller(r) ? 'kill' : r === 'det' && g.used.det ? 'decoy' : r === 'mag' && g.used.mag ? 'decoy' : ['hit', 'doc', 'det', 'mag', 'sci'].includes(r) ? r : 'decoy' }; });
   show('sNight', true); $('#nightT').textContent = 'Νύχτα ' + g.day;
   $('#nightL').textContent = 'Το κινητό θα περάσει από όλους τους ζωντανούς, με τη σειρά.\nΟ καθένας διαλέγει κάτι και πατάει «Εντάξει», ώστε να μη φαίνεται ποιος έχει ρόλο.\nΚανείς δεν δείχνει την οθόνη του.';
+  speak('Πέφτει η νύχτα στο Παλέρμο. Το κινητό περνάει από όλους, με τη σειρά.');
 }
 $('#nightGo').addEventListener('click', () => { sfx.tap(); step(); });
 const SAY = {
@@ -562,7 +655,7 @@ function step() {
     else { ids = al.filter(x => x !== s.i); lead = 'Ποιον υποπτεύεσαι;\nΔεν αλλάζει κάτι. Το πατάνε όλοι, για να μην ξεχωρίζει όποιος έχει ρόλο.'; }
     // με αφηγητή: αν ο ρόλος έχει βγει (ή έχει κάψει τη δύναμή του), απλώς το λέει και προχωράει
     const gone = human && (s.kind === 'kill' ? !al.some(x => isKiller(g.roles[x])) : !g.alive[s.i] || (s.kind === 'det' && g.used.det) || (s.kind === 'mag' && g.used.mag));
-    if (human) $('#pickSay').textContent = SAY[s.kind];
+    if (human) { $('#pickSay').textContent = SAY[s.kind]; speak(SAY[s.kind]); }
     if (gone) { $('#pickL').textContent = 'Αυτός ο ρόλος δεν παίζει πια' + (s.kind !== 'kill' && g.alive[s.i] ? ' (έχει χρησιμοποιήσει τη δύναμή του)' : '') + '.\nΠες το κανονικά, περίμενε λίγο και προχώρα.'; $('#pickList').textContent = ''; sel = -3; $('#pickOk').disabled = false; return; }
     $('#pickL').textContent = lead;
     pickList($('#pickList'), items || named(ids), () => { $('#pickOk').disabled = false; });
@@ -610,8 +703,8 @@ function dawn() {
   g.noVote = N8.mag; if (N8.mag) g.news.push('Ο Μάγος έριξε το φίλτρο του: σήμερα δεν γίνεται ψηφοφορία.');
   g.day++; g.phase = 'day'; g.cont = 'dawn'; persist();
   document.body.classList.remove('night');
-  if (g.narrator === 'human') settle('dawn');
-  else { show('sOut'); $('#outNews').textContent = ''; Hub.handoff({ over: 'Ξημέρωσε', to: 'Μέρα ' + g.day, text: 'Αφήστε το κινητό στη μέση και δείτε τι έγινε.', button: 'Τι έγινε τη νύχτα;' }).then(() => settle('dawn')); }
+  if (g.narrator === 'human') { pre = 'Όλοι κλείνουν τα μάτια. Ξημερώνει, ανοίξτε όλοι τα μάτια.'; settle('dawn'); }
+  else { show('sOut'); $('#outNews').textContent = ''; speak('Ξημέρωσε.'); Hub.handoff({ over: 'Ξημέρωσε', to: 'Μέρα ' + g.day, text: 'Αφήστε το κινητό στη μέση και δείτε τι έγινε.', button: 'Τι έγινε τη νύχτα;' }).then(() => settle('dawn')); }
 }
 
 /* ---------- Τέλος ---------- */
@@ -624,10 +717,11 @@ function finish(w) {
   $('#endL').textContent = g.news.filter(l => !l.startsWith('Η νύχτα πέρασε')).concat([why]).join('\n');
   const box = $('#endList'); box.textContent = '';
   g.players.forEach((pl, i) => { const r = el('div', 'prow' + (g.alive[i] ? '' : ' dead')); r.appendChild(el('span', '', pl)); r.appendChild(el('small', '', ROLE[g.roles[i]].n)); box.appendChild(r); });
+  speak($('#endT').textContent + ' ' + why);
   last = g.players.slice(); g = null; persist(); show('sEnd');
   if (w === 'bad') sfx.lose(); else sfx.win();
 }
-function toSetup() { stopClock(); document.body.classList.remove('night'); const p = document.querySelector('.pass'); if (p) p.remove(); g = null; persist(); show('sSetup'); ros.repaint(); }
+function toSetup() { stopClock(); hush(); document.body.classList.remove('night'); const p = document.querySelector('.pass'); if (p) p.remove(); g = null; persist(); show('sSetup'); ros.repaint(); }
 $('#start').addEventListener('click', () => { const players = ros.names(); if (players.length < MINP) { toast(`Θέλει τουλάχιστον ${MINP} παίκτες`); return; } sfx.tap(); startGame(players); });
 $('#endAgain').addEventListener('click', () => { sfx.tap(); if (last && last.length >= MINP && !build(last.length).err) startGame(last.slice()); else toSetup(); });
 $('#endSetup').addEventListener('click', () => { sfx.tap(); toSetup(); });
@@ -636,7 +730,7 @@ $('#new').addEventListener('click', async () => {
   if (!g) { toSetup(); return; }
   if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) toSetup();
 });
-document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) { persist(); hush(); } });
 
 function resume() {
   if (g.phase === 'deal') { deal(); return; }
@@ -650,16 +744,16 @@ function resume() {
 }
 paintSetup();
 if (!g) show('sSetup'); else resume();
-if (location.hash === '#test') window.__p = { get: () => JSON.parse(JSON.stringify({ g, cfg, steps, si, N8, sel, mode })), build, suggest, winner: () => winner(), ROLE, PICKABLE,
+if (location.hash === '#test') window.__p = { get: () => JSON.parse(JSON.stringify({ g, cfg, steps, si, N8, sel, mode })), build, suggest, READY, voice: () => ({ TTS, el: !!elVoice, any: anyVoice }), valid: (r, n) => { const keep = cfg.roles; cfg.roles = r; const b = build(n); cfg.roles = keep; return b.err; }, winner: () => winner(), ROLE, PICKABLE,
   set: o => { document.querySelectorAll('.pass').forEach(e => e.remove()); g = restore(JSON.parse(JSON.stringify(o))); persist(); if (g) resume(); return !!g; } };
 Hub.info(() => [
   { h: 'Σκοπός', p: ['Κάποιοι από εσάς είναι δολοφόνοι και οι υπόλοιποι πολίτες, αλλά κανείς δεν ξέρει ποιος είναι τι. Οι πολίτες προσπαθούν να βρουν τους δολοφόνους και να τους βγάλουν με ψηφοφορία. Οι δολοφόνοι προσπαθούν να μείνουν κρυφοί και να ξεκάνουν τους πολίτες.'] },
-  { h: 'Ετοιμασία', l: ['Γράψε τα ονόματα όσων παίζουν (5 έως 20).', 'Διάλεξε αφηγητή: το κινητό, οπότε παίζουν όλοι, ή έναν από εσάς που δεν παίζει.', 'Διάλεξε ρόλους. «Κλασικό» είναι κρυφός και φανερός δολοφόνος με αστυνομικό. Η «Πρόταση» βάζει ρόλους ανάλογα με το πόσοι είστε. Όσοι περισσεύουν γίνονται απλοί πολίτες.', 'Αν οι ρόλοι δεν βγαίνουν, το κουμπί δεν ξεκινάει και από κάτω γράφει τον λόγο.', 'Στο μοίρασμα το κινητό περνάει από όλους. Ο καθένας κρατάει πατημένο το κουμπί για να δει κρυφά τον ρόλο του και ποιους ξέρει.'] },
+  { h: 'Ετοιμασία', l: ['Γράψε τα ονόματα όσων παίζουν (5 έως 20).', 'Διάλεξε αφηγητή: το κινητό, οπότε παίζουν όλοι, ή έναν από εσάς που δεν παίζει.', 'Διάλεξε ρόλους με ένα έτοιμο σετ ή έναν έναν. Τα έτοιμα σετ αλλάζουν ανάλογα με το πόσοι είστε: «Κλασικό» (δολοφόνοι και αστυνομικός), «Ισορροπημένο» (λίγο απ’ όλα), «Με δυνάμεις» (ρόλοι που κάνουν κάτι τη νύχτα) και «Χάος» (ρόλοι που ανατρέπουν τη μέρα). Όσοι περισσεύουν γίνονται απλοί πολίτες.', 'Τα δικά μου σετ: φτιάξε τους ρόλους όπως σας αρέσουν, γράψε ένα όνομα και πάτα «Αποθήκευση». Κάθε σετ θυμάται για πόσους παίκτες είναι, και όσα ταιριάζουν με το πόσοι είστε τώρα έχουν χρυσό περίγραμμα. Με ανοιχτό το «Αυτόματο σετ», μόλις αλλάξει ο αριθμός των παικτών φορτώνεται μόνο του το σετ που έχεις για τόσους.', 'Αν οι ρόλοι δεν βγαίνουν, το κουμπί δεν ξεκινάει και από κάτω γράφει τον λόγο.', 'Στο μοίρασμα το κινητό περνάει από όλους. Ο καθένας κρατάει πατημένο το κουμπί για να δει κρυφά τον ρόλο του και ποιους ξέρει.'] },
   { h: 'Μέρα', l: ['Συζητάτε ποιος φαίνεται ύποπτος. Όλοι μπορούν να λένε ό,τι θέλουν, και ψέματα.', 'Ψηφίζετε με σηκωμένα χέρια ποιος βγαίνει και το πατάτε στο κινητό. Σε ισοψηφία δεν βγαίνει κανείς.', 'Όποιος βγει ή σκοτωθεί δεν μιλάει άλλο για το παιχνίδι.'] },
   { h: 'Νύχτα', l: ['Με το κινητό για αφηγητή: περνάει από κάθε ζωντανό παίκτη. Όσοι έχουν νυχτερινό ρόλο κάνουν την κίνησή τους. Οι υπόλοιποι απαντάνε σε μια ερώτηση που δεν αλλάζει τίποτα, ώστε να πατάνε όλοι κάτι και να μη φαίνεται ποιος έχει ρόλο.', 'Όταν οι δολοφόνοι είναι πολλοί, ο καθένας βλέπει τι πρότειναν οι προηγούμενοι και μετράει η επιλογή του τελευταίου.', 'Με άνθρωπο για αφηγητή: κλείνετε όλοι τα μάτια. Το κινητό του δείχνει ποιον να ξυπνήσει, τι να πει και τι να πατήσει. Φωνάζει κάθε ρόλο, ακόμα κι αν έχει βγει, για να μην καταλάβει κανείς ποιος λείπει.', 'Το πρωί ανακοινώνεται ποιος σκοτώθηκε.'] },
   { h: 'Ειδική κίνηση (τη μέρα)', p: ['Ο Καμικάζι, ο Στρατιώτης, ο Τζογαδόρος και ο Δήμαρχος κάνουν κάτι μέσα στη μέρα. Πατάνε «Ειδική κίνηση», λένε ποιοι είναι και παίρνουν το κινητό. Μόνο αυτοί βλέπουν αν έχουν κίνηση. Αν την κάνουν, ανακοινώνεται σε όλους.'] },
   { h: 'Πότε τελειώνει', l: ['Οι πολίτες κερδίζουν όταν δεν μείνει κανένας δολοφόνος (κρυφός, φανερός ή πληρωμένος).', 'Οι δολοφόνοι κερδίζουν όταν η πλευρά τους, μαζί με τους συνεργούς, γίνει τόση όση όλοι οι υπόλοιποι ζωντανοί. Με κλειστό το «Τέλος στην ισοπαλία» κερδίζουν μόνο όταν μείνουν μόνοι τους.', 'Η Τρέλα και ο Τρελός επιστήμονας κερδίζουν μόνοι τους, με τον δικό τους τρόπο.'] },
-  { h: 'Κανόνες που ρυθμίζονται', d: [['Χρόνος συζήτησης', 'Βάζει χρονόμετρο στη μέρα. Όταν λήξει απλώς σας θυμίζει να ψηφίσετε.'], ['Φανέρωμα ρόλου', 'Όταν κάποιος βγαίνει, λέει και τι ρόλο είχε. Κλειστό, οι ρόλοι φαίνονται μόνο στο τέλος.'], ['Αλεξίσφαιρος για πάντα', 'Ανοιχτό, ο Αλεξίσφαιρος γλιτώνει κάθε νύχτα. Κλειστό, μόνο την πρώτη φορά.'], ['Τέλος στην ισοπαλία', 'Αν οι δολοφόνοι κερδίζουν μόλις γίνουν όσοι οι υπόλοιποι, ή μόνο όταν μείνουν μόνοι.']] },
+  { h: 'Κανόνες που ρυθμίζονται', d: [['Φωνή αφηγητή', 'Το κινητό λέει δυνατά ό,τι είναι για όλους: ότι πέφτει η νύχτα, ότι ξημέρωσε, τι έγινε και ποιος κέρδισε. Με άνθρωπο αφηγητή λέει και τα λόγια του. Δεν λέει ποτέ ρόλους ή κρυφές επιλογές. Θέλει ελληνική φωνή στο κινητό και ανοιχτή ένταση.'], ['Χρόνος συζήτησης', 'Βάζει χρονόμετρο στη μέρα. Όταν λήξει απλώς σας θυμίζει να ψηφίσετε.'], ['Φανέρωμα ρόλου', 'Όταν κάποιος βγαίνει, λέει και τι ρόλο είχε. Κλειστό, οι ρόλοι φαίνονται μόνο στο τέλος.'], ['Αλεξίσφαιρος για πάντα', 'Ανοιχτό, ο Αλεξίσφαιρος γλιτώνει κάθε νύχτα. Κλειστό, μόνο την πρώτη φορά.'], ['Τέλος στην ισοπαλία', 'Αν οι δολοφόνοι κερδίζουν μόλις γίνουν όσοι οι υπόλοιποι, ή μόνο όταν μείνουν μόνοι.']] },
 ].concat(GROUPS.map(([title, keys]) => ({ h: 'Ρόλοι: ' + title.toLowerCase(), d: keys.map(k => [ROLE[k].pl || ROLE[k].n, (ROLE[k].need ? `Παίζει μόνο αν παίζει και: ${ROLE[ROLE[k].need].n}. ` : '') + (k === 'alex' ? alexText(cfg.alexAlways) : ROLE[k].d)]) })),
   [{ h: 'Ρόλοι: οι υπόλοιποι', d: [['Πολίτης', ROLE.cit.d]] }, { h: 'Καλό να ξέρεις', l: ['Στις ρυθμίσεις, πάτα το όνομα ενός ρόλου για να δεις τι κάνει πριν τον ανοίξεις.', 'Οι περιγραφές των ρόλων είναι γραμμένες όπως τις βλέπει ο παίκτης στην κάρτα του.', 'Αν κλείσει η εφαρμογή, το παιχνίδι συνεχίζει από εκεί που έμεινε. Η νύχτα ξαναρχίζει από τον πρώτο παίκτη.']}]));
 Hub.registerSW();

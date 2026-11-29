@@ -271,8 +271,11 @@ function roster(box, o) {
   }
   form.addEventListener('submit', e => {
     e.preventDefault();
-    const n = cleanName(nw.value), err = people.addAny(nw.value); if (err) { toast(err); return; }
-    const c = names(); if (c.length < o.max && !c.includes(n)) c.push(n);
+    const n = cleanName(nw.value), known = !!n && people.everyone().includes(n);      // όνομα που υπάρχει ήδη: απλώς μπαίνει στην παρτίδα
+    if (!known) { const err = people.addAny(nw.value); if (err) { toast(err); return; } }
+    const c = names();
+    if (known && c.includes(n)) { toast('Παίζει ήδη: ' + n); nw.value = ''; return; }
+    if (c.length >= o.max) { toast(`Μέχρι ${o.max} παίκτες`); if (known) return; } else c.push(n);
     sel = people.everyone().filter(x => c.includes(x)); store.set(KEY, sel); nw.value = ''; sfx.tap(); paint();
   });
   paint();
