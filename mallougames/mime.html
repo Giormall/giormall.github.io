@@ -18,7 +18,6 @@
 <style>
 .tn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
 .tn .inp{height:46px;font-size:16px}
-.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 .tcard{margin-top:10px;padding:18px 14px 16px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
   background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
 .tcard.in{animation:pop .22s ease-out}
@@ -28,22 +27,10 @@
 .tcard ul{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:3px dashed rgba(122,68,32,.45)}
 .tcard li{font-weight:800;font-size:clamp(18px,5.6vw,24px);line-height:1.5;color:#a3261a}
 .acts{display:flex;gap:8px;margin-top:18px}
-.acts .btn{height:74px;font-size:18px;line-height:1.15;flex:1 1 0;min-width:0;padding:0 4px}
+.acts .btn{height:74px;font-size:clamp(15px,5vw,18px);line-height:1.15;flex:1 1 0;min-width:0;padding:0 4px}
 .acts .btn small{display:block;font-size:13px;font-weight:800;opacity:.85}
 .acts #bOk{flex:1.5 1 0;background:linear-gradient(180deg,#a8d65c,#6fa32f);border-color:#c4e88a #5d8f24 #46701a #5d8f24;color:#1f3a08;text-shadow:0 1px 0 rgba(255,255,255,.4)}
 .acts #bTabu{background:linear-gradient(180deg,#ff8f73,#de4b31);border-color:#ffb49f #b83a23 #8a2214 #b83a23;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
-.lg{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:rgba(40,16,4,.35);font-weight:800;font-size:16px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
-.lg + .lg{margin-top:6px}
-.lg i{font-style:normal;flex:none;width:44px;text-align:center;border-radius:8px;font-weight:900;font-size:15px;padding:2px 0;color:#fff}
-.lg .ok{background:#5f9e3e}.lg .tabu{background:#de4b31}.lg .pass{background:#8a6a4e}
-.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
-.rank + .rank{margin-top:8px}
-.rank i{font-style:normal;width:26px;color:#ffe27a}
-.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
-.rank.now{background:rgba(255,214,110,.16)}
-.big2{font-size:44px;line-height:1;text-align:center;margin:2px 0 10px}
 </style>
 </head>
 <body class="game">
@@ -247,7 +234,7 @@ $('#again').addEventListener('click', () => { sfx.tap(); toSetup(); });
 $('#new').addEventListener('click', async () => {
   sfx.tap();
   if (!g) { toSetup(); return; }
-  if (await Hub.ask('Νέο παιχνίδι', 'Να σταματήσει αυτό το παιχνίδι; Το σκορ θα χαθεί.', 'Ναι, νέο', 'Όχι')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+  if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 paintSetup();

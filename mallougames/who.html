@@ -16,7 +16,6 @@
 <link rel="stylesheet" href="common.css">
 <title>Ποιος είμαι;</title>
 <style>
-.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 #fh{position:fixed;inset:0;z-index:50;background:#2f170a;overflow:hidden}
 #fh .in{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;transform-origin:0 0}
 #fh.hz .in{flex-direction:row}
@@ -31,18 +30,6 @@
 #fh .mid i.low{color:#b02a1a}
 #fh.count .z{visibility:hidden}
 #fh.fok .mid{background:#8cc247}#fh.fpass .mid{background:#e2674f}
-.lg{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:rgba(40,16,4,.35);font-weight:800;font-size:16px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
-.lg + .lg{margin-top:6px}
-.lg i{font-style:normal;flex:none;width:44px;text-align:center;border-radius:8px;font-weight:900;font-size:15px;padding:2px 0;color:#fff}
-.lg .ok{background:#5f9e3e}.lg .pass{background:#8a6a4e}
-.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
-.rank + .rank{margin-top:8px}
-.rank i{font-style:normal;width:26px;color:#ffe27a}
-.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
-.rank.now{background:rgba(255,214,110,.16)}
-.big2{font-size:44px;line-height:1;text-align:center;margin:2px 0 10px}
 </style>
 </head>
 <body class="game">
@@ -99,7 +86,7 @@ const cfg = { time: TIMES.includes(sc.time) ? sc.time : 60, rounds: [1, 2, 3].in
 if (!cfg.cats.length) cfg.cats = KEYS.slice();
 let used = (Array.isArray(sv.used) ? sv.used : []).filter(i => Number.isInteger(i) && i >= 0 && i < ALL.length);
 // g: { players, scores, turn (0 .. παίκτες × γύροι − 1), time, rounds, cats, phase: 'ready' | 'play' | 'sum', cur, log: [[λέξη, 'ok' | 'pass']], endAt }
-let g = null, ros = null, tick = 0, cnt = 0, lastS = -1, wake = null;
+let g = null, ros = null, tick = 0, cnt = 0, lastS = -1, wake = false;
 { const o = sv.g, n = o && Array.isArray(o.players) ? o.players.length : 0, okI = i => Number.isInteger(i) && i >= 0 && i < ALL.length;
   if (o && n >= MINP && n <= MAXP && o.players.every(p => typeof p === 'string' && p && p.length <= 12) && Array.isArray(o.scores) && o.scores.length === n && o.scores.every(Number.isInteger)
       && [1, 2, 3].includes(o.rounds) && Number.isInteger(o.turn) && o.turn >= 0 && o.turn < n * o.rounds && TIMES.includes(o.time) && ['ready', 'play', 'sum'].includes(o.phase)
@@ -169,7 +156,7 @@ function draw() {
   if (!free.length) { used = used.filter(i => !ok(i)); free = ALL.map((_, i) => i).filter(ok); }
   g.cur = free[(Math.random() * free.length) | 0]; used.push(g.cur);
 }
-function stopClock() { clearInterval(tick); tick = 0; clearTimeout(cnt); cnt = 0; if (wake) { try { wake.release(); } catch (e) {} wake = null; } }
+function stopClock() { clearInterval(tick); tick = 0; clearTimeout(cnt); cnt = 0; if (wake) { wake = false; Hub.awake.off(); } }
 function ready() {
   stopClock(); g.phase = 'ready'; persist(); $('#fh').hidden = true; show('sSum'); $('#sSum').hidden = true;
   Hub.handoff({ over: `Γύρος ${round()} από ${g.rounds} · παίζει`, to: g.players[who()], button: 'Έτοιμος',
@@ -186,7 +173,7 @@ function begin() {
 }
 function paintPlay() {
   const fh = $('#fh'); fh.hidden = false; fh.className = ''; layFh(); armed = true; playFrom = Date.now() + 900; lastS = -1;
-  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {}
+  if (!wake) { wake = true; Hub.awake.on(); }
   clearInterval(tick);
   const step = () => {
     if (!g || g.phase !== 'play') return;
@@ -249,7 +236,7 @@ $('#again').addEventListener('click', () => { sfx.tap(); toSetup(); });
 $('#new').addEventListener('click', async () => {
   sfx.tap();
   if (!g) { toSetup(); return; }
-  if (await Hub.ask('Νέο παιχνίδι', 'Να σταματήσει αυτό το παιχνίδι; Το σκορ θα χαθεί.', 'Ναι, νέο', 'Όχι')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+  if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 paintSetup();

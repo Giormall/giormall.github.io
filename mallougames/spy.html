@@ -17,7 +17,6 @@
 <title>Κατάσκοπος</title>
 <style>
 .top h1{font-size:clamp(18px,6.1vw,30px);white-space:nowrap}
-.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 .scard{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
   background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
 .scard small{font-weight:800;font-size:15px;color:#7a4420}
@@ -27,12 +26,6 @@
 .locs{display:flex;flex-wrap:wrap;gap:6px}
 .locs span{padding:6px 11px;border-radius:99px;font-weight:800;font-size:14px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2)}
 .who2{text-align:center;font-weight:900;font-size:clamp(24px,8vw,34px);line-height:1.15;overflow-wrap:anywhere}
-.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
-.rank + .rank{margin-top:8px}
-.rank i{font-style:normal;width:26px;color:#ffe27a}
-.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
-.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
-.rank small{font-size:12px;font-weight:800;color:#ff9d86}
 </style>
 </head>
 <body class="game">
@@ -74,6 +67,12 @@
     <div class="rnd">Ποιος κέρδισε;</div>
     <div class="row"><button class="btn" id="winP" type="button">Οι παίκτες</button><button class="btn" id="winS" type="button">Ο κατάσκοπος</button></div>
     <p class="hint" id="rHint" style="text-align:center"></p>
+  </section>
+
+  <section id="sEnd" hidden>
+    <div class="panel"><h3 id="endH"></h3><div id="ranksE"></div></div>
+    <div class="row"><button class="btn" id="again" type="button">Νέο παιχνίδι</button></div>
+    <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
   </section>
 
   <section id="sScore" hidden>
@@ -129,7 +128,7 @@ function newRound(players, scores, round) {
 }
 function deal() {
   show('sCard'); $('#sCard').hidden = true; seen = false;
-  Hub.handoff({ to: g.players[g.k], text: 'Μόνο εσύ κοιτάς την οθόνη.' }).then(() => {
+  Hub.handoff({ to: g.players[g.k], text: 'Θα δεις την κάρτα σου.\nΝα μη βλέπει κανείς άλλος την οθόνη.' }).then(() => {
     if (!g || g.phase !== 'deal') return;
     show('sCard'); $('#cT').textContent = `${g.players[g.k]} · ${g.k + 1} από ${g.players.length}`; shut();
     $('#cardOk').disabled = true; $('#cardOk').textContent = g.k === g.players.length - 1 ? 'Το είδα, ξεκινάμε' : 'Το είδα, πάμε στον επόμενο';
@@ -176,25 +175,32 @@ function score(who) {
 }
 $('#winP').addEventListener('click', () => score('p')); $('#winS').addEventListener('click', () => score('s'));
 function paintScore() {
-  show('sScore'); $('#scH').textContent = `Σκορ μετά από ${g.round} ${g.round === 1 ? 'γύρο' : 'γύρους'}`;
-  const box = $('#ranks'); box.textContent = '';
+  show('sScore'); $('#scH').textContent = `Σκορ μετά από ${g.round} ${g.round === 1 ? 'γύρο' : 'γύρους'}`; ranks($('#ranks'), true);
+}
+function ranks(box, roles) {
+  box.textContent = '';
   const order = g.players.map((_, i) => i).sort((a, b) => g.scores[b] - g.scores[a] || a - b), top = g.scores[order[0]];
   order.forEach(i => {
     const r = el('div', 'rank' + (g.scores[i] === top && top > 0 ? ' first' : ''));
     r.appendChild(el('i', '', (order.findIndex(j => g.scores[j] === g.scores[i]) + 1) + '.'));
     { const a = Hub.faces.av(g.players[i]); if (a) r.appendChild(a); }
-    const s = el('span', '', g.players[i]); r.appendChild(s); if (isSpy(i)) r.appendChild(el('small', '', 'κατάσκοπος'));
+    const s = el('span', '', g.players[i]); r.appendChild(s); if (roles && isSpy(i)) r.appendChild(el('small', '', 'κατάσκοπος'));
     r.appendChild(el('b', 'gold', String(g.scores[i]))); box.appendChild(r);
   });
 }
 $('#next').addEventListener('click', () => { if (!g || g.phase !== 'score') return; sfx.tap(); newRound(g.players, g.scores, g.round + 1); });
 function toSetup() { if (cd) cd.stop(); cd = null; g = null; persist(); show('sSetup'); ros.repaint(); }
-$('#finish').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#finish').addEventListener('click', () => {
+  if (!g || g.phase !== 'score') return;
+  const top = Math.max(...g.scores), w = g.players.filter((_, i) => g.scores[i] === top);
+  show('sEnd'); $('#endH').textContent = w.length === 1 ? Hub.say.win(w[0]) : `Ισοπαλία: ${w.join(', ')}`; ranks($('#ranksE'), false); sfx.win(); g = null; persist();
+});
+$('#again').addEventListener('click', () => { sfx.tap(); toSetup(); });
 $('#start').addEventListener('click', () => { if (!ros.valid()) return; sfx.tap(); const p = ros.names(); newRound(p, p.map(() => 0), 1); });
 $('#new').addEventListener('click', async () => {
   sfx.tap();
   if (!g) { toSetup(); return; }
-  if (await Hub.ask('Νέο παιχνίδι', 'Να σταματήσει αυτό το παιχνίδι; Το σκορ θα χαθεί.', 'Ναι, νέο', 'Όχι')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+  if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
 });
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 paintSetup();

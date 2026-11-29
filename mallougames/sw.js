@@ -1,7 +1,7 @@
 // MallouGames service worker: κρατά το μενού και όλα τα παιχνίδια στο κινητό για να παίζουν offline.
 // Ανοίγει αμέσως από την cache και, αν υπάρχει ίντερνετ, κατεβάζει στο παρασκήνιο την πιο νέα έκδοση
 // (φαίνεται στο επόμενο άνοιγμα). Σε κάθε αλλαγή αρχείων ανέβασε το CACHE.
-const CACHE = 'onyx-v22';
+const CACHE = 'onyx-v23';
 const ASSETS = ['./', 'onyx.html', 'duo.html', 'ttt.html', 'c4.html', 'reversi.html', 'dots.html', 'lexi.html', 'kremala.html', 'nav.html', 'people.html', 'ozp.html', 'draw.html', 'palermo.html', 'spy.html', 'tabu.html', 'who.html', 'mime.html', 'common.css', 'common.js', 'words-el.js', 'cards-el.js',
   'manifest.webmanifest', 'app-icon-180.png', 'app-icon-192.png', 'app-icon-512.png'];
 

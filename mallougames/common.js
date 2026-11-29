@@ -325,8 +325,9 @@ const faces = (() => {
   }
   // Ανοίγει τη συλλογή φωτογραφιών και μετά το κόψιμο. o: { name (σταθερό όνομα), pick (να γίνει το επιλεγμένο), onOpen }. Δίνει το πρόσωπο ή null.
   function add(o) { build(); if (job) job.res(null); return new Promise(res => { job = { o: o || {}, res }; const f = q('#faceFile'); f.value = ''; f.click(); }); }
+  const rename = (a, b) => { const f = data.list.find(x => norm(x.name) === norm(a)); if (!f || !b || of(b)) return false; f.name = b; return save(); };
   const remove = id => { data.list = data.list.filter(x => x.id !== id); if (data.pick === id) data.pick = ''; return save(); };
-  return { MAX: MAXF, get: () => data, save, of, av, dot, add, remove, build, idOf: name => { const n = norm(name), f = data.list.find(x => norm(x.name) === n); return f ? f.id : ''; },
+  return { MAX: MAXF, get: () => data, save, of, av, dot, add, remove, rename, build, idOf: name => { const n = norm(name), f = data.list.find(x => norm(x.name) === n); return f ? f.id : ''; },
     cropState: () => ({ w: crop.w, h: crop.h, z: crop.z, zmin: crop.zmin, cx: crop.cx, cy: crop.cy, open: !!crop.src }) };
 })();
 
@@ -449,10 +450,17 @@ function ask(title, text, yes, no) {
   });
 }
 // Αντίστροφη μέτρηση με μπάρα. Επιστρέφει { stop(), left() }.
+// Κρατάει την οθόνη ανοιχτή όσο κάποιος το έχει ζητήσει (χρόνος που τρέχει, κινητό στο μέτωπο). Όπου δεν υποστηρίζεται, απλώς δεν κάνει τίποτα.
+const awake = (() => {
+  let want = 0, lock = null;
+  const get = () => { if (!want || lock || document.hidden || !navigator.wakeLock) return; try { navigator.wakeLock.request('screen').then(l => { if (!want) { l.release().catch(() => {}); return; } lock = l; l.addEventListener('release', () => { if (lock === l) lock = null; }); }).catch(() => {}); } catch (e) {} };
+  document.addEventListener('visibilitychange', () => { if (!document.hidden) get(); });
+  return { on() { want++; get(); }, off() { want = Math.max(0, want - 1); if (!want && lock) { const l = lock; lock = null; try { l.release().catch(() => {}); } catch (e) {} } }, state: () => ({ want, held: !!lock }) };
+})();
 function countdown(box, secs, o = {}) {
   box.classList.add('cd'); box.textContent = '';
   const bar = el('i'), num = el('b'); box.appendChild(bar); box.appendChild(num);
-  const end = Date.now() + secs * 1000; let t = 0, dead = false, last = -1;
+  const end = Date.now() + secs * 1000; let t = 0, dead = false, last = -1; awake.on();
   const left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
   const fmt = s => s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s);
   function tick() {
@@ -461,11 +469,11 @@ function countdown(box, secs, o = {}) {
     bar.style.transform = `scaleX(${frac})`; num.textContent = fmt(l);
     box.classList.toggle('low', l <= 10);
     if (l !== last) { last = l; if (l <= 5 && l > 0) tone(880, .08, { type: 'triangle', vol: .06 }); if (o.onTick) o.onTick(l); }
-    if (l <= 0) { dead = true; if (o.onEnd) o.onEnd(); return; }
+    if (l <= 0) { dead = true; awake.off(); if (o.onEnd) o.onEnd(); return; }
     t = setTimeout(tick, 200);
   }
   tick();
-  return { stop() { dead = true; clearTimeout(t); }, left };
+  return { stop() { if (!dead) awake.off(); dead = true; clearTimeout(t); }, left };
 }
 
 /* ---------- Πλαίσιο παιχνιδιού για δύο ----------
@@ -474,7 +482,7 @@ function countdown(box, secs, o = {}) {
    Η κατάσταση s πρέπει να είναι απλό JSON και να έχει s.turn (0 ή 1). */
 function duel(G) {
   const KEY = 'hub.' + G.id;
-  document.body.classList.add('game');
+  document.body.classList.add('game', 'noland');
   document.body.insertAdjacentHTML('afterbegin', `
 <div class="duel">
   <div class="side">
@@ -656,5 +664,5 @@ function registerSW() {
 }
 
 window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW,
-  people, faces, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
+  people, faces, awake, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
 })();

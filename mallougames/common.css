@@ -88,10 +88,10 @@ button,a{font:inherit;touch-action:manipulation}
 @supports (height:100dvh){.gboard{width:min(calc(100vw - 28px),calc((100dvh - 318px) * var(--ratio,1)),520px)}}
 .gboard button{border:0;padding:0;margin:0;background:none;cursor:pointer;display:block}
 .gboard button:disabled{cursor:default}
+/* Τα παιχνίδια με σταθερό ταμπλό είναι φτιαγμένα για όρθιο κινητό. Αν γυρίσει πλάγια, το λέμε καθαρά αντί να φαίνονται μισά. */
 @media (orientation:landscape) and (max-height:520px){
-  .duel{flex-direction:row;justify-content:center;align-items:center;gap:22px}
-  .side{width:auto;flex:1;max-width:320px}
-  .gboard{width:auto;height:calc(100vh - 30px);max-width:55vw}
+  body.noland::after{content:"Γύρνα το κινητό όρθιο για να παίξεις";position:fixed;inset:0;z-index:300;display:grid;place-items:center;padding:24px;text-align:center;
+    font-weight:900;font-size:24px;line-height:1.3;color:#ffe9c4;text-shadow:0 2px 0 var(--brown2);background:var(--wbg) 0 0/320px 640px,var(--bgc)}
 }
 @keyframes pop{0%{transform:scale(.4)}70%{transform:scale(1.08)}100%{transform:scale(1)}}
 @keyframes pulse{to{filter:brightness(1.35) drop-shadow(0 0 8px rgba(255,220,120,.9))}}
@@ -209,3 +209,18 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
 #cropZ{display:block;width:100%;margin:12px 0 10px;accent-color:#ffd256;height:28px}
 #cropFriends{margin-top:8px;justify-content:center}
 #cropFriends .chipb{min-height:34px;font-size:14px;padding:0 11px}
+/* Κοινά κομμάτια των παιχνιδιών παρέας: κατάταξη, γραμμή γύρου, λίστα με ό,τι παίχτηκε */
+.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.rank + .rank{margin-top:8px}
+.rank i{font-style:normal;width:26px;color:#ffe27a}
+.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
+.rank.now{background:rgba(255,214,110,.16)}
+.big2{font-size:44px;line-height:1;text-align:center;margin:2px 0 10px}
+.lg{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:rgba(40,16,4,.35);font-weight:800;font-size:16px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.lg + .lg{margin-top:6px}
+.lg i{font-style:normal;flex:none;width:44px;text-align:center;border-radius:8px;font-weight:900;font-size:15px;padding:2px 0;color:#fff}
+.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.lg .ok{background:#5f9e3e}.lg .tabu{background:#de4b31}.lg .pass{background:#8a6a4e}
+.rank small{font-size:12px;font-weight:800;color:#ff9d86}

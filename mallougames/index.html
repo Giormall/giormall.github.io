@@ -26,7 +26,9 @@ h2.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-sh
   box-shadow:0 5px 0 rgba(60,25,5,.35),0 12px 18px rgba(40,15,0,.25)}
 .tile:active{transform:translateY(3px);box-shadow:0 2px 0 rgba(60,25,5,.35)}
 .tile.wide{grid-column:1 / -1;flex-direction:row;align-items:center;gap:14px}
-.ic{flex:none;width:100%;aspect-ratio:16/10;border-radius:9px;background:var(--wdark) center/cover,#2f170a;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,240,210,.5);display:grid;place-items:center}
+.pl{position:absolute;top:6px;right:6px;padding:2px 8px;border-radius:99px;background:rgba(255,236,204,.94);color:#4a230b;font-style:normal;font-weight:900;font-size:12px;line-height:1.35;box-shadow:0 1px 3px rgba(0,0,0,.45)}
+.tile.wide .pl{top:4px;right:4px;padding:1px 6px;font-size:11px}
+.ic{position:relative;flex:none;width:100%;aspect-ratio:16/10;border-radius:9px;background:var(--wdark) center/cover,#2f170a;box-shadow:inset 0 3px 7px rgba(0,0,0,.6),0 1px 0 rgba(255,240,210,.5);display:grid;place-items:center}
 .tile.wide .ic{width:96px;aspect-ratio:1}
 .ic svg{width:64%;max-height:84%}
 .tile.wide .ic svg{width:74%}
@@ -86,7 +88,7 @@ h2.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-sh
     </a>
   </div>
 
-  <h2 class="sec" data-sec="two">Για δύο, ή με το κινητό</h2>
+  <h2 class="sec" data-sec="two">Για δύο</h2>
   <div class="tiles" data-sec="two">
     <a class="tile" data-id="nav" href="nav.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="8" y="5" width="64" height="40" rx="4" fill="#1c4f86"/><rect x="14" y="12" width="34" height="9" rx="4.5" fill="#e3a96c"/><rect x="52" y="20" width="9" height="20" rx="4.5" fill="#e3a96c"/><circle cx="26" cy="16.5" r="3.4" fill="#e8502f"/><circle cx="24" cy="34" r="2.6" fill="#e8f2ff"/><circle cx="40" cy="30" r="2.6" fill="#e8f2ff"/></svg></span>
@@ -112,18 +114,30 @@ h2.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-sh
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="26" y="11" width="14" height="14" fill="#de4b31" opacity=".5"/><rect x="40" y="25" width="14" height="14" fill="#f6d79b" opacity=".45"/><g stroke-width="3" stroke-linecap="round"><path d="M26 11h14v14H26z" stroke="#de4b31" fill="none"/><path d="M40 25h14v14H40z" stroke="#f6d79b" fill="none"/><path d="M54 11v14" stroke="#de4b31"/></g><g fill="#e3a96c"><circle cx="26" cy="11" r="3"/><circle cx="40" cy="11" r="3"/><circle cx="54" cy="11" r="3"/><circle cx="26" cy="25" r="3"/><circle cx="40" cy="25" r="3"/><circle cx="54" cy="25" r="3"/><circle cx="26" cy="39" r="3"/><circle cx="40" cy="39" r="3"/><circle cx="54" cy="39" r="3"/></g></svg></span>
       <span class="tx"><b>Κουκκίδες</b><small>Κλείσε κουτάκια</small></span>
     </a>
-  </div>
-
-  <h2 class="sec" data-sec="only2">Μόνο για δύο</h2>
-  <div class="tiles" data-sec="only2">
-    <a class="tile wide" data-id="duo" href="duo.html">
+    <a class="tile" data-id="duo" href="duo.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"><rect x="10" y="6" width="12" height="12" rx="1.5"/><rect x="10" y="19" width="12" height="12" rx="1.5"/><rect x="10" y="32" width="12" height="12" rx="1.5"/><rect x="23" y="32" width="12" height="12" rx="1.5"/></g><circle cx="52" cy="25" r="9" fill="#f6d79b"/><circle cx="66" cy="25" r="9" fill="#de4b31"/></svg></span>
-      <span class="tx"><b>Τουβλάκια για δύο</b><small>Ίδιο ταμπλό, παίζετε εναλλάξ</small></span>
+      <span class="tx"><b>Τουβλάκια για δύο</b><small>Ίδιο ταμπλό, μόνο για δύο</small></span>
     </a>
   </div>
 
   <h2 class="sec" data-sec="party">Για παρέα, με ένα κινητό</h2>
   <div class="tiles" data-sec="party">
+    <a class="tile" data-id="tabu" href="tabu.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="22" y="4" width="36" height="42" rx="5" fill="#fbf3df" stroke="#9a5b27" stroke-width="1.5"/><path d="M29 13h22" stroke="#4a230b" stroke-width="4.5" stroke-linecap="round"/><path d="M28 20h24" stroke="#c9a25c" stroke-width="1.5" stroke-dasharray="3 2"/><g stroke="#de4b31" stroke-width="3" stroke-linecap="round"><path d="M30 26h20M30 32h20M30 38h13"/></g></svg></span>
+      <span class="tx"><b>Ταμπού</b><small>Περίγραψε χωρίς τις απαγορευμένες</small></span>
+    </a>
+    <a class="tile" data-id="mime" href="mime.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M40 21v14M40 25l-15-9M40 25l15-9M40 35l-8 11M40 35l8 11" fill="none" stroke="#fbf3df" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="12" r="8" fill="#fbf3df" stroke="#4a230b" stroke-width="2"/><path d="M36 14.5l8-3M36 11.5l8 3" stroke="#de4b31" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="tx"><b>Παντομίμα</b><small>Παίξε τη λέξη χωρίς να μιλήσεις</small></span>
+    </a>
+    <a class="tile" data-id="who" href="who.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><circle cx="40" cy="31" r="15" fill="#f6d79b" stroke="#9a5b27" stroke-width="1.5"/><rect x="23" y="7" width="34" height="15" rx="3" fill="#fbf3df" stroke="#4a230b" stroke-width="2"/><text x="40" y="19" font-family="system-ui,sans-serif" font-weight="900" font-size="12" text-anchor="middle" fill="#de4b31">;</text><circle cx="34" cy="31" r="2" fill="#4a230b"/><circle cx="46" cy="31" r="2" fill="#4a230b"/><path d="M34 38c4 3 8 3 12 0" fill="none" stroke="#4a230b" stroke-width="2" stroke-linecap="round"/></svg></span>
+      <span class="tx"><b>Ποιος είμαι;</b><small>Το κινητό στο μέτωπο</small></span>
+    </a>
+    <a class="tile" data-id="spy" href="spy.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M24 23h32l-5-14H29z" fill="#1a0c05"/><rect x="14" y="22" width="52" height="5.5" rx="2.7" fill="#1a0c05"/><rect x="27" y="17" width="26" height="3" fill="#de4b31"/><circle cx="31" cy="37" r="6.5" fill="none" stroke="#fbf3df" stroke-width="3"/><circle cx="49" cy="37" r="6.5" fill="none" stroke="#fbf3df" stroke-width="3"/><path d="M37.5 37h5" stroke="#fbf3df" stroke-width="3"/></svg></span>
+      <span class="tx"><b>Κατάσκοπος</b><small>Όλοι ξέρουν πού είστε, εκτός από έναν</small></span>
+    </a>
     <a class="tile" data-id="draw" href="draw.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="10" y="6" width="46" height="38" rx="4" fill="#fbf3df"/><path d="M17 33c5-12 9-14 12-6s6 6 9-3 6-9 10-4" fill="none" stroke="#de4b31" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="16" r="4" fill="#f4b329"/><g transform="rotate(38 62 26)"><rect x="58" y="6" width="8" height="30" rx="2" fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"/><path d="M58 36h8l-4 8z" fill="#f6d79b" stroke="#9a5b27" stroke-width="1.5" stroke-linejoin="round"/><path d="M60.5 41h3l-1.5 3z" fill="#3b1c08"/></g></svg></span>
       <span class="tx"><b>Ζωγραφιές</b><small>Μάντεψε, ή χαλασμένο τηλέφωνο</small></span>
@@ -132,25 +146,9 @@ h2.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-sh
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="12" y="7" width="32" height="36" rx="5" fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"/><text x="28" y="34" font-family="system-ui,sans-serif" font-weight="900" font-size="26" text-anchor="middle" fill="#5a2c0e">Κ</text><circle cx="58" cy="25" r="12" fill="#fbf3df" stroke="#f6d79b" stroke-width="2.5"/><path d="M58 17.5V25l5 3.5" fill="none" stroke="#de4b31" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
       <span class="tx"><b>Όνομα-Ζώο-Πράγμα</b><small>Γράμμα, χρόνος και πόντοι</small></span>
     </a>
-    <a class="tile wide" data-id="palermo" href="palermo.html">
+    <a class="tile" data-id="palermo" href="palermo.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M62 9a13 13 0 1 0 9 22 11 11 0 0 1-9-22z" fill="#f6d79b"/><circle cx="26" cy="12" r="1.3" fill="#fff3d2"/><circle cx="44" cy="8" r="1" fill="#fff3d2"/><circle cx="12" cy="22" r="1" fill="#fff3d2"/><path d="M14 44v-9l6-11 5 6 5-10 5 10 5-6 6 11v9z" fill="#1a0c05" stroke="#7a4a24" stroke-width="1.5" stroke-linejoin="round"/><g fill="#f4b329"><rect x="20" y="36" width="3.5" height="4"/><rect x="28" y="33" width="3.5" height="4"/><rect x="37" y="37" width="3.5" height="4"/></g></svg></span>
-      <span class="tx"><b>Παλέρμο</b><small>Δολοφόνοι και πολίτες, για 6 και πάνω</small></span>
-    </a>
-    <a class="tile" data-id="spy" href="spy.html">
-      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M24 23h32l-5-14H29z" fill="#1a0c05"/><rect x="14" y="22" width="52" height="5.5" rx="2.7" fill="#1a0c05"/><rect x="27" y="17" width="26" height="3" fill="#de4b31"/><circle cx="31" cy="37" r="6.5" fill="none" stroke="#fbf3df" stroke-width="3"/><circle cx="49" cy="37" r="6.5" fill="none" stroke="#fbf3df" stroke-width="3"/><path d="M37.5 37h5" stroke="#fbf3df" stroke-width="3"/></svg></span>
-      <span class="tx"><b>Κατάσκοπος</b><small>Ποιος μπλοφάρει; Για 3 και πάνω</small></span>
-    </a>
-    <a class="tile" data-id="tabu" href="tabu.html">
-      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="22" y="4" width="36" height="42" rx="5" fill="#fbf3df" stroke="#9a5b27" stroke-width="1.5"/><path d="M29 13h22" stroke="#4a230b" stroke-width="4.5" stroke-linecap="round"/><path d="M28 20h24" stroke="#c9a25c" stroke-width="1.5" stroke-dasharray="3 2"/><g stroke="#de4b31" stroke-width="3" stroke-linecap="round"><path d="M30 26h20M30 32h20M30 38h13"/></g></svg></span>
-      <span class="tx"><b>Ταμπού</b><small>Περίγραψε χωρίς τις απαγορευμένες</small></span>
-    </a>
-    <a class="tile" data-id="who" href="who.html">
-      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><circle cx="40" cy="31" r="15" fill="#f6d79b" stroke="#9a5b27" stroke-width="1.5"/><rect x="23" y="7" width="34" height="15" rx="3" fill="#fbf3df" stroke="#4a230b" stroke-width="2"/><text x="40" y="19" font-family="system-ui,sans-serif" font-weight="900" font-size="12" text-anchor="middle" fill="#de4b31">;</text><circle cx="34" cy="31" r="2" fill="#4a230b"/><circle cx="46" cy="31" r="2" fill="#4a230b"/><path d="M34 38c4 3 8 3 12 0" fill="none" stroke="#4a230b" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <span class="tx"><b>Ποιος είμαι;</b><small>Το κινητό στο μέτωπο</small></span>
-    </a>
-    <a class="tile" data-id="mime" href="mime.html">
-      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M40 21v14M40 25l-15-9M40 25l15-9M40 35l-8 11M40 35l8 11" fill="none" stroke="#fbf3df" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"/><circle cx="40" cy="12" r="8" fill="#fbf3df" stroke="#4a230b" stroke-width="2"/><path d="M36 14.5l8-3M36 11.5l8 3" stroke="#de4b31" stroke-width="2" stroke-linecap="round"/></svg></span>
-      <span class="tx"><b>Παντομίμα</b><small>Παίξε τη λέξη χωρίς να μιλήσεις</small></span>
+      <span class="tx"><b>Παλέρμο</b><small>Δολοφόνοι και πολίτες, με κρυφούς ρόλους</small></span>
     </a>
   </div>
 </main>
@@ -180,6 +178,9 @@ const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAl
 const { store, sfx, el } = Hub;
 
 /* ----- Το μενού μου: σειρά και κρυφά παιχνίδια (hub.menu = { order: [id...], hidden: [id...] }) ----- */
+// Για πόσους παίκτες είναι το καθένα: μικρή ετικέτα πάνω στην εικόνα
+const PL = { onyx: '1', lexi: '1', nav: '1–2', kremala: '1–2', ttt: '1–2', c4: '1–2', reversi: '1–2', dots: '1–2', duo: '2', tabu: '4+', mime: '4+', who: '2–12', spy: '3–12', draw: '2–10', ozp: '2–8', palermo: '5–20' };
+$$('.tile').forEach(a => { const v = PL[a.dataset.id]; if (!v) return; const b = Hub.el('i', 'pl', v); b.setAttribute('aria-label', 'Παίκτες: ' + v.replace('–', ' έως ').replace('+', ' και πάνω')); a.querySelector('.ic').appendChild(b); });
 const SECS = $$('.tiles').map(t => t.dataset.sec);
 const DEF = {}; $$('.tiles').forEach(t => { DEF[t.dataset.sec] = [...t.children].map(a => a.dataset.id); });
 const ALL = [].concat(...SECS.map(k => DEF[k]));
@@ -197,6 +198,7 @@ function applyMenu() {
   SECS.forEach(k => {
     const box = $(`.tiles[data-sec="${k}"]`); let vis = 0;
     inSec(k).forEach(id => { const a = box.querySelector(`[data-id="${id}"]`); a.hidden = menu.hidden.includes(id); if (!a.hidden) vis++; box.appendChild(a); });
+    const v = [...box.children].filter(a => !a.hidden); v.forEach((a, i) => a.classList.toggle('wide', v.length % 2 === 1 && i === v.length - 1));      // αν περισσεύει ένα, πιάνει όλο το πλάτος
     box.hidden = !vis; $(`h2[data-sec="${k}"]`).hidden = !vis; shown += vis;
   });
   $('#allHid').hidden = shown > 0; $('#dice').disabled = !pool('two').length && !pool('party').length;
@@ -230,7 +232,7 @@ $('#edReset').addEventListener('click', () => { menu = { order: ALL.slice(), hid
 $('#editOv').addEventListener('click', e => { if (e.target === $('#editOv')) $('#editOv').classList.remove('show'); });
 
 /* ----- Κλήρωση: διαλέγει τυχαία τι θα παίξετε (από όσα δεν έχεις κρύψει) ----- */
-const GROUPS = { two: ['two', 'only2'], party: ['party'] };
+const GROUPS = { two: ['two'], party: ['party'] };
 function pool(g) { return [].concat(...GROUPS[g].map(inSec)).filter(id => !menu.hidden.includes(id)); }
 let grp = store.get('hub.dice', 'two') === 'party' ? 'party' : 'two', lastPick = '', rollT = 0;
 function roll() {
@@ -253,7 +255,7 @@ $('#diceX').addEventListener('click', closeDice);
 $('#diceOv').addEventListener('click', e => { if (e.target === $('#diceOv')) closeDice(); });
 $('#help').addEventListener('click', () => { sfx.tap(); Hub.infoShow([
   { h: 'Τι είναι', p: ['Μια συλλογή από παιχνίδια για το κινητό, χωρίς διαφημίσεις. Αφού ανοίξει μία φορά με ίντερνετ, παίζουν όλα και χωρίς σύνδεση.'] },
-  { h: 'Τα παιχνίδια', d: [['Για έναν', 'Τουβλάκια και Λέξη: παίζεις μόνος σου, για ρεκόρ.'], ['Για δύο, ή με το κινητό', 'Ναυμαχία, Κρεμάλα, Τρίλιζα, Σκορ 4, Ριβέρσι, Κουκκίδες: με έναν φίλο στο ίδιο κινητό, ή εναντίον του κινητού.'], ['Μόνο για δύο', 'Τουβλάκια για δύο: ίδιο ταμπλό, παίζετε εναλλάξ.'], ['Για παρέα', 'Ζωγραφιές, Όνομα-Ζώο-Πράγμα, Παλέρμο, Κατάσκοπος, Ταμπού, Ποιος είμαι; και Παντομίμα: πολλοί παίκτες με ένα κινητό που περνάει από χέρι σε χέρι.']] },
+  { h: 'Τα παιχνίδια', d: [['Για έναν', 'Τουβλάκια και Λέξη: παίζεις μόνος σου, για ρεκόρ.'], ['Για δύο', 'Ναυμαχία, Κρεμάλα, Τρίλιζα, Σκορ 4, Ριβέρσι, Κουκκίδες: με έναν φίλο στο ίδιο κινητό, ή εναντίον του κινητού. Τα Τουβλάκια για δύο παίζονται μόνο με φίλο.'], ['Για παρέα', 'Ταμπού, Παντομίμα, Ποιος είμαι;, Κατάσκοπος, Ζωγραφιές, Όνομα-Ζώο-Πράγμα και Παλέρμο: πολλοί παίκτες με ένα κινητό που περνάει από χέρι σε χέρι.'], ['Η ετικέτα στην εικόνα', 'Δείχνει για πόσους παίκτες είναι το παιχνίδι, π.χ. «3–12». Το «4+» σημαίνει ομάδες, άρα τουλάχιστον τέσσερα άτομα.'], ['Πρόσωπα', 'Στους «Παίκτες» βάζεις μια μικρή φωτογραφία σε κάθε όνομα. Εμφανίζεται δίπλα του μέσα στα παιχνίδια και μένει μόνο σε αυτό το κινητό.']] },
   { h: 'Το «i»', p: ['Μέσα σε κάθε παιχνίδι, δίπλα στον τίτλο, υπάρχει ένα στρογγυλό «i». Εκεί γράφει πώς παίζεται, τι κάνει κάθε κουμπί και πώς μετράνε οι πόντοι.'] },
   { h: 'Τα κουμπιά του μενού', d: [['Κλήρωση', 'Διαλέγει τυχαία τι θα παίξετε, από τα παιχνίδια για δύο ή για παρέα. Δεν βγάζει όσα έχεις κρύψει.'], ['Παίκτες', 'Το όνομά σου, η παρέα σου και το σκορ με τον καθένα, χωριστά για κάθε παιχνίδι. Από εκεί μηδενίζεις ή σβήνεις κάποιον.'], ['Μενού μου', 'Αλλάζεις τη σειρά των παιχνιδιών με τα βελάκια και κρύβεις όσα δεν παίζεις με το ματάκι. Η «Επαναφορά» τα γυρίζει όπως ήταν.'], ['Μεγάφωνο', 'Ανοίγει και κλείνει τον ήχο σε όλα τα παιχνίδια.']] },
   { h: 'Καλό να ξέρεις', l: ['Ρεκόρ, ονόματα, σκορ και μισοτελειωμένες παρτίδες αποθηκεύονται μόνο στο κινητό σου.', 'Αν σβήσεις την εφαρμογή από την αρχική οθόνη, σβήνονται και αυτά.', 'Οι νέες εκδόσεις έρχονται μόνες τους όταν ανοίγεις την εφαρμογή με ίντερνετ.'] },

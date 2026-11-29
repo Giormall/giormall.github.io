@@ -72,7 +72,7 @@ $('#back').innerHTML = Hub.ICON.back; $('#back').setAttribute('href', from);
 let open = '';
 const me = $('#me');
 me.value = people.get().me;
-me.addEventListener('change', () => { const err = people.setMe(me.value); if (err) toast(err); me.value = people.get().me; render(); });
+me.addEventListener('change', () => { const was = people.get().me, err = people.setMe(me.value); if (err) toast(err); me.value = people.get().me; if (!err && was && me.value && was !== me.value) Hub.faces.rename(was, me.value); render(); });
 function paintMe() {
   const nm = people.get().me, has = !!(nm && Hub.faces.of(nm)), box = $('#meAv'); box.textContent = '';
   const a = nm ? Hub.faces.av(nm, 'mid') : null; if (a) box.appendChild(a);
