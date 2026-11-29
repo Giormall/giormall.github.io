@@ -307,6 +307,38 @@ function hold(btn, show, hide) {
   btn.addEventListener('blur', off);
   document.addEventListener('visibilitychange', () => { if (document.hidden) off(); });
 }
+/* ---------- Οδηγίες («i») ----------
+   sections: [{ h: 'Τίτλος', p: ['παράγραφος', ...], l: ['κουκκίδα', ...], d: [['όρος', 'τι κάνει'], ...] }, ...] ή συνάρτηση που τα επιστρέφει */
+let infoEl = null;
+function infoShow(sections, title) {
+  if (infoEl) infoEl.remove();
+  const ov = infoEl = el('div', 'ov infoov'), card = el('div', 'card infoc'), list = el('div', 'infol'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.style.zIndex = 85;
+  card.appendChild(el('h2', 'gold', title || 'Πώς παίζεται')); list.tabIndex = 0;
+  (typeof sections === 'function' ? sections() : sections).forEach(s => {
+    if (s.h) list.appendChild(el('h3', '', s.h));
+    (s.p || []).forEach(t => list.appendChild(el('p', '', t)));
+    if (s.l) { const ul = el('ul'); s.l.forEach(t => ul.appendChild(el('li', '', t))); list.appendChild(ul); }
+    if (s.d) { const dl = el('dl'); s.d.forEach(([a, b]) => { dl.appendChild(el('dt', '', a)); dl.appendChild(el('dd', '', b)); }); list.appendChild(dl); }
+  });
+  const row = el('div', 'row'), ok = el('button', 'btn', 'Κατάλαβα'); ok.type = 'button'; ok.id = 'infoOk'; row.appendChild(ok);
+  card.appendChild(list); card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov);
+  const close = () => { ov.classList.remove('show'); setTimeout(() => { ov.remove(); if (infoEl === ov) infoEl = null; }, 320); };
+  ok.addEventListener('click', () => { sfx.tap(); close(); });
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  requestAnimationFrame(() => ov.classList.add('show'));
+}
+function info(sections, title) {                      // βάζει το «i» δίπλα στον τίτλο της σελίδας
+  const h1 = document.querySelector('.top h1'); if (!h1 || document.querySelector('#infoBtn')) return;
+  const wrap = el('div', 'ttl'); h1.parentNode.insertBefore(wrap, h1); wrap.appendChild(h1);
+  const b = el('button', 'ib', 'i'); b.type = 'button'; b.id = 'infoBtn'; b.setAttribute('aria-label', 'Πώς παίζεται'); wrap.appendChild(b);
+  b.addEventListener('click', () => { sfx.tap(); infoShow(sections, title); });
+}
+const DOC2P = [{ h: 'Παίκτες και σκορ', l: [
+  '«2 παίκτες»: παίζετε στο ίδιο κινητό, ο ένας μετά τον άλλον. «Με το κινητό»: παίζεις εσύ εναντίον του κινητού.',
+  'Πάτα πάνω στα ονόματα για να γράψεις το δικό σου και να διαλέξεις ή να προσθέσεις αντίπαλο.',
+  'Με όνομα, οι νίκες μετράνε ξεχωριστά για κάθε φίλο και φαίνονται στη σελίδα «Παίκτες». Οι παρτίδες με το κινητό μετράνε χωριστά.',
+  'Ξεκινάτε εναλλάξ: όποιος δεν ξεκίνησε στην προηγούμενη παρτίδα ξεκινάει τώρα.',
+  'Το κουμπί πάνω δεξιά αρχίζει νέα παρτίδα. Αν κλείσεις την εφαρμογή, η παρτίδα σε περιμένει.' ] }];
 // Ερώτηση ναι/όχι με δικό μας παράθυρο
 function ask(title, text, yes, no) {
   return new Promise(res => {
@@ -369,6 +401,7 @@ function duel(G) {
 </div></div>`);
   const $ = s => document.querySelector(s);
   const boardEl = $('#board'), endOv = $('#endOv');
+  if (G.info) info(G.info.concat(DOC2P));
   if (G.icons) [0, 1].forEach(k => { const d = $(`#chip${k} .pd`); d.className = 'pd'; d.innerHTML = G.icons[k]; });
 
   const sv = store.get(KEY, {}) || {};
@@ -526,5 +559,5 @@ function registerSW() {
 }
 
 window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW,
-  people, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2 };
+  people, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
 })();

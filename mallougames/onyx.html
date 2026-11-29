@@ -70,6 +70,19 @@ body.land #app{
 #gear svg{width:26px;height:26px;fill:#4a230b;filter:drop-shadow(0 1px 0 rgba(255,210,160,.35))}
 .rb svg{width:25px;height:25px;fill:none;stroke:#4a230b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,210,160,.35))}
 .rb:disabled{opacity:.4;filter:saturate(.4);cursor:default}
+@media (max-width:359px){.tools{gap:7px} #gear,.rb{width:40px;height:40px} .best{font-size:21px;gap:5px} .best svg{width:27px;height:22px}}
+.card.infoc{width:min(100%,430px);padding:22px 16px 18px;display:flex;flex-direction:column;max-height:calc(100vh - 44px);text-align:left}
+@supports (height:100dvh){.card.infoc{max-height:calc(100dvh - 44px)}}
+.card.infoc>h2{text-align:center;flex:none}
+.card.infoc>.row{flex:none;margin-top:14px}
+.infol{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px;padding:0 6px 2px 2px}
+.infol h3{margin:16px 0 6px;font-size:15px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.infol h3:first-child{margin-top:0}
+.card.infoc .infol p,.infol li,.infol dd{margin:0 0 7px;font-size:15px;line-height:1.45;font-weight:700;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2)}
+.infol ul{margin:0;padding-left:20px}
+.infol dl{margin:0}
+.infol dt{margin-top:10px;font-size:16px;font-weight:900;color:#fff6dc;text-shadow:0 1px 0 var(--brown2)}
+.infol dd{margin-left:0}
 .rb:disabled:active{transform:none}
 .cnt{position:absolute;top:-4px;right:-4px;min-width:20px;height:20px;padding:0 5px;border-radius:99px;display:grid;place-items:center;
   font:900 12px/1 var(--font);color:#5a2c0e;background:linear-gradient(180deg,#fff3c4,#f4b329);box-shadow:0 0 0 2px #6d3c19}
@@ -231,6 +244,7 @@ body.land #tray{flex-direction:column}
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M9.5 18h5M10.5 21h3"/><path d="M12 3a6 6 0 0 0-3.7 10.7c.7.6 1.2 1.4 1.2 2.3h5c0-.9.5-1.7 1.2-2.3A6 6 0 0 0 12 3z" fill="rgba(255,226,140,.55)"/></svg>
       <span class="cnt" id="hintCnt">3</span>
     </button>
+    <button class="rb" id="infoBtn" aria-label="Πώς παίζεται"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 11v6.5"/><circle cx="12" cy="6.8" r="1.5" fill="#4a230b" stroke="none"/></svg></button>
     <button id="gear" aria-label="Ρυθμίσεις">
       <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M19.4 13a7.6 7.6 0 0 0 0-2l2.1-1.6-2-3.5-2.5 1a7.7 7.7 0 0 0-1.7-1L15 3.3h-4l-.4 2.6a7.7 7.7 0 0 0-1.7 1l-2.5-1-2 3.5L6.6 11a7.6 7.6 0 0 0 0 2l-2.1 1.6 2 3.5 2.5-1c.5.4 1.1.8 1.7 1l.4 2.6h4l.4-2.6c.6-.2 1.2-.6 1.7-1l2.5 1 2-3.5zM13 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7z" transform="translate(-1 0)"/></svg>
     </button>
@@ -275,6 +289,13 @@ body.land #tray{flex-direction:column}
   </div>
 </div>
 
+<div id="infoOv" class="ov" role="dialog" aria-modal="true">
+  <div class="card infoc">
+    <h2 class="gold">Πώς παίζεται</h2>
+    <div class="infol" id="infoList" tabindex="0"></div>
+    <div class="row"><button class="btn" id="infoOk">Κατάλαβα</button></div>
+  </div>
+</div>
 <div id="setOv" class="ov" role="dialog" aria-modal="true">
   <div class="card">
     <h2 class="gold">Ρυθμίσεις</h2>
@@ -510,7 +531,7 @@ const root = document.documentElement, app = $('#app');
 const boardEl = $('#board'), dragEl = $('#drag'), scoreEl = $('#score'), bestEl = $('#best');
 const soundBtn = $('#sound');
 const slots = [...document.querySelectorAll('.slot')];
-const overOv = $('#overOv'), askOv = $('#askOv'), setOv = $('#setOv');
+const overOv = $('#overOv'), askOv = $('#askOv'), setOv = $('#setOv'), infoOv = $('#infoOv');
 const cells = [], blks = [];
 for (let i = 0; i < N * N; i++) {
   const d = document.createElement('div'); d.className = 'cell';
@@ -1096,7 +1117,7 @@ function gameOverSequence() {
 }
 
 /* ================= Οθόνες ================= */
-const modalOpen = () => overOv.classList.contains('show') || askOv.classList.contains('show') || setOv.classList.contains('show');
+const modalOpen = () => overOv.classList.contains('show') || askOv.classList.contains('show') || setOv.classList.contains('show') || infoOv.classList.contains('show');
 function dealSolution() {
   if (!dealB || !dealT) return null;
   const [lo, hi] = bitsOf(dealB);
@@ -1251,6 +1272,34 @@ function newGame() {
 }
 $('#gear').addEventListener('click', () => { if (!drag && !replaying) setOv.classList.add('show'); });
 $('#setDone').addEventListener('click', () => setOv.classList.remove('show'));
+/* ----- Οδηγίες («i») ----- */
+const INFO = DUO ? [
+  { h: 'Σκοπός', p: ['Τα Τουβλάκια για δύο, στο ίδιο ταμπλό. Δεν κερδίζει όποιος έχει τους περισσότερους πόντους, αλλά όποιος αφήσει τον άλλον χωρίς κίνηση.'] },
+  { h: 'Πώς παίζετε', l: ['Το ταμπλό είναι 8 επί 8 και τα τρία κομμάτια κάτω είναι κοινά.', 'Παίζετε εναλλάξ: στη σειρά σου σέρνεις ένα από τα κομμάτια και το αφήνεις όπου χωράει. Τα κομμάτια δεν γυρίζουν.', 'Όταν γεμίσει ολόκληρη γραμμή ή στήλη, σβήνεται και ελευθερώνει χώρο.', 'Όταν μπουν και τα τρία κομμάτια, έρχονται τρία καινούρια.'] },
+  { h: 'Ποιος κερδίζει', l: ['Χάνει όποιος είναι η σειρά του και δεν χωράει κανένα από τα κομμάτια που υπάρχουν, ακόμα κι αν έχει περισσότερους πόντους.', 'Άρα δεν παίζεις μόνο για να σβήνεις γραμμές: παίζεις και για να στριμώξεις τον άλλον.'] },
+  { h: 'Πόντοι', l: ['Οι πόντοι πάνε σε αυτόν που έβαλε το κομμάτι: 1 για κάθε τετραγωνάκι.', 'Γραμμές και στήλες που σβήνονται με την ίδια κίνηση: 1 δίνει 10, 2 δίνουν 30, 3 δίνουν 60, 4 δίνουν 100.', 'Αν αδειάσει όλο το ταμπλό, 300 πόντοι επιπλέον.', 'Οι πόντοι φαίνονται κάτω από κάθε όνομα και είναι για το καμάρι, όχι για τη νίκη.'] },
+  { h: 'Παίκτες και σκορ', l: ['Πάτα πάνω στα ονόματα για να πας στη σελίδα «Παίκτες» και να ορίσεις ποιος παίζει.', 'Με όνομα, οι νίκες μετράνε ξεχωριστά για κάθε φίλο.', 'Ξεκινάτε εναλλάξ σε κάθε νέα παρτίδα.'] },
+  { h: 'Καλό να ξέρεις', l: ['Εδώ δεν υπάρχουν αναίρεση και βοήθεια.', 'Το γρανάζι έχει ήχο, νέο παιχνίδι και επιστροφή στο μενού.', 'Η παρτίδα αποθηκεύεται μόνη της.'] },
+] : [
+  { h: 'Σκοπός', p: ['Βάλε τα ξύλινα κομμάτια στο ταμπλό και γέμισε ολόκληρες γραμμές ή στήλες για να σβηστούν. Όσο περισσότερο αντέξεις, τόσο ανεβαίνει το σκορ.'] },
+  { h: 'Πώς παίζεις', l: ['Το ταμπλό είναι 8 επί 8. Κάτω έχεις κάθε φορά τρία κομμάτια.', 'Σύρε ένα κομμάτι πάνω στο ταμπλό και άφησέ το εκεί που χωράει. Όσο το σέρνεις φαίνεται λίγο πιο πάνω από το δάχτυλο, για να βλέπεις πού θα πέσει.', 'Τα κομμάτια δεν γυρίζουν.', 'Όταν γεμίσει ολόκληρη γραμμή ή στήλη, σβήνεται. Μπορούν να σβηστούν πολλές μαζί.', 'Όταν βάλεις και τα τρία, έρχονται τρία καινούρια.', 'Το παιχνίδι τελειώνει όταν δεν χωράει κανένα από τα κομμάτια που έχεις.'] },
+  { h: 'Τα κομμάτια που σου δίνει', l: ['Κάθε τριάδα χωράει ολόκληρη στο ταμπλό, αν βάλεις τα κομμάτια με τη σωστή σειρά και στις σωστές θέσεις. Δεν χάνεις ποτέ από κακή τύχη.', 'Το παιχνίδι κοιτάζει το ταμπλό σου: όσο πιο γεμάτο είναι, τόσο πιο βολικά κομμάτια δίνει. Κάποιες τριάδες όμως θέλουν σκέψη.', 'Αν χάσεις, το «Δες πώς χωρούσαν» δείχνει πώς έμπαινε η τελευταία τριάδα.'] },
+  { h: 'Πόντοι', l: ['1 πόντος για κάθε τετραγωνάκι που βάζεις.', 'Γραμμές και στήλες που σβήνονται με την ίδια κίνηση: 1 δίνει 10, 2 δίνουν 30, 3 δίνουν 60, 4 δίνουν 100.', 'Σερί: αν σβήσεις ξανά μέσα στις επόμενες 3 κινήσεις, οι πόντοι των γραμμών διπλασιάζονται, μετά τριπλασιάζονται, και συνεχίζει όσο κρατάς το σερί. Οι τρεις κουκκίδες κάτω από το σκορ δείχνουν πόσες κινήσεις σου μένουν.', 'Αν αδειάσεις όλο το ταμπλό, 300 πόντοι επιπλέον.'] },
+  { h: 'Τα κουμπιά πάνω', d: [['Κορώνα', 'Το ρεκόρ σου.'], ['Βελάκι', 'Αναίρεση: παίρνει πίσω την τελευταία κίνηση. Μία φορά σε κάθε τριάδα.'], ['Λάμπα', 'Βοήθεια: δείχνει μια καλή θέση για ένα κομμάτι. Τρεις φορές σε κάθε παιχνίδι.'], ['Γρανάζι', 'Ήχος, νέο παιχνίδι και επιστροφή στο μενού.']] },
+  { h: 'Το ξύλο αλλάζει', p: ['Όσο ανεβαίνει το σκορ αλλάζει το ξύλο: ξεκινάς με Πεύκο, στους 1.000 πόντους γίνεται Κερασιά, στους 3.000 Έβενος και στους 5.000 Χρυσό.'] },
+  { h: 'Καλό να ξέρεις', l: ['Το παιχνίδι αποθηκεύεται μόνο του. Κλείσε την εφαρμογή όποτε θέλεις και συνέχισε αργότερα.', 'Το ρεκόρ μένει στο κινητό σου.'] },
+];
+{ const list = $('#infoList'), mk = (t, x) => { const e = document.createElement(t); e.textContent = x; return e; };
+  INFO.forEach(sec => {
+    list.appendChild(mk('h3', sec.h));
+    (sec.p || []).forEach(t => list.appendChild(mk('p', t)));
+    if (sec.l) { const ul = document.createElement('ul'); sec.l.forEach(t => ul.appendChild(mk('li', t))); list.appendChild(ul); }
+    if (sec.d) { const dl = document.createElement('dl'); sec.d.forEach(([a, b]) => { dl.appendChild(mk('dt', a)); dl.appendChild(mk('dd', b)); }); list.appendChild(dl); }
+  });
+}
+$('#infoBtn').addEventListener('click', () => { if (!drag && !replaying) { $('#infoList').scrollTop = 0; infoOv.classList.add('show'); } });
+$('#infoOk').addEventListener('click', () => infoOv.classList.remove('show'));
+infoOv.addEventListener('click', e => { if (e.target === infoOv) infoOv.classList.remove('show'); });
 const goMenu = () => { save(); location.href = './'; };
 $('#menuBtn').addEventListener('click', goMenu);
 $('#menuOver').addEventListener('click', goMenu);
