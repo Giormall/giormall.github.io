@@ -193,3 +193,19 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
 .infol dl{margin:0}
 .infol dt{margin-top:10px;font-size:16px;font-weight:900;color:#fff6dc;text-shadow:0 1px 0 var(--brown2)}
 .infol dd{margin-left:0}
+
+/* Πρόσωπα παικτών */
+.av{display:inline-block;flex:none;width:26px;height:26px;border-radius:50%;border:2px solid #e3a96c;background:#5a2e12 center/cover no-repeat;vertical-align:middle;box-sizing:border-box}
+.chipb .av{margin:-3px 7px -1px -8px}
+.av.big{display:block;width:108px;height:108px;margin:14px auto 2px;border-width:4px;box-shadow:0 6px 14px rgba(0,0,0,.4)}
+.av.mid{width:44px;height:44px;border-width:3px}
+.rank .av{margin-right:-4px}
+.pd.face{background-size:cover!important;background-position:center!important}
+.pd.d0.face{box-shadow:0 0 0 3px var(--p0),0 2px 3px rgba(0,0,0,.4)}
+.pd.d1.face{box-shadow:0 0 0 3px var(--p1),0 2px 3px rgba(0,0,0,.4)}
+.facec{max-height:calc(100vh - 30px);overflow-y:auto;padding:20px 16px 16px}
+@supports (height:100dvh){.facec{max-height:calc(100dvh - 30px)}}
+#cropCv{display:block;margin:12px auto 0;width:min(260px,66vw,36vh);aspect-ratio:1;border-radius:14px;background:#2f170a;touch-action:none;cursor:grab}
+#cropZ{display:block;width:100%;margin:12px 0 10px;accent-color:#ffd256;height:28px}
+#cropFriends{margin-top:8px;justify-content:center}
+#cropFriends .chipb{min-height:34px;font-size:14px;padding:0 11px}

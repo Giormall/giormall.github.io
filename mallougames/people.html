@@ -33,6 +33,9 @@
 .frb .row{margin-top:12px}
 .frb .btn{height:46px;font-size:15px}
 .me{display:flex;gap:8px}
+.mef{display:flex;align-items:center;gap:10px;margin-top:8px;min-height:44px}
+.mef .lnk{margin-top:0}
+.frh .n .av{margin-right:8px}
 </style>
 </head>
 <body class="game">
@@ -45,6 +48,8 @@
   <section class="panel">
     <h3>Το όνομά σου</h3>
     <input class="inp" id="me" type="text" maxlength="12" placeholder="Παίκτης 1" autocomplete="off" autocapitalize="words" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Το όνομά σου">
+    <div class="mef"><span id="meAv"></span><button class="lnk" id="meFace" type="button"></button><button class="lnk" id="meNoFace" type="button" hidden>Βγάλε το</button></div>
+    <p class="hint">Το πρόσωπο είναι μια μικρή φωτογραφία που φαίνεται δίπλα στο όνομα μέσα στα παιχνίδια. Μένει μόνο σε αυτό το κινητό.</p>
   </section>
   <section class="panel">
     <h3>Η παρέα σου και το σκορ μεταξύ σας</h3>
@@ -68,14 +73,22 @@ let open = '';
 const me = $('#me');
 me.value = people.get().me;
 me.addEventListener('change', () => { const err = people.setMe(me.value); if (err) toast(err); me.value = people.get().me; render(); });
+function paintMe() {
+  const nm = people.get().me, has = !!(nm && Hub.faces.of(nm)), box = $('#meAv'); box.textContent = '';
+  const a = nm ? Hub.faces.av(nm, 'mid') : null; if (a) box.appendChild(a);
+  $('#meFace').textContent = !nm ? 'Γράψε πρώτα το όνομά σου για να βάλεις πρόσωπο' : has ? 'Άλλαξε το πρόσωπό σου' : 'Βάλε το πρόσωπό σου'; $('#meFace').disabled = !nm; $('#meNoFace').hidden = !has;
+}
+$('#meFace').addEventListener('click', () => { const nm = people.get().me; if (!nm) return; sfx.tap(); Hub.faces.add({ name: nm }).then(x => { if (x) { toast(`Μπήκε πρόσωπο: ${nm}`, 2000); render(); } }); });
+$('#meNoFace').addEventListener('click', () => { sfx.tap(); Hub.faces.remove(Hub.faces.idOf(people.get().me)); render(); });
 function render() {
+  paintMe();
   const p = people.get(), vs = people.vs(), list = $('#list');
   list.textContent = '';
   if (!p.friends.length) { list.appendChild(el('p', 'hint', 'Δεν έχεις προσθέσει κανέναν ακόμα.')); return; }
   const mine = p.me || 'Εσύ';
   p.friends.forEach(f => {
     const t = people.totals(f), box = el('div', 'fr'), h = el('button', 'frh'); h.type = 'button';
-    const n = el('span', 'n', f); if (p.opp === f) n.appendChild(el('small', '', 'παίζετε τώρα'));
+    const n = el('span', 'n', f); { const a = Hub.faces.av(f); if (a) n.prepend(a); } if (p.opp === f) n.appendChild(el('small', '', 'παίζετε τώρα'));
     const sc = el('span', 'sc gold'); sc.append(String(t[0]), el('i', '', '–'), String(t[1]));
     sc.setAttribute('aria-label', `${mine} ${t[0]}, ${f} ${t[1]}`);
     h.appendChild(n); h.appendChild(sc); h.setAttribute('aria-expanded', open === f ? 'true' : 'false');
@@ -94,6 +107,11 @@ function render() {
       const r1 = el('div', 'row'), play = el('button', 'btn', p.opp === f ? 'Παίζετε τώρα' : 'Παίξε με αυτό το όνομα'); play.type = 'button'; play.disabled = p.opp === f; play.dataset.a = 'play';
       play.addEventListener('click', () => { people.choose(f); sfx.tap(); render(); });
       r1.appendChild(play); b.appendChild(r1);
+      const rf = el('div', 'row'), has = !!Hub.faces.of(f), fb = el('button', 'btn sec', has ? 'Άλλαξε πρόσωπο' : 'Βάλε πρόσωπο'); fb.type = 'button'; fb.dataset.a = 'face';
+      fb.addEventListener('click', () => { sfx.tap(); Hub.faces.add({ name: f }).then(x => { if (x) { toast(`Μπήκε πρόσωπο: ${f}`, 2000); render(); } }); });
+      rf.appendChild(fb);
+      if (has) { const nb = el('button', 'btn sec', 'Βγάλε το'); nb.type = 'button'; nb.dataset.a = 'noface'; nb.addEventListener('click', () => { sfx.tap(); Hub.faces.remove(Hub.faces.idOf(f)); render(); }); rf.appendChild(nb); }
+      b.appendChild(rf);
       const r2 = el('div', 'row'), zero = el('button', 'btn sec', 'Μηδένισε'), del = el('button', 'btn sec', 'Διαγραφή'); zero.type = del.type = 'button'; zero.dataset.a = 'zero'; del.dataset.a = 'del';
       zero.addEventListener('click', async () => { if (await Hub.ask('Μηδενισμός', `Να σβηστεί το σκορ με: ${f};`, 'Μηδένισε', 'Άκυρο')) { people.resetScore(f); render(); } });
       del.addEventListener('click', async () => { if (await Hub.ask('Διαγραφή', `Να φύγει από την παρέα: ${f};\nΣβήνεται και το σκορ σας.`, 'Διαγραφή', 'Άκυρο')) { people.remove(f); open = ''; render(); } });

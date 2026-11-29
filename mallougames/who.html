@@ -213,7 +213,7 @@ function ranks(box, mark) {
   const order = g.players.map((_, i) => i).sort((a, b) => g.scores[b] - g.scores[a] || a - b), top = g.scores[order[0]];
   order.forEach(i => {
     const r = el('div', 'rank' + (mark === 'first' && g.scores[i] === top ? ' first' : '') + (mark === 'now' && i === who() ? ' now' : ''));
-    r.appendChild(el('i', '', (order.findIndex(j => g.scores[j] === g.scores[i]) + 1) + '.')); r.appendChild(el('span', '', g.players[i])); r.appendChild(el('b', 'gold', String(g.scores[i]))); box.appendChild(r);
+    r.appendChild(el('i', '', (order.findIndex(j => g.scores[j] === g.scores[i]) + 1) + '.')); { const a = Hub.faces.av(g.players[i]); if (a) r.appendChild(a); } r.appendChild(el('span', '', g.players[i])); r.appendChild(el('b', 'gold', String(g.scores[i]))); box.appendChild(r);
   });
 }
 function paintSum() {

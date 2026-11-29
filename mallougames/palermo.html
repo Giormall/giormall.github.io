@@ -481,7 +481,7 @@ function settle(cont) {
 let sel = -2;
 function pickList(box, items, onSel) {              // items: [[τιμή, ετικέτα], ...]
   box.textContent = ''; sel = -2;
-  items.forEach(([v, label]) => { const b = el('button', '', label); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', 'false');
+  items.forEach(([v, label]) => { const b = el('button', '', label); b.type = 'button'; b.dataset.v = v; { const a = v >= 0 ? Hub.faces.av(label) : null; if (a) b.prepend(a); } b.setAttribute('aria-pressed', 'false');
     b.addEventListener('click', () => { sel = v; sfx.tap(); [...box.children].forEach(c => { const on = +c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); }); onSel(v); }); box.appendChild(b); });
 }
 const named = ids => ids.map(i => [i, g.players[i]]);

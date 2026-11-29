@@ -237,6 +237,99 @@ function pickPair(onDone) {
 }
 
 // Επιλογή παικτών για τα παιχνίδια της παρέας. Επιστρέφει { names(), valid() }.
+/* ---------- Πρόσωπα: μικρές φωτογραφίες με όνομα, αποθηκευμένες μόνο σε αυτό το κινητό ----------
+   Ένα πρόσωπο με το ίδιο όνομα με έναν παίκτη εμφανίζεται δίπλα του σε όλα τα παιχνίδια. */
+const faces = (() => {
+  const FKEY = 'hub.faces', MAXF = 12, FPX = 192, CB = 600, CR = 250, ZMAX = 5;
+  const okImg = v => typeof v === 'string' && v.startsWith('data:image/jpeg;base64,') && v.length < 90000;
+  const norm = v => String(v || '').trim().toLocaleLowerCase('el');
+  const data = { list: [], pick: '' };
+  { const f = store.get(FKEY, null) || {};
+    (Array.isArray(f.list) ? f.list : []).forEach(x => { if (x && typeof x.id === 'string' && /^[a-z0-9]{1,12}$/.test(x.id) && okImg(x.img) && data.list.length < MAXF && !data.list.some(y => y.id === x.id)) data.list.push({ id: x.id, name: cleanName(String(x.name || ''), 12) || 'Φίλος', img: x.img }); });
+    if (data.list.some(x => x.id === f.pick)) data.pick = f.pick; }
+  const save = () => { try { localStorage.setItem(FKEY, JSON.stringify(data)); return true; } catch (e) { return false; } };
+  const of = name => { const n = norm(name); const f = n && data.list.find(x => norm(x.name) === n); return f ? f.img : ''; };
+  const av = (name, cls) => { const img = of(name); if (!img) return null; const i = el('i', 'av' + (cls ? ' ' + cls : '')); i.style.backgroundImage = `url(${img})`; return i; };
+  const dot = (e, name) => { if (!e) return; const img = of(name); e.classList.toggle('face', !!img); e.style.backgroundImage = img ? `url(${img})` : ''; };
+  // Κόψιμο της φωτογραφίας: σύρσιμο για μετακίνηση, τσίμπημα ή μπάρα για μεγέθυνση
+  const crop = { src: null, w: 0, h: 0, z: 1, zmin: 1, cx: 0, cy: 0 };
+  let ui = null, job = null;
+  const q = sel => document.querySelector(sel);
+  function clamp() { crop.z = Math.max(crop.zmin, Math.min(crop.zmin * ZMAX, crop.z)); const r = CR / crop.z; crop.cx = Math.max(r, Math.min(crop.w - r, crop.cx)); crop.cy = Math.max(r, Math.min(crop.h - r, crop.cy)); }
+  function drawCrop() {
+    const x = q('#cropCv').getContext('2d'); x.fillStyle = '#2f170a'; x.fillRect(0, 0, CB, CB);
+    if (!crop.src) return;
+    x.drawImage(crop.src, CB / 2 - crop.cx * crop.z, CB / 2 - crop.cy * crop.z, crop.w * crop.z, crop.h * crop.z);
+    x.fillStyle = 'rgba(30,12,2,.62)'; x.beginPath(); x.rect(0, 0, CB, CB); x.moveTo(CB / 2 + CR, CB / 2); x.arc(CB / 2, CB / 2, CR, 0, 6.2832, true); x.fill('evenodd');
+    x.strokeStyle = '#ffd256'; x.lineWidth = 5; x.beginPath(); x.arc(CB / 2, CB / 2, CR, 0, 6.2832); x.stroke();
+    q('#cropZ').value = String(Math.round(100 * Math.log(crop.z / crop.zmin) / Math.log(ZMAX)));
+  }
+  function out() { const o = document.createElement('canvas'); o.width = o.height = FPX; const x = o.getContext('2d'), r = CR / crop.z; x.fillStyle = '#fff'; x.fillRect(0, 0, FPX, FPX); x.drawImage(crop.src, crop.cx - r, crop.cy - r, 2 * r, 2 * r, 0, 0, FPX, FPX); return o.toDataURL('image/jpeg', .85); }
+  function close(result) { q('#cropOv').classList.remove('show'); crop.src = null; q('#cropName').blur(); const j = job; job = null; if (j) j.res(result); }
+  function open(img) {
+    const iw = img.naturalWidth || img.width, ih = img.naturalHeight || img.height; if (!(iw >= 16 && ih >= 16)) throw new Error('small');
+    const k = Math.min(1, 1200 / Math.max(iw, ih)), c = document.createElement('canvas');     // δουλεύουμε σε μικρότερο αντίγραφο: οι φωτογραφίες του κινητού είναι τεράστιες
+    c.width = Math.max(16, Math.round(iw * k)); c.height = Math.max(16, Math.round(ih * k));
+    const x = c.getContext('2d'); x.fillStyle = '#fff'; x.fillRect(0, 0, c.width, c.height); x.drawImage(img, 0, 0, c.width, c.height);
+    crop.src = c; crop.w = c.width; crop.h = c.height; crop.zmin = 2 * CR / Math.min(c.width, c.height); crop.z = crop.zmin; crop.cx = c.width / 2; crop.cy = c.height / 2; clamp(); drawCrop();
+    const fixed = job && job.o.name, nm = q('#cropName'), fr = q('#cropFriends'); nm.value = ''; nm.hidden = !!fixed; fr.textContent = ''; fr.hidden = !!fixed;
+    q('#cropT').textContent = fixed ? `${job.o.name}: φέρε το πρόσωπο στον κύκλο` : 'Φέρε το πρόσωπο στον κύκλο';
+    if (!fixed) people.everyone().filter(n => !of(n)).slice(0, 6).forEach(n => { const b = el('button', 'chipb', n); b.type = 'button'; b.addEventListener('click', () => { nm.value = n; sfx.tap(); }); fr.appendChild(b); });
+    if (job && job.o.onOpen) job.o.onOpen();
+    q('#cropOv').classList.add('show');
+  }
+  function build() {
+    if (ui) return; ui = el('div');
+    ui.innerHTML = `<div class="ov" id="cropOv" role="dialog" aria-modal="true" aria-labelledby="cropT" style="z-index:85"><div class="card facec">
+  <h2 class="gold" id="cropT" style="font-size:22px"></h2>
+  <canvas id="cropCv" width="${CB}" height="${CB}" role="img" aria-label="Η φωτογραφία. Σύρε για να τη μετακινήσεις, τσίμπησε ή χρησιμοποίησε τη μπάρα για μεγέθυνση."></canvas>
+  <input type="range" id="cropZ" min="0" max="100" value="0" aria-label="Μεγέθυνση">
+  <input class="inp" id="cropName" type="text" maxlength="12" placeholder="Όνομα" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Όνομα">
+  <div class="chips" id="cropFriends"></div>
+  <div class="row"><button class="btn sec" id="cropNo" type="button">Άκυρο</button><button class="btn" id="cropOk" type="button">Αποθήκευση</button></div>
+</div></div><input type="file" id="faceFile" accept="image/*" hidden>`;
+    document.body.appendChild(ui);
+    q('#faceFile').addEventListener('change', e => {
+      const file = e.target.files && e.target.files[0]; if (!file) return;
+      const url = URL.createObjectURL(file), img = new Image();
+      const fail = () => { URL.revokeObjectURL(url); toast('Δεν μπόρεσα να ανοίξω αυτή τη φωτογραφία', 2600); };
+      img.onload = () => { try { open(img); URL.revokeObjectURL(url); } catch (err) { fail(); } };
+      img.onerror = fail; img.src = url;
+    });
+    const cv = q('#cropCv'), pts = new Map(); let dist = 0;
+    const k = () => CB / (cv.getBoundingClientRect().width || CB), span = () => { const a = [...pts.values()]; return Math.hypot(a[0].x - a[1].x, a[0].y - a[1].y); };
+    cv.addEventListener('pointerdown', e => { e.preventDefault(); try { cv.setPointerCapture(e.pointerId); } catch (err) {} pts.set(e.pointerId, { x: e.clientX, y: e.clientY }); if (pts.size === 2) dist = span(); });
+    cv.addEventListener('pointermove', e => {
+      const p = pts.get(e.pointerId); if (!p || !crop.src) return;
+      const dx = e.clientX - p.x, dy = e.clientY - p.y, n = pts.size; p.x = e.clientX; p.y = e.clientY;
+      crop.cx -= dx * k() / crop.z / n; crop.cy -= dy * k() / crop.z / n;
+      if (n === 2) { const d = span(); if (dist > 0 && d > 0) crop.z *= d / dist; dist = d; }
+      clamp(); drawCrop();
+    });
+    const up = e => { pts.delete(e.pointerId); dist = 0; };
+    cv.addEventListener('pointerup', up); cv.addEventListener('pointercancel', up);
+    q('#cropZ').addEventListener('input', e => { if (!crop.src) return; crop.z = crop.zmin * Math.pow(ZMAX, (+e.target.value || 0) / 100); clamp(); drawCrop(); });
+    q('#cropNo').addEventListener('click', () => { sfx.tap(); close(null); });
+    q('#cropOk').addEventListener('click', () => {
+      if (!crop.src) return;
+      const o = job ? job.o : {}, name = o.name || cleanName(q('#cropName').value, 12) || 'Φίλος', old = o.name ? data.list.findIndex(x => norm(x.name) === norm(o.name)) : -1;
+      if (old < 0 && data.list.length >= MAXF) { toast(`Μέχρι ${MAXF} πρόσωπα. Σβήσε ένα πρώτα.`, 2400); return; }
+      let img = ''; try { img = out(); } catch (err) {}
+      if (!okImg(img)) { toast('Δεν μπόρεσα να φτιάξω το πρόσωπο', 2400); return; }
+      let id; do { id = Math.random().toString(36).slice(2, 10); } while (!id || data.list.some(x => x.id === id));
+      const was = JSON.stringify(data), f = old >= 0 ? Object.assign(data.list[old], { img }) : { id, name, img };
+      if (old < 0) data.list.push(f); if (o.pick) data.pick = f.id;
+      if (!save()) { const b = JSON.parse(was); data.list = b.list; data.pick = b.pick; toast('Δεν χωράει άλλο πρόσωπο στο κινητό. Σβήσε ένα πρώτα.', 2800); return; }
+      sfx.good(); close(f);
+    });
+  }
+  // Ανοίγει τη συλλογή φωτογραφιών και μετά το κόψιμο. o: { name (σταθερό όνομα), pick (να γίνει το επιλεγμένο), onOpen }. Δίνει το πρόσωπο ή null.
+  function add(o) { build(); if (job) job.res(null); return new Promise(res => { job = { o: o || {}, res }; const f = q('#faceFile'); f.value = ''; f.click(); }); }
+  const remove = id => { data.list = data.list.filter(x => x.id !== id); if (data.pick === id) data.pick = ''; return save(); };
+  return { MAX: MAXF, get: () => data, save, of, av, dot, add, remove, build, idOf: name => { const n = norm(name), f = data.list.find(x => norm(x.name) === n); return f ? f.id : ''; },
+    cropState: () => ({ w: crop.w, h: crop.h, z: crop.z, zmin: crop.zmin, cx: crop.cx, cy: crop.cy, open: !!crop.src }) };
+})();
+
 function roster(box, o) {
   const KEY = 'hub.roster.' + o.id;
   let sel = store.get(KEY, null);
@@ -255,7 +348,7 @@ function roster(box, o) {
     delB.hidden = !all.length; delB.textContent = del ? 'Τέλος διαγραφής' : 'Διαγραφή ονόματος';
     all.forEach(n => {
       const i = cur.indexOf(n), b = el('button', 'chipb' + (del ? ' del' : i >= 0 ? ' on' : ''), n); b.type = 'button';
-      if (del) b.setAttribute('aria-label', 'Διαγραφή: ' + n);
+      if (del) b.setAttribute('aria-label', 'Διαγραφή: ' + n); else { const a = faces.av(n); if (a) b.prepend(a); }
       b.addEventListener('click', async () => {
         if (del) { sfx.tap(); if (await dropName(n)) { if (sel) { sel = sel.filter(x => x !== n); store.set(KEY, sel); } paint(); } return; }
         let c = names();
@@ -290,6 +383,7 @@ function handoff(o) {
     const p = passEl = el('div', 'pass'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
     const box = el('div', 'passbox');
     box.appendChild(el('small', '', o.over || 'Δώσε το κινητό'));
+    { const a = faces.av(o.to, 'big'); if (a) box.appendChild(a); }
     box.appendChild(el('h2', 'gold', o.to));
     if (o.text) box.appendChild(el('p', '', o.text));
     const b = el('button', 'btn', o.button || 'Το πήρα'); b.type = 'button'; b.id = 'passGo';
@@ -427,7 +521,7 @@ function duel(G) {
     [0, 1].forEach(k => {
       const c = $('#chip' + k);
       c.classList.toggle('on', !done && s.turn === k);
-      c.querySelector('.nm').textContent = nm[k];
+      c.querySelector('.nm').textContent = nm[k]; if (!G.icons) faces.dot(c.querySelector('.pd'), mode === '2p' ? nm[k] : '');
       c.querySelector('.wn').textContent = sc ? 'Νίκες: ' + tl[k] : 'Νίκες';
       c.querySelector('.pts').textContent = sc ? sc[k] : tl[k];
       c.classList.toggle('tap', mode === '2p');
@@ -562,5 +656,5 @@ function registerSW() {
 }
 
 window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW,
-  people, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
+  people, faces, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
 })();
