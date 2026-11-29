@@ -83,7 +83,8 @@ body.two .top{justify-content:flex-end}
 .pl{flex:1;display:flex;flex-direction:column;align-items:center;gap:1px;padding:8px 6px 6px;border-radius:16px;background:rgba(50,20,2,.25);
   box-shadow:inset 0 2px 4px rgba(40,15,0,.3);opacity:.55;transition:opacity .2s,transform .2s,box-shadow .2s}
 .pl.on{opacity:1;transform:scale(1.04);box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9),0 6px 14px rgba(40,15,0,.35)}
-.pn{font-weight:800;font-size:15px;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2)}
+.pn{font-weight:800;font-size:15px;color:#ffe9c4;text-shadow:0 1px 0 var(--brown2);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pl{cursor:pointer;min-width:0}
 .pl b{font-size:34px;padding:2px 6px}
 .pl small{font-weight:800;font-size:12px;color:#ffe27a;visibility:hidden}
 .pl.on small{visibility:visible}
@@ -602,6 +603,24 @@ const COMBO_WINDOW = 3;
 const EMPTY_BONUS = 300;                 // μπόνους όταν καθαρίζεις ΟΛΟ το ταμπλό
 let combo = 0, sinceClear = 0;
 let turn = 0, scores = [0, 0], starter = 0;   // μόνο στο παιχνίδι για δύο
+// Ονόματα και σκορ με φίλο (ίδια αποθήκευση με τα άλλα παιχνίδια για δύο· ορίζονται στη σελίδα «Παίκτες»)
+function duoPeople() {
+  try {
+    const p = JSON.parse(localStorage.getItem('hub.people')) || {};
+    const cl = v => typeof v === 'string' ? Array.from(v.replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim()).slice(0, 12).join('').trim() : '';
+    const me = cl(p.me), fr = Array.isArray(p.friends) ? p.friends.map(cl) : [], opp = typeof p.opp === 'string' && fr.includes(p.opp) ? p.opp : '';
+    return { names: [me || 'Παίκτης 1', opp || 'Παίκτης 2'], opp };
+  } catch (e) { return { names: ['Παίκτης 1', 'Παίκτης 2'], opp: '' }; }
+}
+function duoRecord(w) {
+  const o = duoPeople().opp; if (!o) return;
+  try {
+    const v = JSON.parse(localStorage.getItem('hub.vs')) || {}; if (!v[o] || typeof v[o] !== 'object') v[o] = {};
+    const t = Array.isArray(v[o].duo) && v[o].duo.length === 3 && v[o].duo.every(Number.isInteger) ? v[o].duo : [0, 0, 0];
+    t[w]++; v[o].duo = t; localStorage.setItem('hub.vs', JSON.stringify(v));
+  } catch (e) {}
+}
+const duoGeneric = n => /^Παίκτης \d$/.test(n);
 // Αναίρεση: μία ανά τριάδα. Βοήθεια: 3 ανά παρτίδα.
 const HINTS_PER_GAME = 3;
 let dealNo = 0, undoSnap = null, undoUsedFor = -1, hintsLeft = HINTS_PER_GAME, hintMove = null, overTimers = [];          // ταμπλό + κομμάτια τη στιγμή του τελευταίου μοιράσματος
@@ -826,7 +845,8 @@ function renderCombo(bumped) {
   if (bumped) { el.classList.remove('up'); void el.offsetWidth; el.classList.add('up'); }
 }
 function renderDuo() {
-  for (const k of [0, 1]) { $('#ps' + k).textContent = scores[k]; $('#pl' + k).classList.toggle('on', !over && turn === k); }
+  const nm = duoPeople().names;
+  for (const k of [0, 1]) { $('#ps' + k).textContent = scores[k]; $('#pl' + k).classList.toggle('on', !over && turn === k); $('#pl' + k + ' .pn').textContent = nm[k]; }
 }
 let tierMsg = 0;
 function updateScore(instant) {
@@ -1027,6 +1047,7 @@ function commit(d) {
   tray[i] = null;
   if (tray.every(x => x == null)) deal();
   over = checkOver();
+  if (DUO && over) duoRecord(1 - turn);              // χάνει αυτός που είναι η σειρά του και δεν έχει κίνηση
 
   haptic();
   sfx.place();
@@ -1084,14 +1105,14 @@ function dealSolution() {
 function showOver() {
   if (!over || replaying) return;
   if (DUO) {                                        // χάνει όποιος δεν έχει πού να βάλει κομμάτι
-    const loser = turn + 1, winner = 2 - turn;
-    $('#ovTitle').textContent = `Νίκησε ο Παίκτης ${winner}!`;
+    const nm = duoPeople().names, L = nm[turn], W = nm[1 - turn];
+    $('#ovTitle').textContent = duoGeneric(W) ? `Νίκησε ο ${W}!` : `Νίκη: ${W}!`;
     $('#rec').classList.remove('on');
     $('#ovLbl').textContent = 'Πόντοι';
     $('#ovScore').textContent = scores[0] + ' - ' + scores[1];
     for (const id of ['ovBestRow', 'noSol', 'undoRow', 'howRow']) $('#' + id).hidden = true;
     $('#duoNote').hidden = false;
-    $('#duoNote').textContent = `Ο Παίκτης ${loser} δεν είχε πού να βάλει κομμάτι.`;
+    $('#duoNote').textContent = `${duoGeneric(L) ? 'Ο ' + L : L}: δεν είχε πού να βάλει κομμάτι.`;
     $('#menuRow').hidden = false;
     renderDuo(); renderTools();
     overOv.classList.add('show');
@@ -1240,6 +1261,7 @@ $('#restart').addEventListener('click', () => {
   else { setOv.classList.remove('show'); askOv.classList.add('show'); }
 });
 $('#yes').addEventListener('click', newGame);
+if (DUO) for (const k of [0, 1]) $('#pl' + k).addEventListener('click', () => { if (!drag) location.href = 'people.html#duo'; });   // ονόματα: στη σελίδα «Παίκτες»
 $('#no').addEventListener('click', () => askOv.classList.remove('show'));
 soundBtn.addEventListener('click', () => {
   soundOn = !soundOn;

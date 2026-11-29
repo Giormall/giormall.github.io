@@ -1,8 +1,8 @@
 // MallouGames service worker: κρατά το μενού και όλα τα παιχνίδια στο κινητό για να παίζουν offline.
 // Ανοίγει αμέσως από την cache και, αν υπάρχει ίντερνετ, κατεβάζει στο παρασκήνιο την πιο νέα έκδοση
 // (φαίνεται στο επόμενο άνοιγμα). Σε κάθε αλλαγή αρχείων ανέβασε το CACHE.
-const CACHE = 'onyx-v15';
-const ASSETS = ['./', 'onyx.html', 'duo.html', 'ttt.html', 'c4.html', 'reversi.html', 'dots.html', 'lexi.html', 'kremala.html', 'nav.html', 'common.css', 'common.js', 'words-el.js',
+const CACHE = 'onyx-v16';
+const ASSETS = ['./', 'onyx.html', 'duo.html', 'ttt.html', 'c4.html', 'reversi.html', 'dots.html', 'lexi.html', 'kremala.html', 'nav.html', 'people.html', 'ozp.html', 'draw.html', 'palermo.html', 'common.css', 'common.js', 'words-el.js',
   'manifest.webmanifest', 'app-icon-180.png', 'app-icon-192.png', 'app-icon-512.png'];
 
 // Το Safari δεν δέχεται redirected responses σε navigation, οπότε τα "καθαρίζουμε".
@@ -42,7 +42,7 @@ self.addEventListener('fetch', e => {
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     let cached = await c.match(key);
-    // Το Netlify σερβίρει και «όμορφες» διευθύνσεις χωρίς .html (π.χ. /c4): ψάξε και το αντίστοιχο αρχείο
+    // Διευθύνσεις χωρίς .html (π.χ. /c4): ψάξε και το αντίστοιχο αρχείο
     if (!cached && path !== scope && !/\.[a-z0-9]+$/i.test(path)) cached = await c.match(key + '.html');
     const net = fetch(req).then(async res => {
       if (res && res.ok && res.type === 'basic') await c.put(key, await clean(res.clone()));

@@ -25,7 +25,7 @@ button,a{font:inherit;touch-action:manipulation}
 [hidden]{display:none!important}
 
 .gold{
-  font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05;margin:0;
+  font-weight:900;font-variant-numeric:tabular-nums;line-height:1.05;margin:0;text-shadow:none;
   background:linear-gradient(180deg,#fffef6 0%,#fff3c4 45%,#ffd256 62%,#f4b329 100%);
   -webkit-background-clip:text;background-clip:text;color:transparent;
   filter:drop-shadow(1.5px 0 0 var(--brown)) drop-shadow(-1.5px 0 0 var(--brown)) drop-shadow(0 1.5px 0 var(--brown))
@@ -129,3 +129,45 @@ button,a{font:inherit;touch-action:manipulation}
 .step button:disabled{opacity:.4}
 .step b{min-width:26px;text-align:center;font-size:22px}
 @keyframes shake{20%{transform:translateX(-7px)}40%{transform:translateX(7px)}60%{transform:translateX(-5px)}80%{transform:translateX(5px)}}
+
+/* ---- Ονόματα, παρέα, «δώσε το κινητό», χρόνος ---- */
+input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
+.inp{width:100%;min-width:0;height:50px;padding:0 14px;border-radius:12px;border:0;font-size:18px;font-weight:800;color:#3b1c08;background:#fbe6c2;
+  box-shadow:inset 0 3px 6px rgba(60,25,5,.35),0 1px 0 rgba(255,235,200,.4)}
+.inp::placeholder{color:#a67c52;font-weight:700}
+.inp:focus{outline:3px solid #ffd256;outline-offset:1px}
+.ov.form{align-items:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top) + 34px)}
+.fld{display:block;text-align:left;margin-top:14px}
+.fld>span{display:block;margin:0 2px 6px;font-size:14px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.chipb{min-height:40px;padding:0 14px;border-radius:99px;border:0;cursor:pointer;font-weight:800;font-size:16px;color:var(--soft);background:rgba(50,20,2,.35);
+  box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2);max-width:100%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.chipb.on{color:#5a2c0e;text-shadow:0 1px 0 rgba(255,235,200,.6);background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);
+  box-shadow:0 3px 0 rgba(60,25,5,.4),inset 0 1px 0 rgba(255,245,220,.5)}
+.addrow{display:flex;gap:8px;margin-top:12px}
+.addrow .btn{flex:none;height:50px;padding:0 14px;font-size:16px}
+.card .hint,.hint{margin:10px 2px 0;font-size:13px;line-height:1.35;font-weight:700;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2);text-align:left}
+.chip.tap{cursor:pointer}
+.roster .rinfo{display:block;margin:10px 2px 0;font-size:13px;font-weight:700;color:#f3cf9c}
+.pass{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:26px;
+  background:radial-gradient(140% 90% at 50% 40%,transparent 45%,rgba(40,15,0,.55) 100%),var(--wbg) 0 0/320px 640px,var(--bgc)}
+.passbox{width:min(100%,340px);text-align:center}
+.passbox small{display:block;font-size:17px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.passbox h2{font-size:clamp(34px,11vw,52px);margin:8px 0 0;overflow-wrap:anywhere}
+.passbox p{margin:14px 0 0;font-size:17px;line-height:1.4;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2);white-space:pre-line}
+.passbox .btn{width:100%;margin-top:26px}
+.cd{position:relative;height:34px;border-radius:99px;overflow:hidden;background:rgba(40,16,4,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.5);flex:none}
+.cd i{position:absolute;inset:0;transform-origin:0 50%;background:linear-gradient(180deg,#a8d65c,#6fa32f);transition:transform .2s linear}
+.cd.low i{background:linear-gradient(180deg,#ff8f73,#de4b31)}
+.cd b{position:absolute;inset:0;display:grid;place-items:center;font-weight:900;font-size:18px;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.7);font-variant-numeric:tabular-nums}
+/* ---- Σελίδες της παρέας (ρυθμίσεις, λίστες) ---- */
+.page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
+.pagein{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:100%;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 14px)}
+.panel{padding:14px;border-radius:16px;background:rgba(50,20,2,.28);box-shadow:inset 0 2px 4px rgba(40,15,0,.35)}
+.panel>h3{margin:0 0 10px;font-size:16px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.panel .set{margin-top:10px;padding:0;background:none;box-shadow:none}
+.panel .set:first-of-type{margin-top:0}
+.big{width:100%;flex:none}
+.btn:disabled{opacity:.5;cursor:default}
+.lead{margin:0;font-size:17px;line-height:1.4;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2);text-align:center;white-space:pre-line}

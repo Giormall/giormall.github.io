@@ -93,7 +93,8 @@ let s = null, endT = 0;
 const isWord = w => typeof w === 'string' && w.length >= MINL && w.length <= MAXL && [...w].every(c => AL.includes(c));
 if (sv.s && ['set', 'guess'].includes(sv.s.phase) && (sv.s.phase === 'set' || isWord(sv.s.word)) && Array.isArray(sv.s.tried)) s = sv.s;
 
-const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : ['Παίκτης 1', 'Παίκτης 2'];
+const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : Hub.people.pair().names;
+const tally = () => mode === 'ai' ? wins.ai : (Hub.people.tally('kremala') || wins['2p']);
 const persist = () => store.set(KEY, { mode, wins, used, s: s && s.phase !== 'done' ? s : null, setter: s ? s.setter : 0 });
 function phoneWord() {                              // λέξη που δεν έχει ξαναβγεί
   const seen = new Set(used);
@@ -113,13 +114,14 @@ const guesser = () => 1 - s.setter;
 const found = () => [...s.word].every(c => s.tried.includes(c));
 let kb = null;
 function render() {
-  const nm = names();
+  const nm = names(), tl = tally();
   [0, 1].forEach(k => {
     const c = $('#chip' + k);
+    c.classList.toggle('tap', mode === '2p');
     c.classList.toggle('on', s.phase === 'set' ? s.setter === k : s.phase === 'guess' ? guesser() === k : false);
     c.querySelector('.nm').textContent = nm[k];
     c.querySelector('.wn').textContent = s.phase === 'done' ? 'Νίκες' : (s.setter === k ? 'κρύβει λέξη' : 'μαντεύει');
-    c.querySelector('.pts').textContent = wins[mode][k];
+    c.querySelector('.pts').textContent = tl[k];
   });
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   const wordEl = $('#word'); wordEl.textContent = '';
@@ -127,7 +129,7 @@ function render() {
   document.querySelectorAll('.stage .man').forEach((m, i) => m.classList.toggle('on', i < s.wrong));
   stage.classList.toggle('dead', s.wrong >= MAXW);
   if (s.phase === 'set') {
-    $('#status').textContent = `${nm[s.setter]}: γράψε κρυφή λέξη. Ο ${nm[guesser()]} δεν κοιτάει!`;
+    $('#status').textContent = `${nm[s.setter]}: γράψε κρυφή λέξη. ${Hub.say.the(nm[guesser()])} δεν κοιτάει!`;
     if (!s.typing) { const h = document.createElement('div'); h.className = 'hintTxt'; h.textContent = `Από ${MINL} έως ${MAXL} γράμματα, μετά πάτα ΟΚ`; wordEl.appendChild(h); }
     else {
       wordEl.style.setProperty('--n', Math.max(7, s.typing.length + 1));
@@ -166,14 +168,14 @@ function enter() {
   if (s.typing.length < MINL) { toast(`Τουλάχιστον ${MINL} γράμματα`); return; }
   s.word = s.typing; s.typing = ''; s.show = false; s.phase = 'guess';
   sfx.tap(); persist(); render();
-  toast(`Δώσε το κινητό στον ${names()[guesser()]}`, 2200);
+  toast(Hub.say.give(names()[guesser()]), 2200);
 }
 function finish() {
   const win = found(), nm = names(), w = win ? guesser() : s.setter;
   s.phase = 'done';
-  wins[mode][w]++;
+  if (mode === 'ai' || !Hub.people.record('kremala', w)) wins[mode][w]++;
   persist(); render();
-  $('#endT').textContent = mode === 'ai' ? (win ? 'Τη βρήκες!' : 'Δεν τη βρήκες') : (win ? `Τη βρήκε ο ${nm[w]}!` : `Κερδίζει ο ${nm[w]}`);
+  $('#endT').textContent = mode === 'ai' ? (win ? 'Τη βρήκες!' : 'Δεν τη βρήκες') : (win ? `Τη βρήκε ${Hub.say.to(nm[w])}!` : Hub.say.win(nm[w]));
   $('#endP').textContent = (win ? `Με ${s.wrong} λάθη. ` : '') + 'Η λέξη ήταν:';
   $('#endW').textContent = s.word;
   clearTimeout(endT);
@@ -182,6 +184,7 @@ function finish() {
 kb = Hub.keyboard($('#kb'), { onKey: key, onEnter: enter, onBack: back });
 $('#endAgain').addEventListener('click', () => fresh(1 - s.setter));
 $('#new').addEventListener('click', () => { sfx.tap(); fresh(s.setter); });
+[0, 1].forEach(k => $('#chip' + k).addEventListener('click', () => { if (mode === '2p') { sfx.tap(); Hub.pickPair(render); } }));
 document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== mode) { mode = b.dataset.m; sfx.tap(); fresh(0); } }));
 if (s) render(); else fresh(sv.setter === 1 ? 1 : 0);
 if (location.hash === '#test') window.__k = { get: () => ({ s: JSON.parse(JSON.stringify(s)), mode, wins: JSON.parse(JSON.stringify(wins)), used: used.slice(), words: HW.length }), key, enter, back };

@@ -19,7 +19,7 @@
 .hub{max-width:520px;margin:0 auto;padding:calc(env(safe-area-inset-top) + 10px) calc(env(safe-area-inset-right) + 16px) calc(env(safe-area-inset-bottom) + 24px) calc(env(safe-area-inset-left) + 16px)}
 .hub .top h1{font-size:clamp(20px,calc((100vw - 160px) / 7),40px);text-align:left;padding:6px 2px;min-width:0;white-space:nowrap}
 .logo{flex:none;border-radius:13px;box-shadow:0 0 0 2px #6d3c19,0 5px 10px rgba(40,15,0,.4)}
-.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+h2.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 .tiles{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
 .tile{display:flex;flex-direction:column;gap:9px;padding:10px 10px 12px;text-decoration:none;border:4px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:14px;
   color:#5a2c0e;background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;
@@ -33,6 +33,30 @@
 .tx{min-width:0}
 .tile b{display:block;font-size:19px;font-weight:900;text-shadow:0 1px 0 rgba(255,235,200,.6)}
 .tile small{display:block;margin-top:2px;font-size:13px;font-weight:700;color:#7a4520}
+.tile b{overflow-wrap:anywhere}
+.tools{display:flex;gap:8px;margin-top:12px}
+.tool{flex:1 1 0;min-width:0;height:58px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;padding:0 4px;border:0;border-radius:12px;cursor:pointer;text-decoration:none;
+  font-weight:800;font-size:clamp(11px,3.4vw,13px);line-height:1.1;color:var(--soft);background:rgba(50,20,2,.3);box-shadow:inset 0 2px 4px rgba(40,15,0,.35);text-shadow:0 1px 0 var(--brown2);white-space:nowrap}
+.tool span{max-width:100%;overflow:hidden;text-overflow:ellipsis}
+.tool:disabled{opacity:.45}
+.tool:active{transform:scale(.97)}
+.tool svg{width:22px;height:22px;flex:none;fill:none;stroke:#ffe9c4;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.tool svg circle[fill]{fill:#ffe9c4}
+#diceOv .card p{margin-top:16px}
+#diceT{font-size:clamp(26px,8vw,34px);min-height:42px;margin-top:6px}
+.edc{width:min(100%,380px);padding:22px 16px 18px;display:flex;flex-direction:column;max-height:calc(100vh - 44px)}
+@supports (height:100dvh){.edc{max-height:calc(100dvh - 44px)}}
+.edl{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;margin-top:10px;text-align:left}
+.edl h3{margin:12px 4px 6px;font-size:13px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.edr{display:flex;align-items:center;gap:8px;padding:6px 8px;border-radius:12px;background:rgba(40,16,4,.35)}
+.edr + .edr{margin-top:6px}
+.edr span{flex:1;min-width:0;font-weight:800;font-size:16px;color:var(--soft);text-shadow:0 1px 0 var(--brown2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.edr.hid span{opacity:.45;text-decoration:line-through}
+.edr button{width:40px;height:40px;flex:none;border:0;border-radius:10px;cursor:pointer;display:grid;place-items:center;background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 2px 0 rgba(60,25,5,.4)}
+.edr button:disabled{opacity:.3}
+.edr button svg{width:22px;height:22px;fill:none;stroke:#5a2c0e;stroke-width:2.600;stroke-linecap:round;stroke-linejoin:round}
+.edr.hid .eye{background:#5a2e12}
+.edr.hid .eye svg{stroke:#e9c9a0}
 </style>
 </head>
 <body>
@@ -42,55 +66,89 @@
     <h1 class="gold">MallouGames</h1>
     <button class="rb" id="snd" aria-label="Ήχος"></button>
   </header>
+  <nav class="tools" aria-label="Εργαλεία">
+    <button class="tool" id="dice" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><rect x="3.5" y="3.5" width="17" height="17" rx="4"/><circle cx="8.5" cy="8.5" r="1.3" fill="#5a2c0e" stroke="none"/><circle cx="15.5" cy="15.5" r="1.3" fill="#5a2c0e" stroke="none"/><circle cx="12" cy="12" r="1.3" fill="#5a2c0e" stroke="none"/><circle cx="15.5" cy="8.5" r="1.3" fill="#5a2c0e" stroke="none"/><circle cx="8.5" cy="15.5" r="1.3" fill="#5a2c0e" stroke="none"/></svg><span>Κλήρωση</span></button>
+    <a class="tool" id="ppl" href="people.html"><svg viewBox="0 0 24 24" aria-hidden="true"><circle cx="9" cy="8.5" r="3.4"/><path d="M2.8 19.5c.5-3.6 3-5.5 6.2-5.5s5.7 1.9 6.2 5.5"/><circle cx="17.2" cy="9.5" r="2.6"/><path d="M17.4 14.200c2.200.2 3.6 1.7 4 4.3"/></svg><span>Παίκτες</span></a>
+    <button class="tool" id="edit" type="button"><svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h10M18 7h2M4 12h3M11 12h9M4 17h9M17 17h3"/><circle cx="16" cy="7" r="2"/><circle cx="9" cy="12" r="2"/><circle cx="15" cy="17" r="2"/></svg><span>Το μενού μου</span></button>
+  </nav>
+  <p class="hint" id="allHid" hidden style="text-align:center;font-size:15px">Έχεις κρύψει όλα τα παιχνίδια. Πάτα «Το μενού μου» για να τα ξαναδείς.</p>
 
-  <h2 class="sec">Για έναν</h2>
-  <div class="tiles">
-    <a class="tile" href="onyx.html">
+  <h2 class="sec" data-sec="solo">Για έναν</h2>
+  <div class="tiles" data-sec="solo">
+    <a class="tile" data-id="onyx" href="onyx.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"><rect x="20" y="6" width="12" height="12" rx="1.5"/><rect x="20" y="19" width="12" height="12" rx="1.5"/><rect x="20" y="32" width="12" height="12" rx="1.5"/><rect x="33" y="32" width="12" height="12" rx="1.5"/><rect x="48" y="6" width="12" height="12" rx="1.5"/><rect x="48" y="19" width="12" height="12" rx="1.5"/></g></svg></span>
       <span class="tx"><b>Τουβλάκια</b><small id="rec">Κλείσε γραμμές και στήλες</small></span>
     </a>
-    <a class="tile" href="lexi.html">
+    <a class="tile" data-id="lexi" href="lexi.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g font-family="system-ui,sans-serif" font-weight="900" font-size="13" text-anchor="middle"><rect x="9" y="16" width="18" height="18" rx="3" fill="#5f9e3e"/><text x="18" y="30" fill="#fff">Λ</text><rect x="31" y="16" width="18" height="18" rx="3" fill="#d9a520"/><text x="40" y="30" fill="#fff">Ε</text><rect x="53" y="16" width="18" height="18" rx="3" fill="#4a3526"/><text x="62" y="30" fill="#c9ae96">Ξ</text></g></svg></span>
       <span class="tx"><b>Λέξη</b><small>Βρες την κρυφή λέξη</small></span>
     </a>
   </div>
 
-  <h2 class="sec">Για δύο, ή με το κινητό</h2>
-  <div class="tiles">
-    <a class="tile" href="nav.html">
+  <h2 class="sec" data-sec="two">Για δύο, ή με το κινητό</h2>
+  <div class="tiles" data-sec="two">
+    <a class="tile" data-id="nav" href="nav.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="8" y="5" width="64" height="40" rx="4" fill="#1c4f86"/><rect x="14" y="12" width="34" height="9" rx="4.5" fill="#e3a96c"/><rect x="52" y="20" width="9" height="20" rx="4.5" fill="#e3a96c"/><circle cx="26" cy="16.5" r="3.4" fill="#e8502f"/><circle cx="24" cy="34" r="2.6" fill="#e8f2ff"/><circle cx="40" cy="30" r="2.6" fill="#e8f2ff"/></svg></span>
       <span class="tx"><b>Ναυμαχία</b><small>Βύθισε τον στόλο</small></span>
     </a>
-    <a class="tile" href="kremala.html">
+    <a class="tile" data-id="kremala" href="kremala.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="none" stroke-linecap="round"><path d="M16 44h30M24 44V7M24 7h24M24 17l9-10" stroke="#e3a96c" stroke-width="4"/><path d="M48 7v6" stroke="#c9a25c" stroke-width="2"/><circle cx="48" cy="18" r="5" stroke="#fff3d2" stroke-width="2.6"/><path d="M48 23v12M48 27l-6 6M48 27l6 6" stroke="#fff3d2" stroke-width="2.6"/></g><g fill="#f6d79b"><rect x="58" y="36" width="5" height="2.5"/><rect x="65" y="36" width="5" height="2.5"/><rect x="72" y="36" width="5" height="2.5"/></g></svg></span>
       <span class="tx"><b>Κρεμάλα</b><small>Κρύψε μια λέξη</small></span>
     </a>
-    <a class="tile" href="ttt.html">
+    <a class="tile" data-id="ttt" href="ttt.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g stroke="#7a4a24" stroke-width="2"><path d="M33 4v42M47 4v42M19 18h42M19 32h42"/></g><path d="M22 7l8 8M30 7l-8 8M50 35l8 8M58 35l-8 8" stroke="#f6d79b" stroke-width="3" stroke-linecap="round"/><circle cx="40" cy="25" r="4.5" fill="none" stroke="#de4b31" stroke-width="3"/><circle cx="54" cy="11" r="4.5" fill="none" stroke="#de4b31" stroke-width="3"/></svg></span>
       <span class="tx"><b>Τρίλιζα</b><small>Τρία στη σειρά</small></span>
     </a>
-    <a class="tile" href="c4.html">
+    <a class="tile" data-id="c4" href="c4.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#1a0c05"><circle cx="19" cy="11" r="6"/><circle cx="33" cy="11" r="6"/><circle cx="47" cy="11" r="6"/><circle cx="61" cy="11" r="6"/><circle cx="19" cy="25" r="6"/><circle cx="61" cy="25" r="6"/></g><g fill="#f6d79b"><circle cx="33" cy="25" r="6"/><circle cx="19" cy="39" r="6"/><circle cx="47" cy="39" r="6"/></g><g fill="#de4b31"><circle cx="47" cy="25" r="6"/><circle cx="33" cy="39" r="6"/><circle cx="61" cy="39" r="6"/></g></svg></span>
       <span class="tx"><b>Σκορ 4</b><small>Τέσσερα στη σειρά</small></span>
     </a>
-    <a class="tile" href="reversi.html">
+    <a class="tile" data-id="reversi" href="reversi.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#f6d79b"><circle cx="26" cy="13" r="9"/><circle cx="54" cy="37" r="9"/><circle cx="40" cy="25" r="9"/></g><g fill="#de4b31"><circle cx="54" cy="13" r="9"/><circle cx="26" cy="37" r="9"/></g></svg></span>
       <span class="tx"><b>Ριβέρσι</b><small>Γύρνα τα πούλια</small></span>
     </a>
-    <a class="tile" href="dots.html">
+    <a class="tile" data-id="dots" href="dots.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="26" y="11" width="14" height="14" fill="#de4b31" opacity=".5"/><rect x="40" y="25" width="14" height="14" fill="#f6d79b" opacity=".45"/><g stroke-width="3" stroke-linecap="round"><path d="M26 11h14v14H26z" stroke="#de4b31" fill="none"/><path d="M40 25h14v14H40z" stroke="#f6d79b" fill="none"/><path d="M54 11v14" stroke="#de4b31"/></g><g fill="#e3a96c"><circle cx="26" cy="11" r="3"/><circle cx="40" cy="11" r="3"/><circle cx="54" cy="11" r="3"/><circle cx="26" cy="25" r="3"/><circle cx="40" cy="25" r="3"/><circle cx="54" cy="25" r="3"/><circle cx="26" cy="39" r="3"/><circle cx="40" cy="39" r="3"/><circle cx="54" cy="39" r="3"/></g></svg></span>
       <span class="tx"><b>Κουκκίδες</b><small>Κλείσε κουτάκια</small></span>
     </a>
   </div>
 
-  <h2 class="sec">Μόνο για δύο</h2>
-  <div class="tiles">
-    <a class="tile wide" href="duo.html">
+  <h2 class="sec" data-sec="only2">Μόνο για δύο</h2>
+  <div class="tiles" data-sec="only2">
+    <a class="tile wide" data-id="duo" href="duo.html">
       <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><g fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"><rect x="10" y="6" width="12" height="12" rx="1.5"/><rect x="10" y="19" width="12" height="12" rx="1.5"/><rect x="10" y="32" width="12" height="12" rx="1.5"/><rect x="23" y="32" width="12" height="12" rx="1.5"/></g><circle cx="52" cy="25" r="9" fill="#f6d79b"/><circle cx="66" cy="25" r="9" fill="#de4b31"/></svg></span>
       <span class="tx"><b>Τουβλάκια για δύο</b><small>Ίδιο ταμπλό, παίζετε εναλλάξ</small></span>
     </a>
   </div>
+
+  <h2 class="sec" data-sec="party">Για παρέα, με ένα κινητό</h2>
+  <div class="tiles" data-sec="party">
+    <a class="tile" data-id="draw" href="draw.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="10" y="6" width="46" height="38" rx="4" fill="#fbf3df"/><path d="M17 33c5-12 9-14 12-6s6 6 9-3 6-9 10-4" fill="none" stroke="#de4b31" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"/><circle cx="22" cy="16" r="4" fill="#f4b329"/><g transform="rotate(38 62 26)"><rect x="58" y="6" width="8" height="30" rx="2" fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"/><path d="M58 36h8l-4 8z" fill="#f6d79b" stroke="#9a5b27" stroke-width="1.5" stroke-linejoin="round"/><path d="M60.5 41h3l-1.5 3z" fill="#3b1c08"/></g></svg></span>
+      <span class="tx"><b>Ζωγραφιές</b><small>Μάντεψε, ή χαλασμένο τηλέφωνο</small></span>
+    </a>
+    <a class="tile" data-id="ozp" href="ozp.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><rect x="12" y="7" width="32" height="36" rx="5" fill="#e3a96c" stroke="#9a5b27" stroke-width="1.5"/><text x="28" y="34" font-family="system-ui,sans-serif" font-weight="900" font-size="26" text-anchor="middle" fill="#5a2c0e">Κ</text><circle cx="58" cy="25" r="12" fill="#fbf3df" stroke="#f6d79b" stroke-width="2.5"/><path d="M58 17.5V25l5 3.5" fill="none" stroke="#de4b31" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"/></svg></span>
+      <span class="tx"><b>Όνομα-Ζώο-Πράγμα</b><small>Γράμμα, χρόνος και πόντοι</small></span>
+    </a>
+    <a class="tile wide" data-id="palermo" href="palermo.html">
+      <span class="ic"><svg viewBox="0 0 80 50" aria-hidden="true"><path d="M62 9a13 13 0 1 0 9 22 11 11 0 0 1-9-22z" fill="#f6d79b"/><circle cx="26" cy="12" r="1.3" fill="#fff3d2"/><circle cx="44" cy="8" r="1" fill="#fff3d2"/><circle cx="12" cy="22" r="1" fill="#fff3d2"/><path d="M14 44v-9l6-11 5 6 5-10 5 10 5-6 6 11v9z" fill="#1a0c05" stroke="#7a4a24" stroke-width="1.5" stroke-linejoin="round"/><g fill="#f4b329"><rect x="20" y="36" width="3.5" height="4"/><rect x="28" y="33" width="3.5" height="4"/><rect x="37" y="37" width="3.5" height="4"/></g></svg></span>
+      <span class="tx"><b>Παλέρμο</b><small>Δολοφόνοι και πολίτες, για 6 και πάνω</small></span>
+    </a>
+  </div>
 </main>
+<div class="ov" id="diceOv" role="dialog" aria-modal="true"><div class="card">
+  <div class="seg" role="group" aria-label="Από ποια παιχνίδια"><button data-g="two" type="button">Για δύο</button><button data-g="party" type="button">Για παρέα</button></div>
+  <p id="diceL">Παίζετε</p>
+  <h2 class="gold" id="diceT" aria-live="polite">&nbsp;</h2>
+  <div class="row"><button class="btn sec" id="diceAgain" type="button">Άλλο</button><a class="btn" id="diceGo" href="./">Πάμε!</a></div>
+  <div class="row"><button class="btn sec" id="diceX" type="button">Κλείσιμο</button></div>
+</div></div>
+<div class="ov" id="editOv" role="dialog" aria-modal="true"><div class="card edc">
+  <h2 class="gold">Το μενού μου</h2>
+  <div class="edl" id="edl"></div>
+  <div class="row"><button class="btn sec" id="edReset" type="button">Επαναφορά</button><button class="btn" id="edOk" type="button">Έτοιμο</button></div>
+</div></div>
 <script src="common.js"></script>
 <script>
 {
@@ -101,6 +159,83 @@ snd.addEventListener('click', () => { Hub.sound.on = !Hub.sound.on; paint(); if 
 paint();
 const best = parseInt(Hub.store.raw('onyx.best'), 10) || 0;
 if (best > 0) document.querySelector('#rec').textContent = 'Ρεκόρ: ' + best;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+const { store, sfx, el } = Hub;
+
+/* ----- Το μενού μου: σειρά και κρυφά παιχνίδια (hub.menu = { order: [id...], hidden: [id...] }) ----- */
+const SECS = $$('.tiles').map(t => t.dataset.sec);
+const DEF = {}; $$('.tiles').forEach(t => { DEF[t.dataset.sec] = [...t.children].map(a => a.dataset.id); });
+const ALL = [].concat(...SECS.map(k => DEF[k]));
+const NAME = {}; $$('.tile').forEach(a => { NAME[a.dataset.id] = a.querySelector('b').textContent; });
+function loadMenu() {
+  const m = store.get('hub.menu', {}) || {};
+  const order = (Array.isArray(m.order) ? m.order : []).filter((x, i, a) => ALL.includes(x) && a.indexOf(x) === i);
+  ALL.forEach(x => { if (!order.includes(x)) order.push(x); });          // νέα παιχνίδια μπαίνουν στο τέλος
+  return { order, hidden: (Array.isArray(m.hidden) ? m.hidden : []).filter(x => ALL.includes(x)) };
+}
+let menu = loadMenu();
+const inSec = k => menu.order.filter(x => DEF[k].includes(x));
+function applyMenu() {
+  let shown = 0;
+  SECS.forEach(k => {
+    const box = $(`.tiles[data-sec="${k}"]`); let vis = 0;
+    inSec(k).forEach(id => { const a = box.querySelector(`[data-id="${id}"]`); a.hidden = menu.hidden.includes(id); if (!a.hidden) vis++; box.appendChild(a); });
+    box.hidden = !vis; $(`h2[data-sec="${k}"]`).hidden = !vis; shown += vis;
+  });
+  $('#allHid').hidden = shown > 0; $('#dice').disabled = !pool('two').length && !pool('party').length;
+}
+const EYE = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><circle cx="12" cy="12" r="2.6"/></svg>';
+const EYEX = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M3 12s3.5-6 9-6 9 6 9 6-3.5 6-9 6-9-6-9-6z"/><path d="M4 4l16 16"/></svg>';
+function paintEdit() {
+  const box = $('#edl'); box.textContent = '';
+  SECS.forEach(k => {
+    box.appendChild(el('h3', '', $(`h2[data-sec="${k}"]`).textContent));
+    const ids = inSec(k);
+    ids.forEach((id, i) => {
+      const hid = menu.hidden.includes(id), r = el('div', 'edr' + (hid ? ' hid' : '')); r.dataset.id = id;
+      const eye = el('button', 'eye'); eye.type = 'button'; eye.innerHTML = hid ? EYEX : EYE; eye.setAttribute('aria-label', (hid ? 'Δείξε: ' : 'Κρύψε: ') + NAME[id]); eye.setAttribute('aria-pressed', hid ? 'true' : 'false');
+      eye.addEventListener('click', () => { menu.hidden = hid ? menu.hidden.filter(x => x !== id) : menu.hidden.concat(id); saveMenu(); });
+      const mv = (d, label, path) => {
+        const b = el('button', d < 0 ? 'up' : 'dn'); b.type = 'button'; b.innerHTML = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="${path}"/></svg>`; b.setAttribute('aria-label', label + ': ' + NAME[id]);
+        b.disabled = d < 0 ? i === 0 : i === ids.length - 1;
+        b.addEventListener('click', () => { const o = menu.order, a = o.indexOf(id), c = o.indexOf(ids[i + d]); o[a] = ids[i + d]; o[c] = id; saveMenu(); });
+        return b;
+      };
+      r.appendChild(eye); r.appendChild(el('span', '', NAME[id])); r.appendChild(mv(-1, 'Πιο πάνω', 'M6 14l6-6 6 6')); r.appendChild(mv(1, 'Πιο κάτω', 'M6 10l6 6 6-6'));
+      box.appendChild(r);
+    });
+  });
+}
+function saveMenu() { store.set('hub.menu', menu); sfx.tap(); applyMenu(); paintEdit(); }
+$('#edit').addEventListener('click', () => { sfx.tap(); paintEdit(); $('#editOv').classList.add('show'); });
+$('#edOk').addEventListener('click', () => { sfx.tap(); $('#editOv').classList.remove('show'); });
+$('#edReset').addEventListener('click', () => { menu = { order: ALL.slice(), hidden: [] }; saveMenu(); });
+$('#editOv').addEventListener('click', e => { if (e.target === $('#editOv')) $('#editOv').classList.remove('show'); });
+
+/* ----- Κλήρωση: διαλέγει τυχαία τι θα παίξετε (από όσα δεν έχεις κρύψει) ----- */
+const GROUPS = { two: ['two', 'only2'], party: ['party'] };
+function pool(g) { return [].concat(...GROUPS[g].map(inSec)).filter(id => !menu.hidden.includes(id)); }
+let grp = store.get('hub.dice', 'two') === 'party' ? 'party' : 'two', lastPick = '', rollT = 0;
+function roll() {
+  if (!pool(grp).length) grp = grp === 'two' ? 'party' : 'two';
+  const ids = pool(grp); if (!ids.length) return;
+  $$('#diceOv .seg button').forEach(b => { b.classList.toggle('on', b.dataset.g === grp); b.disabled = !pool(b.dataset.g).length; });
+  const cand = ids.length > 1 ? ids.filter(x => x !== lastPick) : ids, pick = cand[(Math.random() * cand.length) | 0];
+  const T = $('#diceT'), go = $('#diceGo'); let n = 0;
+  go.style.visibility = 'hidden'; $('#diceAgain').disabled = true; clearInterval(rollT);
+  const steps = ids.length > 1 ? 14 : 0;
+  const land = () => { clearInterval(rollT); lastPick = pick; T.textContent = NAME[pick]; go.setAttribute('href', pick + '.html'); go.style.visibility = ''; $('#diceAgain').disabled = ids.length < 2; sfx.good(); };
+  if (!steps) { land(); return; }
+  rollT = setInterval(() => { if (n++ >= steps) { land(); return; } T.textContent = NAME[ids[(Math.random() * ids.length) | 0]]; sfx.tap(); }, 90);
+}
+$('#dice').addEventListener('click', () => { $('#diceOv').classList.add('show'); roll(); });
+$('#diceAgain').addEventListener('click', roll);
+$$('#diceOv .seg button').forEach(b => b.addEventListener('click', () => { if (b.dataset.g !== grp) { grp = b.dataset.g; store.set('hub.dice', grp); roll(); } }));
+const closeDice = () => { clearInterval(rollT); $('#diceOv').classList.remove('show'); };
+$('#diceX').addEventListener('click', closeDice);
+$('#diceOv').addEventListener('click', e => { if (e.target === $('#diceOv')) closeDice(); });
+applyMenu();
+if (location.hash === '#test') window.__m = { menu: () => JSON.parse(JSON.stringify(menu)), pool, DEF, last: () => lastPick };
 Hub.registerSW();
 }
 </script>

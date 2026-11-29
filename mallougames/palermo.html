@@ -1,0 +1,425 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Παλέρμο</title>
+<style>
+.pl{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+.pl>.top{width:100%;max-width:520px;flex:none}
+.scr{flex:1 1 0;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:6px}
+.scr.mid{justify-content:center}
+body.night{--bgc:#2a1a2e}
+body.night::before{content:"";position:fixed;inset:0;background:rgba(18,10,40,.62);pointer-events:none}
+.hd{text-align:center;font-size:clamp(30px,9vw,40px)}
+.rolecard{flex:none;min-height:300px;display:flex;flex-direction:column;justify-content:center;border-radius:20px;padding:22px 18px;text-align:center;border:5px solid;border-color:#e1ad75 #b0723f #7d4720 #b0723f;
+  background:linear-gradient(180deg,rgba(255,230,190,.12),rgba(60,25,5,.15)),var(--wdark) center/cover,#2f170a;box-shadow:0 14px 30px rgba(30,10,0,.5)}
+.rolecard .q{font-size:64px;font-weight:900;color:#7a4a24;line-height:1}
+.rolecard h2{font-size:clamp(26px,8vw,34px)}
+.rolecard p{margin:12px 0 0;font-size:16px;line-height:1.4;font-weight:700;color:var(--soft);text-shadow:0 1px 0 #000}
+.rolecard .know{margin-top:12px;padding:10px 12px;border-radius:12px;background:rgba(255,214,110,.14);color:#ffe27a;font-weight:800;font-size:16px}
+.rolecard.bad h2{background:linear-gradient(180deg,#ffd0c4,#ff8f73 50%,#de4b31);-webkit-background-clip:text;background-clip:text}
+.hold{flex:none;width:100%;min-height:60px;-webkit-touch-callout:none}
+.plist{display:flex;flex-direction:column;gap:7px}
+.prow{display:flex;align-items:center;gap:10px;padding:10px 14px;border-radius:13px;background:rgba(40,16,4,.4);font-weight:800;font-size:18px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.prow span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.prow small{flex:none;font-size:13px;font-weight:800;color:#ffe27a}
+.prow.dead{opacity:.5}
+.prow.dead span{text-decoration:line-through}
+.pick{display:flex;flex-direction:column;gap:8px}
+.pick button{min-height:52px;padding:6px 16px;border-radius:13px;border:0;cursor:pointer;text-align:left;font-weight:800;font-size:18px;color:var(--soft);background:rgba(40,16,4,.5);
+  box-shadow:inset 0 2px 4px rgba(0,0,0,.4);text-shadow:0 1px 0 var(--brown2);overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.pick button.on{color:#5a2c0e;text-shadow:0 1px 0 rgba(255,235,200,.6);background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+.news{padding:14px;border-radius:16px;text-align:center;background:rgba(40,16,4,.45);box-shadow:inset 0 0 0 2px rgba(255,214,110,.5);font-weight:800;font-size:18px;line-height:1.35;color:var(--soft);text-shadow:0 1px 0 var(--brown2);white-space:pre-line}
+.news b{color:#ffe27a}
+.script{padding:12px 14px;border-radius:14px;background:#fbe6c2;color:#3b1c08;font-weight:800;font-size:17px;line-height:1.4}
+.script small{display:block;font-size:12px;color:#8a5a2b;margin-bottom:4px}
+details.rules{border-radius:16px;background:rgba(50,20,2,.28);box-shadow:inset 0 2px 4px rgba(40,15,0,.35);padding:12px 14px}
+details.rules summary{font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2);cursor:pointer;list-style:none}
+details.rules summary::-webkit-details-marker{display:none}
+details.rules summary::after{content:" +";opacity:.8}
+details.rules[open] summary::after{content:" −"}
+details.rules p{margin:10px 0 0;font-size:14px;line-height:1.45;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+details.rules b{color:#ffe27a}
+.set.dis{opacity:.45}
+.scr .row{margin-top:0;flex:none}
+#rolesInfo{margin:10px 2px 0}
+</style>
+</head>
+<body class="game">
+<div class="pl">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Παλέρμο</h1>
+    <button class="rb" id="new" aria-label="Νέο παιχνίδι"></button>
+  </header>
+
+  <section class="scr" id="sSetup">
+    <details class="rules">
+      <summary>Πώς παίζεται</summary>
+      <p>Δύο από εσάς είναι <b>δολοφόνοι</b> και οι υπόλοιποι <b>πολίτες</b>. Κανείς δεν ξέρει ποιος είναι τι. Το κινητό περνάει από όλους και ο καθένας βλέπει κρυφά τον ρόλο του.</p>
+      <p><b>Μέρα:</b> συζητάτε ποιος φαίνεται ύποπτος και ψηφίζετε με σηκωμένα χέρια ποιον βγάζετε από το παιχνίδι. <b>Νύχτα:</b> οι δολοφόνοι διαλέγουν κρυφά ένα θύμα.</p>
+      <p>Οι πολίτες κερδίζουν όταν βγουν και οι δύο δολοφόνοι. Οι δολοφόνοι κερδίζουν όταν η πλευρά τους είναι τόση όση οι υπόλοιποι ζωντανοί.</p>
+      <p><b>Φανερός δολοφόνος:</b> τον ξέρει ο αστυνομικός. <b>Κρυφός δολοφόνος:</b> δεν τον ξέρει κανείς. <b>Αστυνομικός:</b> πολίτης που ξέρει τον φανερό και πρέπει να πείσει τους άλλους χωρίς να προδοθεί.</p>
+      <p><b>Ρουφιάνος:</b> ξέρει τους δολοφόνους και κερδίζει μαζί τους, αλλά εκείνοι δεν τον ξέρουν. <b>Αλεξίσφαιρος:</b> πολίτης που γλιτώνει την πρώτη φορά που θα τον σημαδέψουν. <b>Τρέλα:</b> κερδίζει μόνη της αν τη βγάλετε με ψηφοφορία.</p>
+      <p>Όποιος βγει ή σκοτωθεί δεν μιλάει άλλο για το παιχνίδι.</p>
+    </details>
+    <div class="panel"><h3>Ποιοι παίζουν</h3><div id="roster"></div></div>
+    <div class="panel">
+      <h3>Αφηγητής</h3>
+      <div class="seg" id="narr" role="group" aria-label="Αφηγητής"><button data-n="phone" type="button">Το κινητό</button><button data-n="human" type="button">Ένας από εμάς</button></div>
+      <p class="hint" id="narrInfo"></p>
+    </div>
+    <div class="panel">
+      <h3>Ρόλοι</h3>
+      <div class="set" id="xRuf"><div>Ρουφιάνος<small>από 7 παίκτες</small></div><button class="tog" data-x="ruf" type="button" role="switch" aria-label="Ρουφιάνος"></button></div>
+      <div class="set" id="xAlex"><div>Αλεξίσφαιρος<small>από 7 παίκτες</small></div><button class="tog" data-x="alex" type="button" role="switch" aria-label="Αλεξίσφαιρος"></button></div>
+      <div class="set" id="xTrela"><div>Τρέλα<small>από 8 παίκτες</small></div><button class="tog" data-x="trela" type="button" role="switch" aria-label="Τρέλα"></button></div>
+      <p class="hint" id="rolesInfo"></p>
+    </div>
+    <div class="panel">
+      <div class="set"><div>Χρόνος συζήτησης<small>κάθε μέρα</small></div><div class="seg" id="talk" style="width:auto"><button data-t="0" type="button">Χωρίς</button><button data-t="120" type="button">2΄</button><button data-t="180" type="button">3΄</button><button data-t="300" type="button">5΄</button></div></div>
+      <div class="set"><div>Φανέρωμα ρόλου<small>όταν κάποιος βγαίνει</small></div><button class="tog" id="reveal" type="button" role="switch" aria-label="Φανέρωμα ρόλου όταν κάποιος βγαίνει"></button></div>
+    </div>
+    <button class="btn big" id="start" type="button">Μοίρασμα ρόλων</button>
+  </section>
+
+  <section class="scr" id="sRole" hidden>
+    <p class="lead" id="roleWho"></p>
+    <div class="rolecard" id="roleCard"></div>
+    <button class="btn hold" id="roleHold" type="button">Κράτα πατημένο για να δεις</button>
+    <button class="btn sec big" id="roleOk" type="button" disabled>Το είδα, επόμενος</button>
+  </section>
+
+  <section class="scr" id="sDay" hidden>
+    <h2 class="gold hd" id="dayT"></h2>
+    <div class="news" id="dayNews" hidden></div>
+    <div id="dayCd" hidden></div>
+    <div class="panel"><h3 id="dayH"></h3><div class="plist" id="dayList"></div></div>
+    <button class="btn sec hold" id="dayPeek" type="button" hidden>Κράτα πατημένο για να δεις τους ρόλους</button>
+    <div class="row"><button class="btn sec" id="dayTimer" type="button">Χρόνος συζήτησης</button><button class="btn" id="dayVote" type="button">Ψηφοφορία</button></div>
+  </section>
+
+  <section class="scr" id="sVote" hidden>
+    <h2 class="gold hd">Ψηφοφορία</h2>
+    <p class="lead">Ψηφίστε με σηκωμένα χέρια. Ποιον βγάζετε;</p>
+    <div class="pick" id="voteList"></div>
+    <div class="row"><button class="btn sec" id="voteBack" type="button">Πίσω</button><button class="btn" id="voteOk" type="button" disabled>Βγαίνει</button></div>
+  </section>
+
+  <section class="scr mid" id="sOut" hidden>
+    <div class="news" id="outNews"></div>
+    <button class="btn big" id="outNext" type="button">Πέφτει η νύχτα</button>
+  </section>
+
+  <section class="scr mid" id="sNight" hidden>
+    <h2 class="gold hd" id="nightT"></h2>
+    <p class="lead" id="nightL"></p>
+    <button class="btn big" id="nightGo" type="button">Ξεκινάμε</button>
+  </section>
+
+  <section class="scr" id="sPick" hidden>
+    <h2 class="gold hd" id="pickT">Νύχτα</h2>
+    <p class="lead" id="pickL"></p>
+    <div class="pick" id="pickList"></div>
+    <button class="btn big" id="pickOk" type="button" disabled>Εντάξει</button>
+  </section>
+
+  <section class="scr" id="sNarr" hidden>
+    <h2 class="gold hd" id="narrT"></h2>
+    <div class="script"><small>Πες δυνατά</small><span id="narrS1"></span></div>
+    <p class="lead" id="narrL"></p>
+    <div class="pick" id="narrList"></div>
+    <div class="script"><small>Και μετά πες</small>«Οι δολοφόνοι κλείνουν τα μάτια. Ξημερώνει, ανοίξτε όλοι τα μάτια.»</div>
+    <button class="btn big" id="narrOk" type="button" disabled>Ξημερώνει</button>
+  </section>
+
+  <section class="scr" id="sEnd" hidden>
+    <h2 class="gold hd" id="endT"></h2>
+    <p class="lead" id="endL"></p>
+    <div class="panel"><h3>Ποιος ήταν τι</h3><div class="plist" id="endList"></div></div>
+    <div class="row"><button class="btn" id="endAgain" type="button">Ξανά με τους ίδιους</button></div>
+    <div class="row"><button class="btn sec" id="endSetup" type="button">Άλλοι παίκτες ή ρυθμίσεις</button></div>
+    <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+  </section>
+</div>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const KEY = 'hub.palermo', MINP = 6, MAXP = 14, TALKS = [0, 120, 180, 300];
+const ROLE = {
+  kk: { n: 'Κρυφός δολοφόνος', bad: 1, d: 'Τη νύχτα διαλέγεις θύμα μαζί με τον συνεργό σου. Τη μέρα κάνεις τον αθώο. Δεν σε ξέρει κανείς.' },
+  fk: { n: 'Φανερός δολοφόνος', bad: 1, d: 'Τη νύχτα διαλέγεις θύμα μαζί με τον συνεργό σου. Πρόσεξε: ο αστυνομικός ξέρει ποιος είσαι.' },
+  cop: { n: 'Αστυνομικός', d: 'Είσαι με τους πολίτες και ξέρεις τον φανερό δολοφόνο. Πείσε τους άλλους χωρίς να προδοθείς, γιατί οι δολοφόνοι θα σε κυνηγήσουν.' },
+  ruf: { n: 'Ρουφιάνος', bad: 1, d: 'Είσαι με τους δολοφόνους και ξέρεις ποιοι είναι, αλλά εκείνοι δεν ξέρουν εσένα. Βοήθησέ τους στις ψηφοφορίες. Κερδίζεις μαζί τους.' },
+  alex: { n: 'Αλεξίσφαιρος', d: 'Είσαι πολίτης. Την πρώτη φορά που θα σε σημαδέψουν οι δολοφόνοι δεν παθαίνεις τίποτα.' },
+  trela: { n: 'Τρέλα', d: 'Κερδίζεις μόνο αν σε βγάλουν με ψηφοφορία τη μέρα. Κάνε τους να σε υποπτευθούν, αλλά όχι πολύ φανερά.' },
+  cit: { n: 'Πολίτης', d: 'Βρες ποιοι είναι οι δολοφόνοι και βγάλε τους με ψηφοφορία πριν σας τελειώσουν.' },
+};
+const NEED = { ruf: 7, alex: 7, trela: 8 };
+const isKiller = r => r === 'kk' || r === 'fk';
+const sv = store.get(KEY, {}) || {}, sc = sv.cfg || {};
+const cfg = { narrator: sc.narrator === 'human' ? 'human' : 'phone', ruf: sc.ruf === true, alex: sc.alex === true, trela: sc.trela === true, talk: TALKS.includes(sc.talk) ? sc.talk : 0, reveal: sc.reveal === true };
+let g = null, cd = null, ros = null;
+const isName = v => typeof v === 'string' && v.length > 0 && v.length <= 12;
+function restore(o) {
+  if (!o || !Array.isArray(o.players) || o.players.length < MINP || o.players.length > MAXP || !o.players.every(isName)) return null;
+  const N = o.players.length;
+  if (!Array.isArray(o.roles) || o.roles.length !== N || !o.roles.every(r => ROLE[r]) || o.roles.filter(r => r === 'kk').length !== 1 || o.roles.filter(r => r === 'fk').length !== 1 || o.roles.filter(r => r === 'cop').length !== 1) return null;
+  if (!Array.isArray(o.alive) || o.alive.length !== N || !o.alive.every(v => v === true || v === false)) return null;
+  if (!['deal', 'day', 'out', 'night'].includes(o.phase) || !Number.isInteger(o.day) || o.day < 1) return null;
+  const idx = v => Number.isInteger(v) && v >= -1 && v < N;
+  return { players: o.players, roles: o.roles, alive: o.alive, narrator: o.narrator === 'human' ? 'human' : 'phone', reveal: o.reveal === true, talk: TALKS.includes(o.talk) ? o.talk : 0,
+    phase: o.phase, day: o.day, dealK: Number.isInteger(o.dealK) && o.dealK >= 0 && o.dealK < N ? o.dealK : 0, alexUsed: o.alexUsed === true,
+    lastNight: o.lastNight && idx(o.lastNight.victim) ? { victim: o.lastNight.victim, saved: o.lastNight.saved === true } : null, lastVote: idx(o.lastVote) ? o.lastVote : -2, winner: '', how: Array.isArray(o.how) && o.how.length === N ? o.how.map(h => h === 'vote' || h === 'night' ? h : '') : o.players.map(() => '') };
+}
+try { g = restore(sv.g); } catch (e) { g = null; }
+const persist = () => store.set(KEY, { cfg, g });
+const SCR = ['sSetup', 'sRole', 'sDay', 'sVote', 'sOut', 'sNight', 'sPick', 'sNarr', 'sEnd'];
+function show(id, night) { SCR.forEach(k => { $('#' + k).hidden = k !== id; }); $('#' + id).scrollTop = 0; document.body.classList.toggle('night', !!night); }
+function stopClock() { if (cd) cd.stop(); cd = null; }
+
+/* ---------- Ρυθμίσεις ---------- */
+function rolesFor(n) {                               // ποιοι ρόλοι μπαίνουν με n παίκτες
+  const list = ['kk', 'fk', 'cop'];
+  for (const x of ['ruf', 'alex', 'trela']) if (cfg[x] && n >= NEED[x] && n - list.length - 1 >= 2) list.push(x);
+  while (list.length < n) list.push('cit');
+  return list;
+}
+function paintSetup() {
+  if (!ros) return;
+  const n = ros.names().length;
+  $$('#narr button').forEach(b => b.classList.toggle('on', b.dataset.n === cfg.narrator));
+  $('#narrInfo').textContent = cfg.narrator === 'phone'
+    ? 'Παίζουν όλοι. Τη νύχτα το κινητό περνάει από κάθε ζωντανό παίκτη και πατάει κάτι ο καθένας, ώστε να μη φαίνεται ποιοι είναι οι δολοφόνοι.'
+    : 'Ο αφηγητής κρατάει το κινητό και δεν παίζει, οπότε μην τον βάλεις στους παίκτες. Τη νύχτα κλείνετε όλοι τα μάτια και οι δολοφόνοι του δείχνουν το θύμα.';
+  for (const x of ['ruf', 'alex', 'trela']) {
+    const row = $('#x' + x[0].toUpperCase() + x.slice(1)), b = row.querySelector('.tog'), can = n >= NEED[x] || n < MINP;
+    row.classList.toggle('dis', !can); b.classList.toggle('on', cfg[x]); b.setAttribute('aria-checked', cfg[x] ? 'true' : 'false');
+  }
+  $$('#talk button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.talk));
+  $('#reveal').classList.toggle('on', cfg.reveal); $('#reveal').setAttribute('aria-checked', cfg.reveal ? 'true' : 'false');
+  const ok = n >= MINP;
+  if (ok) {
+    const r = rolesFor(n), cnt = {}; r.forEach(x => { cnt[x] = (cnt[x] || 0) + 1; });
+    $('#rolesInfo').textContent = `Με ${n} παίκτες: ` + ['kk', 'fk', 'cop', 'ruf', 'alex', 'trela'].filter(x => cnt[x]).map(x => ROLE[x].n).join(', ') + ` και ${cnt.cit} πολίτες.` + (n < 7 ? ' Παίζεται καλύτερα με 7 ή περισσότερους.' : '');
+  } else $('#rolesInfo').textContent = `Θέλει τουλάχιστον ${MINP} παίκτες. Έχεις ${n}.`;
+  $('#start').disabled = !ok;
+}
+ros = Hub.roster($('#roster'), { id: 'palermo', min: MINP, max: MAXP, onChange: paintSetup });
+$$('#narr button').forEach(b => b.addEventListener('click', () => { cfg.narrator = b.dataset.n; sfx.tap(); persist(); paintSetup(); }));
+$$('.tog[data-x]').forEach(b => b.addEventListener('click', () => { cfg[b.dataset.x] = !cfg[b.dataset.x]; sfx.tap(); persist(); paintSetup(); }));
+$$('#talk button').forEach(b => b.addEventListener('click', () => { cfg.talk = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
+$('#reveal').addEventListener('click', () => { cfg.reveal = !cfg.reveal; sfx.tap(); persist(); paintSetup(); });
+
+/* ---------- Μοίρασμα ---------- */
+function shuffle(a) { for (let i = a.length - 1; i > 0; i--) { const j = (Math.random() * (i + 1)) | 0; [a[i], a[j]] = [a[j], a[i]]; } return a; }
+function startGame(players) {
+  g = { players, roles: shuffle(rolesFor(players.length)), alive: players.map(() => true), narrator: cfg.narrator, reveal: cfg.reveal, talk: cfg.talk,
+    phase: 'deal', day: 1, dealK: 0, alexUsed: false, lastNight: null, lastVote: -2, winner: '', how: players.map(() => '') };
+  persist(); deal();
+}
+const who = r => g.players[g.roles.indexOf(r)];
+function knows(k) {
+  const r = g.roles[k];
+  if (r === 'kk') return 'Συνεργός σου, ο φανερός: ' + who('fk');
+  if (r === 'fk') return 'Συνεργός σου, ο κρυφός: ' + who('kk');
+  if (r === 'cop') return 'Φανερός δολοφόνος: ' + who('fk');
+  if (r === 'ruf') return 'Οι δολοφόνοι: ' + who('kk') + ', ' + who('fk');
+  return '';
+}
+function roleFace(k, open) {
+  const c = $('#roleCard'), r = ROLE[g.roles[k]]; c.textContent = ''; c.className = 'rolecard' + (open && r.bad ? ' bad' : '');
+  if (!open) { c.appendChild(el('div', 'q', '?')); c.appendChild(el('p', '', 'Ο ρόλος σου είναι κρυμμένος.')); return; }
+  c.appendChild(el('h2', 'gold', r.n)); c.appendChild(el('p', '', r.d));
+  const kn = knows(k); if (kn) c.appendChild(el('div', 'know', kn));
+}
+function deal() {
+  stopClock(); show('sRole'); $('#roleWho').textContent = ''; $('#roleCard').textContent = ''; $('#roleOk').disabled = true;
+  const k = g.dealK;
+  Hub.handoff({ to: g.players[k], text: 'Θα δεις τον ρόλο σου.\nΝα μη βλέπει κανείς άλλος την οθόνη.' }).then(() => {
+    $('#roleWho').textContent = `${g.players[k]}, αυτός είναι ο ρόλος σου`;
+    roleFace(k, false); $('#roleOk').disabled = true;
+    $('#roleOk').textContent = k + 1 < g.players.length ? 'Το είδα, επόμενος' : 'Το είδα';
+  });
+}
+Hub.hold($('#roleHold'), () => { if (!g || g.phase !== 'deal') return; roleFace(g.dealK, true); $('#roleOk').disabled = false; }, () => { if (g && g.phase === 'deal') roleFace(g.dealK, false); });
+$('#roleOk').addEventListener('click', () => {
+  sfx.tap(); g.dealK++;
+  if (g.dealK < g.players.length) { persist(); deal(); return; }
+  g.phase = 'day'; persist();
+  if (g.narrator === 'human') Hub.handoff({ over: 'Δώστε το κινητό', to: 'Αφηγητής', text: 'Από εδώ και πέρα το κρατάς εσύ.', button: 'Το πήρα' }).then(day);
+  else Hub.handoff({ over: 'Όλοι ξέρουν τον ρόλο τους', to: 'Μέρα 1', text: 'Αφήστε το κινητό στη μέση.', button: 'Πάμε' }).then(day);
+});
+
+/* ---------- Μέρα ---------- */
+const aliveIdx = () => g.players.map((_, i) => i).filter(i => g.alive[i]);
+function winner() {
+  const al = aliveIdx(), killers = al.filter(i => isKiller(g.roles[i])).length, bad = killers + al.filter(i => g.roles[i] === 'ruf').length;
+  if (!killers) return 'good';
+  if (bad >= al.length - bad) return 'bad';
+  return '';
+}
+function roleNote(i) { return g.reveal ? ` (${ROLE[g.roles[i]].n})` : ''; }
+function plist(box, showRoles) {
+  box.textContent = '';
+  g.players.forEach((p, i) => {
+    const r = el('div', 'prow' + (g.alive[i] ? '' : ' dead')); r.appendChild(el('span', '', p));
+    const tag = showRoles ? ROLE[g.roles[i]].n : g.alive[i] ? '' : (g.how[i] === 'vote' ? 'βγήκε με ψήφο' : 'σκοτώθηκε') + (g.reveal ? ' · ' + ROLE[g.roles[i]].n : '');
+    if (tag) r.appendChild(el('small', '', tag));
+    box.appendChild(r);
+  });
+}
+function day() {
+  stopClock(); g.phase = 'day'; persist(); show('sDay');
+  $('#dayT').textContent = 'Μέρα ' + g.day;
+  const news = $('#dayNews'), ln = g.lastNight;
+  news.hidden = !ln; news.textContent = '';
+  if (ln) { if (ln.victim >= 0 && !ln.saved) news.append('Τη νύχτα σκοτώθηκε: ', el('b', '', g.players[ln.victim] + roleNote(ln.victim))); else news.textContent = 'Η νύχτα πέρασε ήσυχα. Κανείς δεν σκοτώθηκε.'; }
+  $('#dayH').textContent = `Ζωντανοί: ${aliveIdx().length} από ${g.players.length}`;
+  plist($('#dayList'), false);
+  $('#dayCd').hidden = true; $('#dayTimer').hidden = !g.talk; $('#dayTimer').disabled = false;
+  $('#dayPeek').hidden = g.narrator !== 'human';
+}
+$('#dayTimer').addEventListener('click', () => {
+  sfx.tap(); $('#dayTimer').disabled = true; stopClock(); $('#dayCd').hidden = false;
+  cd = Hub.countdown($('#dayCd'), g.talk, { onEnd: () => { sfx.lose(); toast('Τέλος χρόνου. Ώρα για ψηφοφορία!', 2600); } });
+});
+Hub.hold($('#dayPeek'), () => { if (g) plist($('#dayList'), true); }, () => { if (g) plist($('#dayList'), false); });
+let sel = -2;
+function pickList(box, ids, extra, onSel) {             // λίστα ονομάτων για επιλογή· extra = [τιμή, ετικέτα] για «κανέναν»
+  box.textContent = ''; sel = -2;
+  const mk = (v, label) => { const b = el('button', '', label); b.type = 'button'; b.dataset.v = v; b.setAttribute('aria-pressed', 'false');
+    b.addEventListener('click', () => { sel = v; sfx.tap(); [...box.children].forEach(c => { const on = +c.dataset.v === v; c.classList.toggle('on', on); c.setAttribute('aria-pressed', on ? 'true' : 'false'); }); onSel(v); }); box.appendChild(b); };
+  ids.forEach(i => mk(i, g.players[i])); if (extra) mk(extra[0], extra[1]);
+}
+$('#dayVote').addEventListener('click', () => {
+  sfx.tap(); stopClock(); show('sVote'); $('#voteOk').disabled = true; $('#voteOk').textContent = 'Βγαίνει';
+  pickList($('#voteList'), aliveIdx(), [-1, 'Κανέναν (ισοψηφία)'], v => { $('#voteOk').disabled = false; $('#voteOk').textContent = v < 0 ? 'Δεν βγαίνει κανείς' : 'Βγαίνει'; });
+});
+$('#voteBack').addEventListener('click', () => { sfx.tap(); day(); });
+$('#voteOk').addEventListener('click', async () => {
+  if (sel === -2) return;
+  const v = sel;
+  if (v >= 0 && !(await Hub.ask('Σίγουρα;', `Βγαίνει από το παιχνίδι: ${g.players[v]}`, 'Βγαίνει', 'Άκυρο'))) return;
+  g.lastVote = v;
+  if (v >= 0) { g.alive[v] = false; g.how[v] = 'vote'; if (g.roles[v] === 'trela') { finish('trela'); return; } }
+  const w = winner(); if (w) { finish(w); return; }
+  g.phase = 'out'; persist(); out();
+});
+function out() {
+  show('sOut'); const n = $('#outNews'), v = g.lastVote; n.textContent = '';
+  if (v >= 0) { n.append('Με ψηφοφορία βγήκε: ', el('b', '', g.players[v] + roleNote(v)), '\nΔεν μιλάει άλλο για το παιχνίδι.'); sfx.lose(); }
+  else n.textContent = 'Δεν βγήκε κανείς σήμερα.';
+}
+$('#outNext').addEventListener('click', () => { sfx.tap(); g.phase = 'night'; persist(); night(); });
+
+/* ---------- Νύχτα ---------- */
+let nk = 0, proposal = -1;                           // nk: ποιος ζωντανός έχει σειρά, proposal: τι διάλεξε ο πρώτος δολοφόνος
+function night() {
+  stopClock(); g.phase = 'night'; persist(); nk = 0; proposal = -1;
+  if (g.narrator === 'human') { narrNight(); return; }
+  show('sNight', true); $('#nightT').textContent = 'Νύχτα ' + g.day;
+  $('#nightL').textContent = 'Το κινητό θα περάσει από όλους τους ζωντανούς, με τη σειρά.\nΟ καθένας διαλέγει ένα όνομα και πατάει «Εντάξει», ώστε να μη φαίνεται ποιοι είναι οι δολοφόνοι.\nΚανείς δεν δείχνει την οθόνη του.';
+}
+$('#nightGo').addEventListener('click', () => { sfx.tap(); nightTurn(); });
+function nightTurn() {
+  const al = aliveIdx();
+  if (nk >= al.length) { dawn(proposal); return; }
+  const i = al[nk], r = g.roles[i];
+  show('sPick', true); $('#pickL').textContent = ''; $('#pickList').textContent = ''; $('#pickOk').disabled = true;
+  Hub.handoff({ to: g.players[i], text: 'Νύχτα. Μόνο εσύ βλέπεις την οθόνη.' }).then(() => {
+    let ids;
+    if (isKiller(r)) {
+      const mate = g.roles.indexOf(r === 'kk' ? 'fk' : 'kk'), mateAlive = g.alive[mate];
+      ids = al.filter(x => !isKiller(g.roles[x]));
+      $('#pickL').textContent = 'Είσαι δολοφόνος. Διάλεξε το θύμα.\n' + (!mateAlive ? 'Είσαι μόνος σου πια.' : proposal >= 0 ? `Ο συνεργός σου (${g.players[mate]}) πρότεινε: ${g.players[proposal]}. Μετράει αυτό που θα διαλέξεις εσύ.` : `Ο συνεργός σου (${g.players[mate]}) θα δει τι διάλεξες και θα αποφασίσει τελικά.`);
+    } else {
+      ids = al.filter(x => x !== i);
+      $('#pickL').textContent = 'Ποιον υποπτεύεσαι;\nΔεν αλλάζει κάτι. Το πατάνε όλοι, για να μην ξεχωρίζουν οι δολοφόνοι.';
+    }
+    pickList($('#pickList'), ids, null, () => { $('#pickOk').disabled = false; });
+  });
+}
+$('#pickOk').addEventListener('click', () => {
+  if (sel < 0) return;
+  sfx.tap();
+  const al = aliveIdx(), i = al[nk];
+  if (isKiller(g.roles[i])) proposal = sel;
+  nk++; nightTurn();
+});
+function narrNight() {
+  show('sNarr', true); $('#narrT').textContent = 'Νύχτα ' + g.day;
+  const al = aliveIdx(), ks = al.filter(i => isKiller(g.roles[i]));
+  $('#narrS1').textContent = '«Νύχτα στο Παλέρμο. Όλοι κλείνουν τα μάτια. Οι δολοφόνοι ανοίγουν τα μάτια και μου δείχνουν ποιον σκοτώνουν.»';
+  $('#narrL').textContent = `Δολοφόνοι: ${ks.map(i => g.players[i]).join(', ')}\nΠάτα το θύμα που σου δείχνουν.`;
+  $('#narrOk').disabled = true;
+  pickList($('#narrList'), al.filter(i => !isKiller(g.roles[i])), null, () => { $('#narrOk').disabled = false; });
+}
+$('#narrOk').addEventListener('click', () => { if (sel < 0) return; sfx.tap(); dawn(sel); });
+function dawn(v) {
+  const saved = v >= 0 && g.roles[v] === 'alex' && !g.alexUsed;
+  if (saved) g.alexUsed = true;
+  else if (v >= 0) { g.alive[v] = false; g.how[v] = 'night'; }
+  g.lastNight = { victim: v, saved }; g.day++;
+  const w = winner();
+  document.body.classList.remove('night');
+  if (w) { finish(w, true); return; }
+  g.phase = 'day'; persist();
+  if (g.narrator === 'human') { day(); sfx.draw(); return; }
+  Hub.handoff({ over: 'Ξημέρωσε', to: 'Μέρα ' + g.day, text: 'Αφήστε το κινητό στη μέση και δείτε τι έγινε.', button: 'Τι έγινε τη νύχτα;' }).then(() => { day(); sfx.draw(); });
+}
+
+/* ---------- Τέλος ---------- */
+function finish(w, afterNight) {
+  stopClock(); g.winner = w; document.body.classList.remove('night');
+  const ln = g.lastNight, tr = g.roles.indexOf('trela');
+  $('#endT').textContent = w === 'good' ? 'Κέρδισαν οι πολίτες!' : w === 'bad' ? 'Κέρδισαν οι δολοφόνοι!' : 'Κέρδισε η Τρέλα!';
+  $('#endL').textContent = (afterNight && ln && ln.victim >= 0 && !ln.saved ? `Τη νύχτα σκοτώθηκε: ${g.players[ln.victim]}.\n` : '')
+    + (w === 'good' ? 'Βγήκαν και οι δύο δολοφόνοι.' : w === 'bad' ? 'Οι δολοφόνοι είναι πια όσοι και οι υπόλοιποι.' : `${g.players[tr]} κατάφερε να βγει με ψηφοφορία.`);
+  const box = $('#endList'); box.textContent = '';
+  g.players.forEach((p, i) => { const r = el('div', 'prow' + (g.alive[i] ? '' : ' dead')); r.appendChild(el('span', '', p)); r.appendChild(el('small', '', ROLE[g.roles[i]].n)); box.appendChild(r); });
+  last = g.players.slice(); g = null; persist(); show('sEnd');
+  if (w === 'bad') sfx.lose(); else sfx.win();
+}
+let last = null;
+function toSetup() { stopClock(); document.body.classList.remove('night'); const p = document.querySelector('.pass'); if (p) p.remove(); g = null; persist(); show('sSetup'); ros.repaint(); }
+$('#start').addEventListener('click', () => { const players = ros.names(); if (players.length < MINP) { toast(`Θέλει τουλάχιστον ${MINP} παίκτες`); return; } sfx.tap(); startGame(players); });
+$('#endAgain').addEventListener('click', () => { sfx.tap(); if (last && last.length >= MINP) startGame(last.slice()); else toSetup(); });
+$('#endSetup').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#new').addEventListener('click', async () => {
+  sfx.tap();
+  if (!g) { toSetup(); return; }
+  if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) toSetup();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+paintSetup();
+if (!g) show('sSetup');
+else if (g.phase === 'deal') deal();
+else if (g.phase === 'out') out();
+else if (g.phase === 'night') night();
+else day();
+if (location.hash === '#test') window.__p = { get: () => JSON.parse(JSON.stringify({ g, cfg, nk, proposal, sel })), rolesFor, winner: () => winner(), ROLE,
+  set: o => { g = restore(JSON.parse(JSON.stringify(o))); persist(); return !!g; }, go: () => { if (g.phase === 'night') night(); else day(); } };
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

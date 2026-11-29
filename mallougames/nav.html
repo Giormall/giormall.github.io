@@ -47,6 +47,7 @@
 .fleet .bar.sunk i{background:#de4b31;opacity:.75}
 .own{display:flex;flex-direction:column;align-items:center;gap:4px;font-weight:800;font-size:13px;color:var(--soft)}
 .under .btn{height:52px;font-size:18px}
+.seg button.on[data-m="2p"]::after{content:"";display:inline-block;width:15px;height:15px;margin-left:7px;vertical-align:-2px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%235a2c0e' stroke-width='2.6' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M4 20l4-1L19 8l-3-3L5 16z'/%3E%3C/svg%3E") center/contain no-repeat}
 .ov.solid{background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(60,25,5,.35) 100%),var(--wbg) 0 0/320px 640px,var(--bgc);-webkit-backdrop-filter:none;backdrop-filter:none;transition:none}
 </style>
 </head>
@@ -108,7 +109,8 @@ const wins = { '2p': okW(sv.wins && sv.wins['2p']) ? sv.wins['2p'] : [0, 0], ai:
 let mode = sv.mode === '2p' ? '2p' : 'ai';
 let first = sv.first === 1 ? 1 : 0;
 let s = null, timer = 0;
-const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : ['Παίκτης 1', 'Παίκτης 2'];
+const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : Hub.people.pair().names;
+const tally = () => mode === 'ai' ? wins.ai : (Hub.people.tally('nav') || wins['2p']);
 const persist = () => store.set(KEY, { mode, wins, first, s: s && s.phase !== 'over' ? { ...s, lock: false } : null });
 // s.shots[p] = οι βολές του παίκτη p πάνω στον στόλο του αντιπάλου (0 τίποτα, 1 άστοχη, 2 χτύπημα)
 const isSunk = (owner, sh) => cellsOf(sh).every(k => s.shots[1 - owner][k] === 2);
@@ -152,7 +154,8 @@ function render() {
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   const pass = s.pass;
   $('#passOv').classList.toggle('show', !!pass);
-  if (pass) { $('#passT').textContent = `Δώσε το κινητό στον ${nm[pass.to]}`; $('#passP').textContent = pass.text || ''; $('#passGo').textContent = `Είμαι ο ${nm[pass.to]}`; }
+  if (pass) { $('#passT').textContent = Hub.say.give(nm[pass.to]); $('#passP').textContent = pass.text || ''; $('#passGo').textContent = Hub.say.iam(nm[pass.to]); }
+  { const b2 = document.querySelector('.seg button[data-m="2p"]'); b2.setAttribute('aria-label', mode === '2p' ? `2 παίκτες: ${nm[0]} και ${nm[1]}. Πάτα για να αλλάξεις ονόματα` : '2 παίκτες'); }
   under.textContent = '';
   if (s.phase === 'place') {
     const p = s.who;
@@ -249,7 +252,7 @@ function shoot(p, i) {
     clearTimeout(timer);
     timer = setTimeout(() => {
       s.lock = false; s.who = foe; s.last = -1; s.msg = '';
-      if (mode === '2p') s.pass = { to: foe, text: `Ο ${nm[p]} αστόχησε. Σειρά σου.` };
+      if (mode === '2p') s.pass = { to: foe, text: `${Hub.say.the(nm[p])}: άστοχη. Σειρά σου.` };
       persist(); render();
       if (aiTurn()) aiLater();
     }, me ? 800 : 1000);
@@ -258,11 +261,13 @@ function shoot(p, i) {
 function finish(p) {
   const nm = names();
   s.phase = 'over'; s.winner = p; s.lock = false; s.pass = null;
-  wins[mode][p]++; first = 1 - first;
+  if (mode === 'ai' || !Hub.people.record('nav', p)) wins[mode][p]++;
+  first = 1 - first;
   persist(); render();
+  const tl = tally();
   const hits = s.shots[1 - p].filter(v => v === 2).length;
-  $('#endT').textContent = mode === 'ai' ? (p === 0 ? 'Κέρδισες!' : 'Κέρδισε το κινητό') : `Νίκησε ο ${nm[p]}!`;
-  $('#endP').textContent = `Βυθίστηκε όλος ο στόλος. Ο αντίπαλος είχε ${hits} από ${TOTAL} χτυπήματα.\nΝίκες: ${nm[0]} ${wins[mode][0]}, ${nm[1]} ${wins[mode][1]}`;
+  $('#endT').textContent = mode === 'ai' ? (p === 0 ? 'Κέρδισες!' : 'Κέρδισε το κινητό') : Hub.say.win(nm[p]);
+  $('#endP').textContent = `Βυθίστηκε όλος ο στόλος. Ο αντίπαλος είχε ${hits} από ${TOTAL} χτυπήματα.\nΝίκες: ${nm[0]} ${tl[0]}, ${nm[1]} ${tl[1]}`;
   clearTimeout(timer);
   timer = setTimeout(() => { if (mode === 'ai' && p === 1) sfx.lose(); else sfx.win(); $('#endOv').classList.add('show'); }, 1000);
 }
@@ -296,7 +301,10 @@ function aiLater() { clearTimeout(timer); timer = setTimeout(() => { if (aiTurn(
 $('#passGo').addEventListener('click', () => { s.pass = null; sfx.tap(); persist(); render(); });
 $('#endAgain').addEventListener('click', fresh);
 $('#new').addEventListener('click', () => { sfx.tap(); fresh(); });
-document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => { if (b.dataset.m !== mode) { mode = b.dataset.m; sfx.tap(); fresh(); } }));
+document.querySelectorAll('.seg button').forEach(b => b.addEventListener('click', () => {
+  if (b.dataset.m !== mode) { mode = b.dataset.m; sfx.tap(); fresh(); }
+  else if (mode === '2p') { sfx.tap(); Hub.pickPair(render); }      // δεύτερο πάτημα στο «2 παίκτες»: ονόματα
+}));
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 
 const o = sv.s;

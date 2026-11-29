@@ -1,0 +1,541 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Ζωγραφιές</title>
+<style>
+.dr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
+.dr>.top{width:100%;max-width:520px;flex:none}
+.scr{flex:1 1 0;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px}
+.scr.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:6px}
+.scr.mid{justify-content:center}
+#mode button{height:auto;min-height:38px;padding:4px 6px;line-height:1.15;font-size:14px}
+.say{flex:none;min-height:24px;text-align:center;font-weight:800;font-size:17px;line-height:1.3;color:#ffe27a;text-shadow:0 1px 0 var(--brown2);overflow-wrap:anywhere}
+.say b{color:#fff6dc}
+.padw{flex:1 1 0;min-height:120px;width:100%;display:grid;place-items:center}
+#vw{place-items:start center;max-height:300px}   /* ψηλά και όχι τεράστια, για να φαίνεται πάνω από το πληκτρολόγιο */
+canvas.pad{display:block;touch-action:none;border:5px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:10px;background:#fbf3df;
+  box-shadow:0 0 0 1px #6f3d19,0 10px 22px rgba(50,20,0,.4)}
+.tb{flex:none;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+.cols button{aspect-ratio:1;min-width:0;border:0;padding:0;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(60,25,5,.55),0 2px 3px rgba(0,0,0,.3)}
+.cols button.on{box-shadow:0 0 0 3px #ffd256,inset 0 0 0 2px rgba(60,25,5,.55);transform:scale(1.12)}
+.tools2{display:flex;gap:7px;justify-content:center}
+.tools2 button{flex:1 1 0;max-width:70px;height:44px;border:0;border-radius:11px;cursor:pointer;display:grid;place-items:center;background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4)}
+.tools2 button.on{background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+.tools2 button svg{width:24px;height:24px;fill:none;stroke:#ffe9c4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tools2 button.on svg{stroke:#5a2c0e}
+.tools2 button i{display:block;border-radius:50%;background:#ffe9c4}
+.tools2 button.on i{background:#5a2c0e}
+.scr .row{margin-top:0;flex:none}
+.scr .row .btn{height:52px;font-size:18px}
+.peek{flex:none;align-self:center;min-width:270px;max-width:100%;min-height:40px;padding:0 16px;border:0;border-radius:99px;cursor:pointer;font-weight:800;font-size:15px;color:#5a2c0e;background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 3px 0 rgba(60,25,5,.4);
+  -webkit-touch-callout:none}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;text-align:left}
+.opt span{flex:1;min-width:0;font-size:21px;overflow-wrap:anywhere}
+.opt small{flex:none;font-size:13px;font-weight:800;color:#7a4520;text-align:right;line-height:1.2}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opts .btn{flex:none;height:auto}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.rank + .rank{margin-top:8px}
+.rank i{font-style:normal;width:26px;color:#ffe27a}
+.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
+.bigw{text-align:center;font-size:clamp(28px,9vw,40px);overflow-wrap:anywhere}
+.entry{border-radius:14px;background:rgba(40,16,4,.35);padding:10px 12px 12px;animation:pop .25s ease-out}
+.entry small{display:block;font-size:13px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2);margin-bottom:6px}
+.entry p{margin:0;padding:10px 14px;border-radius:12px;background:#fbe6c2;color:#3b1c08;font-weight:800;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.entry canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#fbf3df}
+.prog{flex:none;text-align:center;font-weight:800;font-size:13px;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2)}
+.how{margin:0;font-size:14px;line-height:1.45;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+</style>
+</head>
+<body class="game">
+<div class="dr">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Ζωγραφιές</h1>
+    <button class="rb" id="new" aria-label="Νέο παιχνίδι"></button>
+  </header>
+
+  <section class="scr scroll" id="sSetup">
+    <div class="seg" id="mode" role="group" aria-label="Παιχνίδι"><button data-m="guess" type="button">Μάντεψε</button><button data-m="tel" type="button">Χαλασμένο τηλέφωνο</button></div>
+    <div class="panel"><p class="how" id="how"></p></div>
+    <div class="panel"><h3>Ποιοι παίζουν</h3><div id="roster"></div></div>
+    <div class="panel">
+      <div class="set" id="setRounds"><div>Γύροι<small>πόσες φορές ζωγραφίζει ο καθένας</small></div><div class="step"><button id="rMinus" type="button" aria-label="Λιγότεροι γύροι">−</button><b id="rVal"></b><button id="rPlus" type="button" aria-label="Περισσότεροι γύροι">+</button></div></div>
+      <div class="set" id="setSteps"><div>Βήματα<small id="stInfo"></small></div><div class="step"><button id="sMinus" type="button" aria-label="Λιγότερα βήματα">−</button><b id="sVal"></b><button id="sPlus" type="button" aria-label="Περισσότερα βήματα">+</button></div></div>
+      <div class="set"><div>Χρόνος<small>για κάθε ζωγραφιά</small></div><div class="seg" id="time" style="width:auto"><button data-t="60" type="button">1:00</button><button data-t="90" type="button">1:30</button><button data-t="120" type="button">2:00</button><button data-t="0" type="button">Χωρίς</button></div></div>
+    </div>
+    <button class="btn big" id="start" type="button">Ξεκινάμε</button>
+  </section>
+
+  <section class="scr mid" id="sPick" hidden>
+    <p class="lead" id="pickL"></p>
+    <div class="opts" id="opts"></div>
+  </section>
+
+  <section class="scr" id="sDraw" hidden>
+    <div class="say" id="dSay"></div>
+    <button class="peek" id="peek" type="button" hidden>Κράτα πατημένο για να δεις τη λέξη</button>
+    <div id="dCd"></div>
+    <div class="padw" id="padw"><canvas class="pad" id="pad" aria-label="Χαρτί ζωγραφικής"></canvas></div>
+    <div class="tb">
+      <div class="cols" id="cols" role="group" aria-label="Χρώμα"></div>
+      <div class="tools2" id="tools2"></div>
+    </div>
+    <div class="row" id="dBtns"></div>
+  </section>
+
+  <section class="scr mid" id="sWho" hidden>
+    <p class="lead">Ποιος το βρήκε;</p>
+    <div class="opts" id="who"></div>
+  </section>
+
+  <section class="scr scroll" id="sRes" hidden>
+    <p class="lead" id="resL"></p>
+    <div class="gold bigw" id="resW"></div>
+    <div class="panel"><h3>Πόντοι</h3><div id="resR"></div></div>
+    <button class="btn big" id="resNext" type="button">Επόμενος</button>
+  </section>
+
+  <section class="scr" id="sWrite" hidden>
+    <div class="prog" id="wProg"></div>
+    <p class="lead" id="wLead"></p>
+    <input class="inp" id="wInp" type="text" maxlength="70" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Η πρότασή σου">
+    <div id="wCd"></div>
+    <div class="row"><button class="btn sec" id="wIdea" type="button">Δώσε μου ιδέα</button><button class="btn" id="wOk" type="button">Έτοιμο</button></div>
+    <div class="padw" id="vw" hidden><canvas class="pad" id="view" aria-label="Η ζωγραφιά του προηγούμενου"></canvas></div>
+  </section>
+
+  <section class="scr scroll" id="sAlbum" hidden>
+    <p class="lead" id="aT"></p>
+    <div id="aList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btn big" id="aNext" type="button">Επόμενο</button>
+  </section>
+
+  <section class="scr scroll" id="sEnd" hidden>
+    <p class="lead" id="eL"></p>
+    <div class="panel" id="eP"><h3>Τελική κατάταξη</h3><div id="eR"></div></div>
+    <div class="row"><button class="btn" id="eAgain" type="button">Ξανά με τους ίδιους</button></div>
+    <div class="row" id="eAlbRow"><button class="btn sec" id="eAlbum" type="button">Το άλμπουμ ξανά</button></div>
+    <div class="row"><button class="btn sec" id="eSetup" type="button">Άλλοι παίκτες ή ρυθμίσεις</button></div>
+    <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+  </section>
+</div>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el, say } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+
+/* ---------- Λέξεις για ζωγραφική (εύκολες, μέτριες, δύσκολες) και ιδέες για προτάσεις ---------- */
+const W = {
+  e: 'ήλιος|φεγγάρι|αστέρι|σύννεφο|βροχή|δέντρο|λουλούδι|σπίτι|πόρτα|παράθυρο|καρέκλα|τραπέζι|κρεβάτι|γάτα|σκύλος|ψάρι|πουλί|πεταλούδα|φίδι|αράχνη|μήλο|μπανάνα|καρπούζι|κεράσι|σταφύλι|πίτσα|παγωτό|τούρτα|αυγό|ψωμί|αυτοκίνητο|ποδήλατο|λεωφορείο|τρένο|αεροπλάνο|βάρκα|καράβι|μπάλα|μολύβι|βιβλίο|ρολόι|κλειδί|ομπρέλα|καπέλο|παπούτσι|γυαλιά|κάλτσα|μάτι|μύτη|χέρι|πόδι|καρδιά|δόντι|βουνό|θάλασσα|ποτάμι|φωτιά|κερί|λάμπα|τηλέφωνο|τηλεόραση|κιθάρα|τύμπανο|μαχαίρι|πιρούνι|κουτάλι|ποτήρι|φλιτζάνι|μπουκάλι|ψαλίδι|σκάλα|γέφυρα|φράχτης|σημαία|μπαλόνι|χιονάνθρωπος|ουράνιο τόξο|κεραυνός|χελώνα|ελέφαντας|καμηλοπάρδαλη|λιοντάρι|κουνέλι|βάτραχος|γουρούνι|αγελάδα|άλογο|πρόβατο|κότα|πάπια|μέλισσα|σαλιγκάρι|καβούρι|χταπόδι|φάλαινα|δελφίνι|καρχαρίας|πιγκουίνος|κουκουβάγια|ποντίκι|μαϊμού|αρκούδα|σκαντζόχοιρος|καρότο|ντομάτα|μανιτάρι|κρεμμύδι|λεμόνι|φράουλα|αχλάδι|τυρί|λουκάνικο|χάμπουργκερ|σκηνή|βαλίτσα|τσάντα|δαχτυλίδι|στέμμα|σπαθί|τόξο|άγκυρα|πύραυλος|ρομπότ|φάντασμα|σκελετός|κάκτος|φοίνικας|φύλλο|μαξιλάρι|σκούπα|κουβάς|σφυρί|πριόνι|καρφί|ζάρι|φάκελος|κουμπί|ζώνη|γάντι|κασκόλ|βρύση|μπανιέρα|οδοντόβουρτσα|χτένα|σαπούνι'.split('|'),
+  m: 'ανεμόμυλος|φάρος|κάστρο|πυραμίδα|ηφαίστειο|καταρράκτης|νησί|σπηλιά|έρημος|πυροσβέστης|αστυνομικός|γιατρός|μάγειρας|ζωγράφος|ψαράς|αγρότης|αστροναύτης|πειρατής|μάγος|κλόουν|βασιλιάς|δάσκαλος|κουρέας|ταχυδρόμος|δύτης|ορειβάτης|ναυαγοσώστης|σερβιτόρος|οδοντίατρος|ελικόπτερο|υποβρύχιο|τρακτέρ|ασθενοφόρο|μηχανάκι|πατίνι|αερόστατο|αλεξίπτωτο|τελεφερίκ|καρότσι|ψυγείο|πλυντήριο|φούρνος|ηλεκτρική σκούπα|σίδερο|ανεμιστήρας|καλοριφέρ|τοστιέρα|μικρόφωνο|ακουστικά|φωτογραφική μηχανή|τηλεσκόπιο|μικροσκόπιο|πυξίδα|χάρτης|υδρόγειος|ζυγαριά|θερμόμετρο|ξυπνητήρι|κλεψύδρα|μαγνήτης|φακός|κιάλια|σκάκι|τάβλι|χαρταετός|κούνια|τσουλήθρα|τραμπολίνο|καρουζέλ|πισίνα|γήπεδο|φανάρι|περίπτερο|σχολείο|εκκλησία|νοσοκομείο|φυλακή|ουρανοξύστης|καλύβα|ιγκλού|φωλιά|κυψέλη|ιστός αράχνης|αποτύπωμα|σκιά|καθρέφτης|κορνίζα|σκιάχτρο|σιντριβάνι|πηγάδι|βαρέλι|θησαυρός|σεντούκι|παγόβουνο|ανεμοστρόβιλος|κομήτης|δορυφόρος|πλανήτης|γοργόνα|δράκος|μονόκερος|βαμπίρ|μούμια|εξωγήινος|νεράιδα|γίγαντας|καγκουρό|κροκόδειλος|ρινόκερος|ιπποπόταμος|χαμαιλέοντας|παγώνι|φλαμίνγκο|παπαγάλος|νυχτερίδα|σκορπιός|μέδουσα|αστερίας|ιππόκαμπος|σουβλάκι|μουσακάς|σπανακόπιτα|φραπέ|μακαρόνια|ποπ κορν|λουκουμάς|τηγανητές πατάτες|μπρόκολο|ανανάς|ρόδι|σύκο|κάστανο|ηλιοτρόπιο|τριαντάφυλλο|γλάστρα|ποτιστήρι|τσουγκράνα|φτυάρι|ψαροκάικο|ναυάγιο|λιμάνι|αεροδρόμιο|σταθμός τρένου|βενζινάδικο|φούρναρης|υδραυλικός|ηλεκτρολόγος|οδηγός ταξί|διαιτητής|τερματοφύλακας|μπαλαρίνα|ακροβάτης|ζογκλέρ'.split('|'),
+  h: 'βαρεμάρα|ζήλια|πείνα|δίψα|κρύο|ζέστη|ύπνος|όνειρο|εφιάλτης|φόβος|χαρά|θυμός|έρωτας|φιλία|μοναξιά|τύχη|γκαντεμιά|βιασύνη|καθυστέρηση|εξεταστική|διάβασμα|ξενύχτι|χασμουρητό|φτέρνισμα|λόξυγκας|πονοκέφαλος|πονόδοντος|δίαιτα|γυμναστική|μποτιλιάρισμα|διακοπές|Δευτέρα πρωί|μισθός|λογαριασμός|χρέος|κληρονομιά|γάμος|διαζύγιο|γενέθλια|Πρωτοχρονιά|Πάσχα|Απόκριες|σεισμός|πλημμύρα|καύσωνας|διακοπή ρεύματος|ίντερνετ|κωδικός|άδεια μπαταρία|σέλφι|ηχώ|βαρύτητα|ταχύτητα|ησυχία|φασαρία|μυστικό|ψέμα|αλήθεια|κουτσομπολιό|καβγάς|συγγνώμη|νίκη|ήττα|ισοπαλία|πέναλτι|οφσάιντ|ρεκόρ|πρωτάθλημα|ντέρμπι|χορός|συρτάκι|καραόκε|ροχαλητό|υπνοβάτης|ναυαγός|δραπέτης|κλέφτης|ντετέκτιβ|κατάσκοπος|τουρίστας|γείτονας|πεθερά|δίδυμα|αόρατος άνθρωπος|μηχανή του χρόνου|τέλος του κόσμου|μαύρη τρύπα|σιωπή|υπομονή|περιέργεια|νοσταλγία|έκπληξη|ντροπή|τεμπελιά'.split('|'),
+};
+const TIERS = [['e', 'Εύκολη', 1], ['m', 'Μέτρια', 2], ['h', 'Δύσκολη', 3]];
+const IDEAS = 'Μια γάτα που οδηγεί ταξί|Ο παππούς κάνει σερφ|Ένας πιγκουίνος στην παραλία|Καθηγητής που κοιμάται στο μάθημα|Σουβλάκι με φτερά|Ένα ψάρι που κάνει μπάνιο|Δράκος που φοβάται μια κότα|Αστροναύτης που χάνει το λεωφορείο|Γιαγιά που παίζει μπάσκετ|Σκύλος που διαβάζει εφημερίδα|Ένα ψυγείο που τρέχει μαραθώνιο|Εξωγήινος που ψωνίζει στη λαϊκή|Πειρατής με ομπρέλα|Κότα που γεννάει χρυσά αυγά|Ρομπότ που κλαίει|Ελέφαντας πάνω σε πατίνι|Φοιτητής που ξυπνάει το μεσημέρι|Ένας κάκτος που αγκαλιάζει μπαλόνι|Μάγειρας που καίει το νερό|Φάντασμα που φοβάται το σκοτάδι|Καμηλοπάρδαλη με κασκόλ|Τυρί που κυνηγάει ποντίκι|Βασιλιάς που πλένει πιάτα|Χιονάνθρωπος στην έρημο|Καρχαρίας στον οδοντίατρο|Αρκούδα που κάνει γιόγκα|Τερματοφύλακας που κοιμάται|Μια πίτσα που πετάει σαν ιπτάμενος δίσκος|Γλάρος που κλέβει τυρόπιτα|Κλόουν σε συνέντευξη για δουλειά|Βαμπίρ που πίνει φραπέ|Χταπόδι που παίζει ντραμς|Δεινόσαυρος σε ποδήλατο|Σαλιγκάρι που παίρνει κλήση για ταχύτητα|Μάγος που χάνει το καπέλο του|Πατάτα που κάνει ηλιοθεραπεία|Μέλισσα που τσιμπάει μπαλόνι|Λιοντάρι στο κομμωτήριο|Γοργόνα που δεν ξέρει κολύμπι|Άγιος Βασίλης με μηχανάκι|Σκελετός που χορεύει ζεϊμπέκικο|Αγελάδα σε αερόστατο|Ποντίκι που σηκώνει βάρη|Κουκουβάγια με γυαλιά ηλίου|Ένα κρεμμύδι που κλαίει'.split('|');
+
+/* ---------- Χαρτί ζωγραφικής ----------
+   Μια ζωγραφιά είναι λίστα από γραμμές { c: χρώμα (-1 = γόμα), w: πάχος, p: [x, y, x, y, ...] } με συντεταγμένες 0..1000. */
+const PAPER = '#fbf3df', COLORS = ['#1d1208', '#8a8a8a', '#de3b2b', '#f08a24', '#f4c61f', '#4aa33a', '#2bb0c9', '#2b62c9', '#8a3fc2', '#e86aa6', '#8a5a2b', '#ffffff'];
+const CNAME = ['Μαύρο', 'Γκρι', 'Κόκκινο', 'Πορτοκαλί', 'Κίτρινο', 'Πράσινο', 'Γαλάζιο', 'Μπλε', 'Μοβ', 'Ροζ', 'Καφέ', 'Άσπρο'];
+const SIZES = [5, 11, 24], ERASE = -1, MAXPTS = 7000, MAXSTROKE = 1600;
+function styleFor(ctx, K, op) {
+  const w = (SIZES[op.w] || SIZES[1]) * (op.c === ERASE ? 2.4 : 1) * K;
+  ctx.strokeStyle = ctx.fillStyle = op.c === ERASE ? PAPER : (COLORS[op.c] || COLORS[0]);
+  ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round';
+  return w;
+}
+function strokeOp(ctx, K, op, nPts) {
+  const p = op.p, n = Math.min(nPts == null ? p.length / 2 : nPts, p.length / 2);
+  if (n <= 0) return;
+  const w = styleFor(ctx, K, op);
+  if (n === 1) { ctx.beginPath(); ctx.arc(p[0] * K, p[1] * K, w / 2, 0, 6.2832); ctx.fill(); return; }
+  ctx.beginPath(); ctx.moveTo(p[0] * K, p[1] * K);
+  for (let i = 1; i < n - 1; i++) { const x = p[2 * i] * K, y = p[2 * i + 1] * K; ctx.quadraticCurveTo(x, y, (x + p[2 * i + 2] * K) / 2, (y + p[2 * i + 3] * K) / 2); }
+  ctx.lineTo(p[2 * (n - 1)] * K, p[2 * (n - 1) + 1] * K); ctx.stroke();
+}
+function paintOps(canvas, ops, limit) {
+  const ctx = canvas.getContext('2d'), K = canvas.width / 1000;
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  let left = limit == null ? Infinity : limit;
+  for (let i = 0; i < ops.length && left > 0; i++) { const n = ops[i].p.length / 2; strokeOp(ctx, K, ops[i], Math.min(n, left)); left -= n; }
+}
+const countPts = ops => ops.reduce((a, o) => a + o.p.length / 2, 0);
+function sizeCanvas(canvas, cssPx) { const d = Math.min(window.devicePixelRatio || 1, 3), px = Math.max(60, Math.round(cssPx * d)); if (canvas.width !== px) { canvas.width = px; canvas.height = px; } }
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function replay(canvas, ops, ms, done) {             // ξαναζωγραφίζει τη ζωγραφιά γραμμή-γραμμή
+  const total = countPts(ops);
+  if (!total || calm) { paintOps(canvas, ops); if (done) done(); return () => {}; }
+  const t0 = performance.now(); let raf = 0, dead = false;
+  const step = now => { if (dead) return; const f = Math.min(1, (now - t0) / ms); paintOps(canvas, ops, Math.ceil(total * f)); if (f < 1) raf = requestAnimationFrame(step); else if (done) done(); };
+  raf = requestAnimationFrame(step);
+  return () => { dead = true; cancelAnimationFrame(raf); paintOps(canvas, ops); };
+}
+const validOps = a => Array.isArray(a) && a.length <= 2000 && a.every(o => o && Number.isInteger(o.c) && o.c >= -1 && o.c < COLORS.length && [0, 1, 2].includes(o.w)
+  && Array.isArray(o.p) && o.p.length >= 2 && o.p.length % 2 === 0 && o.p.length <= MAXSTROKE * 2 && o.p.every(v => Number.isInteger(v) && v >= 0 && v <= 1000));
+
+function makePad(canvas) {
+  const ctx = canvas.getContext('2d');
+  let ops = [], undone = [], cur = null, color = 0, size = 1, eraser = false, locked = false, pid = null, pts = 0;
+  const K = () => canvas.width / 1000;
+  const pos = e => { const r = canvas.getBoundingClientRect(); const f = v => Math.max(0, Math.min(1000, Math.round(v * 1000))); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; };
+  const redraw = () => paintOps(canvas, ops);
+  function add(e) {
+    const [x, y] = pos(e), p = cur.p, n = p.length, dx = x - p[n - 2], dy = y - p[n - 1];
+    if (dx * dx + dy * dy < 9 || pts >= MAXPTS || n >= MAXSTROKE * 2) return;
+    p.push(x, y); pts++;
+    const k = K(); styleFor(ctx, k, cur); ctx.beginPath(); ctx.moveTo(p[n - 2] * k, p[n - 1] * k); ctx.lineTo(x * k, y * k); ctx.stroke();
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (locked || pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    if (pts >= MAXPTS) { toast('Γέμισε το χαρτί'); return; }
+    pid = e.pointerId; try { canvas.setPointerCapture(pid); } catch (err) {}
+    const [x, y] = pos(e); cur = { c: eraser ? ERASE : color, w: size, p: [x, y] }; ops.push(cur); undone = []; pts++;
+    strokeOp(ctx, K(), cur);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid || !cur) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (evs.length) evs.forEach(add); else add(e);
+  });
+  const up = e => { if (e.pointerId !== pid) return; pid = null; cur = null; redraw(); };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // για να μη σκρολάρει η σελίδα σε παλιά Safari
+  return {
+    ops: () => ops.map(o => ({ c: o.c, w: o.w, p: o.p.slice() })),
+    load(a) { ops = a.map(o => ({ c: o.c, w: o.w, p: o.p.slice() })); undone = []; pts = countPts(ops); pid = null; cur = null; redraw(); },
+    reset() { ops = []; undone = []; pts = 0; pid = null; cur = null; redraw(); },
+    undo() { if (cur || !ops.length) return; undone.push(ops.pop()); pts = countPts(ops); redraw(); },
+    wipe() { if (cur || !ops.length) return false; ops = []; undone = []; pts = 0; redraw(); return true; },
+    color: i => { color = i; eraser = false; }, size: i => { size = i; }, eraser: b => { eraser = b; },
+    state: () => ({ color, size, eraser }),
+    lock: b => { locked = b; if (b) { pid = null; cur = null; } },
+    empty: () => !ops.length, redraw,
+  };
+}
+
+/* ---------- Κατάσταση ---------- */
+const KEY = 'hub.draw', TIMES = [0, 60, 90, 120], MAXP = 10;
+const sv = store.get(KEY, {}) || {};
+const cfg = { mode: (sv.cfg || {}).mode === 'tel' ? 'tel' : 'guess', rounds: [1, 2, 3].includes((sv.cfg || {}).rounds) ? sv.cfg.rounds : 2,
+  steps: Number.isInteger((sv.cfg || {}).steps) ? sv.cfg.steps : 0, time: TIMES.includes((sv.cfg || {}).time) ? sv.cfg.time : 90 };
+const used = { e: [], m: [], h: [] };
+for (const k of ['e', 'm', 'h']) if (sv.used && Array.isArray(sv.used[k])) used[k] = sv.used[k].filter(i => Number.isInteger(i) && i >= 0 && i < W[k].length);
+let g = null, cd = null, stopReplay = null;
+const isName = v => typeof v === 'string' && v.length > 0 && v.length <= 12;
+const isTxt = v => typeof v === 'string' && v.length > 0 && v.length <= 80;
+function restore(o) {
+  if (!o || !Array.isArray(o.players) || !o.players.every(isName) || !TIMES.includes(o.time)) return null;
+  const N = o.players.length;
+  if (o.mode === 'guess') {
+    if (N < 2 || N > MAXP || ![1, 2, 3].includes(o.rounds) || !Number.isInteger(o.turn) || o.turn < 0 || o.turn >= N * o.rounds) return null;
+    if (!Array.isArray(o.scores) || o.scores.length !== N || !o.scores.every(Number.isInteger)) return null;
+    if (!Array.isArray(o.options) || o.options.length !== 3 || !o.options.every(isTxt)) return null;
+    const r = o.res, okRes = o.phase === 'res' && r && typeof r === 'object' && isTxt(r.word) && Number.isInteger(r.who) && r.who >= -1 && r.who < N && [1, 2, 3].includes(r.pts);
+    return { mode: 'guess', players: o.players, rounds: o.rounds, time: o.time, turn: o.turn, scores: o.scores, options: o.options, pick: -1, phase: okRes ? 'res' : 'pass',
+      res: okRes ? { word: r.word, who: r.who, why: r.why === 'time' ? 'time' : '', pts: r.pts } : null };
+  }
+  if (o.mode === 'tel') {
+    if (N < 3 || N > MAXP || !Number.isInteger(o.steps) || o.steps < 3 || o.steps > N || !Number.isInteger(o.r) || !Number.isInteger(o.k) || o.k < 0 || o.k >= N || o.r < 0 || o.r > o.steps) return null;
+    if (!Array.isArray(o.chains) || o.chains.length !== N) return null;
+    for (const ch of o.chains) if (!Array.isArray(ch) || !ch.every(x => x && Number.isInteger(x.by) && x.by >= 0 && x.by < N && (x.t === 'text' ? isTxt(x.v) : x.t === 'draw' && validOps(x.ops)))) return null;
+    const done = o.r >= o.steps;
+    if (!o.chains.every((ch, c) => ch.length === (done ? o.steps : o.r + (((c + o.r) % N) < o.k ? 1 : 0)))) return null;
+    return { mode: 'tel', players: o.players, steps: o.steps, time: o.time, r: o.r, k: o.k, chains: o.chains, phase: done ? 'album' : 'pass', ac: 0, ai: 0 };
+  }
+  return null;
+}
+try { g = restore(sv.g); } catch (e) { g = null; }
+const persist = () => { store.set(KEY, { cfg, used, g }); };
+const SCR = ['sSetup', 'sPick', 'sDraw', 'sWho', 'sRes', 'sWrite', 'sAlbum', 'sEnd'];
+function show(id) { SCR.forEach(k => { $('#' + k).hidden = k !== id; }); const s = $('#' + id); if (s.classList.contains('scroll')) s.scrollTop = 0; }
+function stopClock() { if (cd) cd.stop(); cd = null; }
+function clock(box, secs, onEnd) { stopClock(); box.hidden = !secs; if (secs) cd = Hub.countdown(box, secs, { onEnd }); }
+
+/* ---------- Ρυθμίσεις ---------- */
+let ros = null;
+const minP = () => cfg.mode === 'tel' ? 3 : 2;
+function stepsFor(n) { const s = cfg.steps >= 3 ? cfg.steps : Math.min(n, 6); return Math.max(3, Math.min(n, s)); }
+function paintSetup() {
+  if (!ros) return;
+  const n = ros.names().length, tel = cfg.mode === 'tel';
+  $$('#mode button').forEach(b => b.classList.toggle('on', b.dataset.m === cfg.mode));
+  $('#how').textContent = tel
+    ? 'Όλοι γράφουν από μία πρόταση. Μετά το κινητό κάνει κύκλους: ο επόμενος ζωγραφίζει αυτό που διάβασε, ο επόμενος γράφει τι βλέπει στη ζωγραφιά, και πάλι από την αρχή. Κανείς δεν βλέπει τα προηγούμενα. Στο τέλος ανοίγει το άλμπουμ και βλέπετε πού κατέληξε κάθε πρόταση. Για 3 έως 10 παίκτες.'
+    : 'Ένας παίρνει το κινητό, διαλέγει κρυφά μια λέξη και τη ζωγραφίζει. Οι υπόλοιποι βλέπουν την οθόνη και φωνάζουν τι είναι. Αν το βρουν πριν τελειώσει ο χρόνος, παίρνουν πόντους κι αυτός που το βρήκε κι αυτός που ζωγράφιζε. Για 2 έως 10 παίκτες.';
+  $('#setRounds').hidden = tel; $('#setSteps').hidden = !tel;
+  $('#rVal').textContent = cfg.rounds; $('#rMinus').disabled = cfg.rounds <= 1; $('#rPlus').disabled = cfg.rounds >= 3;
+  const st = stepsFor(Math.max(3, n));
+  $('#sVal').textContent = st; $('#sMinus').disabled = st <= 3; $('#sPlus').disabled = st >= Math.max(3, n);
+  const turns = Math.max(3, n) * st, mins = Math.max(1, Math.round(turns * ((cfg.time || 75) * 0.5 + 25) / 60));
+  $('#stInfo').textContent = `ανά πρόταση · περίπου ${mins} λεπτά`;
+  $$('#time button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time));
+  $('#start').disabled = n < minP();
+  $('#start').textContent = n < minP() ? `Θέλει τουλάχιστον ${minP()} παίκτες` : 'Ξεκινάμε';
+}
+ros = Hub.roster($('#roster'), { id: 'draw', min: 2, max: MAXP, onChange: paintSetup });
+$$('#mode button').forEach(b => b.addEventListener('click', () => { cfg.mode = b.dataset.m; sfx.tap(); persist(); paintSetup(); }));
+$$('#time button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
+$('#rMinus').addEventListener('click', () => { cfg.rounds = Math.max(1, cfg.rounds - 1); sfx.tap(); persist(); paintSetup(); });
+$('#rPlus').addEventListener('click', () => { cfg.rounds = Math.min(3, cfg.rounds + 1); sfx.tap(); persist(); paintSetup(); });
+const bumpSteps = d => { const n = Math.max(3, ros.names().length); cfg.steps = Math.max(3, Math.min(n, stepsFor(n) + d)); sfx.tap(); persist(); paintSetup(); };
+$('#sMinus').addEventListener('click', () => bumpSteps(-1));
+$('#sPlus').addEventListener('click', () => bumpSteps(1));
+
+/* ---------- Εργαλεία ζωγραφικής ---------- */
+const pad = makePad($('#pad'));
+const colsEl = $('#cols'), tools = $('#tools2');
+COLORS.forEach((c, i) => { const b = el('button'); b.type = 'button'; b.style.background = c; b.dataset.c = i; b.setAttribute('aria-label', CNAME[i]); b.addEventListener('click', () => { pad.color(i); sfx.tap(); paintTools(); }); colsEl.appendChild(b); });
+const tbtn = (id, label, html, fn) => { const b = el('button'); b.type = 'button'; b.id = id; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); tools.appendChild(b); return b; };
+[8, 13, 20].forEach((d, i) => tbtn('sz' + i, ['Λεπτή γραμμή', 'Μεσαία γραμμή', 'Χοντρή γραμμή'][i], `<i style="width:${d}px;height:${d}px"></i>`, () => { pad.size(i); sfx.tap(); paintTools(); }));
+tbtn('erase', 'Γόμα', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 19.5h11M5 15.5l8.5-9 5.5 5.2-7.3 7.8H8.5z"/><path d="M9.8 10.4l5.5 5.2"/></svg>', () => { pad.eraser(!pad.state().eraser); sfx.tap(); paintTools(); });
+tbtn('undo', 'Αναίρεση', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H9"/></svg>', () => { pad.undo(); sfx.tap(); });
+tbtn('wipe', 'Σβήσε τα όλα', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6"/></svg>', async () => {
+  if (pad.empty()) return;
+  if (await Hub.ask('Σβήσιμο', 'Να σβηστεί όλη η ζωγραφιά;', 'Σβήσε', 'Άκυρο')) pad.wipe();
+});
+function paintTools() {
+  const s = pad.state();
+  [...colsEl.children].forEach((b, i) => b.classList.toggle('on', !s.eraser && i === s.color));
+  [0, 1, 2].forEach(i => $('#sz' + i).classList.toggle('on', i === s.size));
+  $('#erase').classList.toggle('on', s.eraser);
+}
+function fitPad(canvas, wrap) {
+  const side = Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight) - 12);
+  if (side < 40) return;
+  canvas.style.width = canvas.style.height = side + 'px';
+  sizeCanvas(canvas, side - 10);
+}
+function openPad() {                                 // καθαρό χαρτί, μαύρο μεσαίο μολύβι
+  show('sDraw');
+  pad.reset(); pad.color(0); pad.size(1); pad.eraser(false); pad.lock(false); paintTools();
+}
+const layPad = () => { fitPad($('#pad'), $('#padw')); pad.redraw(); };   // αφού μπουν τα κείμενα και ο χρόνος, για να ξέρουμε πόσος χώρος μένει
+window.addEventListener('resize', () => {
+  if (!$('#sDraw').hidden) layPad();
+  if (!$('#vw').hidden && !$('#sWrite').hidden && g && g.mode === 'tel') { fitPad($('#view'), $('#vw')); paintOps($('#view'), g.chains[chainOf(g.k)][g.r - 1].ops); }
+});
+function ranks(box, players, scores) {
+  const order = players.map((p, k) => ({ p, t: scores[k] })).sort((a, b) => b.t - a.t), top = order[0].t;
+  box.textContent = '';
+  order.forEach(o => { const pos = order.findIndex(x => x.t === o.t) + 1, r = el('div', 'rank' + (o.t === top && top > 0 ? ' first' : '')); r.appendChild(el('i', '', pos + '.')); r.appendChild(el('span', '', o.p)); r.appendChild(el('b', 'gold', String(o.t))); box.appendChild(r); });
+  return order.filter(o => o.t === top).map(o => o.p);
+}
+
+/* ---------- Μάντεψε ---------- */
+function pickWord(k) {                               // λέξη που δεν έχει ξαναβγεί
+  let free = W[k].map((_, i) => i).filter(i => !used[k].includes(i));
+  if (!free.length) { used[k] = []; free = W[k].map((_, i) => i); }
+  const i = free[(Math.random() * free.length) | 0]; used[k].push(i); return W[k][i];
+}
+const drawer = () => g.turn % g.players.length;
+function guessTurn() {
+  stopClock(); g.phase = 'pass'; persist();
+  show('sPick'); $('#pickL').textContent = ''; $('#opts').textContent = '';
+  const d = g.players[drawer()], n = g.players.length, rd = Math.floor(g.turn / n) + 1;
+  Hub.handoff({ to: d, text: `Γύρος ${rd} από ${g.rounds}. Ζωγραφίζεις εσύ.\nΔιάλεξε λέξη χωρίς να βλέπουν οι άλλοι.` }).then(() => {
+    $('#pickL').textContent = 'Διάλεξε τι θα ζωγραφίσεις';
+    const box = $('#opts'); box.textContent = '';
+    g.options.forEach((w, i) => {
+      const b = el('button', 'btn opt'); b.type = 'button'; b.appendChild(el('span', '', w)); b.appendChild(el('small', '', `${TIERS[i][1]}\n${TIERS[i][2]} ${TIERS[i][2] === 1 ? 'πόντος' : 'πόντοι'}`)); b.lastChild.style.whiteSpace = 'pre-line';
+      b.addEventListener('click', () => { sfx.tap(); g.pick = i; guessDraw(); });
+      box.appendChild(b);
+    });
+  });
+}
+function guessDraw() {
+  openPad();
+  $('#dSay').textContent = `Ζωγραφίζει: ${g.players[drawer()]}. Οι άλλοι μαντεύουν φωναχτά!`;
+  const pk = $('#peek'); pk.hidden = false; pk.textContent = 'Κράτα πατημένο για να δεις τη λέξη';
+  const btns = $('#dBtns'); btns.textContent = '';
+  const no = el('button', 'btn sec', 'Πάσο'), yes = el('button', 'btn', 'Το βρήκαν!'); no.type = yes.type = 'button'; no.id = 'dNo'; yes.id = 'dYes';
+  no.addEventListener('click', () => guessEnd(-1, 'pass')); yes.addEventListener('click', () => { sfx.tap(); stopClock(); pad.lock(true); if (g.players.length === 2) guessEnd(1 - drawer()); else guessWho(); });
+  btns.appendChild(no); btns.appendChild(yes);
+  clock($('#dCd'), g.time, () => guessEnd(-1, 'time'));
+  layPad();
+}
+Hub.hold($('#peek'), () => { if (g && g.mode === 'guess' && g.pick >= 0) $('#peek').textContent = g.options[g.pick]; }, () => { $('#peek').textContent = 'Κράτα πατημένο για να δεις τη λέξη'; });
+function guessWho() {
+  show('sWho'); const box = $('#who'); box.textContent = '';
+  g.players.forEach((p, k) => { if (k === drawer()) return; const b = el('button', 'btn opt'); b.type = 'button'; b.appendChild(el('span', '', p)); b.addEventListener('click', () => { sfx.tap(); guessEnd(k); }); box.appendChild(b); });
+  const none = el('button', 'btn sec opt'); none.type = 'button'; none.appendChild(el('span', '', 'Τελικά κανείς')); none.addEventListener('click', () => guessEnd(-1, 'pass')); box.appendChild(none);
+}
+function guessEnd(who, why) {
+  stopClock(); pad.lock(true);
+  const pts = TIERS[g.pick][2], d = drawer();
+  if (who >= 0) { g.scores[who] += pts; g.scores[d] += pts; }
+  g.res = { word: g.options[g.pick], who, why: why || '', pts };
+  g.phase = 'res'; persist(); guessRes();
+  if (who >= 0) sfx.win(); else sfx.lose();
+}
+function guessRes() {
+  show('sRes'); const r = g.res, d = g.players[drawer()], last = g.turn + 1 >= g.players.length * g.rounds;
+  $('#resL').textContent = r.who >= 0 ? `Το βρήκε: ${g.players[r.who]}\n+${r.pts} και στους δύο (${g.players[r.who]}, ${d})` : r.why === 'time' ? 'Τέλος χρόνου! Κανείς δεν το βρήκε.' : 'Κανείς δεν το βρήκε.';
+  $('#resW').textContent = r.word;
+  ranks($('#resR'), g.players, g.scores);
+  $('#resNext').textContent = last ? 'Τελική κατάταξη' : `Επόμενος: ${g.players[(g.turn + 1) % g.players.length]}`;
+}
+$('#resNext').addEventListener('click', () => {
+  sfx.tap();
+  if (g.turn + 1 >= g.players.length * g.rounds) { endGuess(); return; }
+  g.turn++; g.pick = -1; g.res = null; g.options = TIERS.map(t => pickWord(t[0])); guessTurn();
+});
+function endGuess() {
+  const firsts = ranks($('#eR'), g.players, g.scores);
+  $('#eL').textContent = Math.max(...g.scores) === 0 ? 'Κανείς δεν πήρε πόντο!' : firsts.length > 1 ? 'Ισοπαλία στην κορυφή: ' + firsts.join(', ') : 'Νίκη: ' + firsts[0];
+  $('#eP').hidden = false; $('#eAlbRow').hidden = true;
+  last = { mode: 'guess', players: g.players }; g = null; persist(); show('sEnd'); sfx.win();
+}
+
+/* ---------- Χαλασμένο τηλέφωνο ----------
+   N παίκτες, N προτάσεις που τρέχουν παράλληλα. Στον γύρο r ο παίκτης k πιάνει την πρόταση (k - r) mod N:
+   γύρος 0 γράφει, μονοί γύροι ζωγραφίζει, ζυγοί περιγράφει. Έτσι κανείς δεν ξαναβλέπει πρόταση που έχει πιάσει. */
+const chainOf = k => (((k - g.r) % g.players.length) + g.players.length) % g.players.length;
+const kindOf = r => r === 0 ? 'write' : r % 2 ? 'draw' : 'desc';
+function telTurn() {
+  stopClock(); g.phase = 'pass'; persist();
+  show('sWrite'); $('#wLead').textContent = ''; $('#wInp').value = ''; $('#wInp').hidden = true; $('#vw').hidden = true; $('#wIdea').hidden = true; $('#wOk').hidden = true; $('#wCd').hidden = true; $('#wProg').textContent = '';
+  const kind = kindOf(g.r), who = g.players[g.k];
+  const txt = kind === 'write' ? 'Θα γράψεις μια πρόταση.' : kind === 'draw' ? 'Θα ζωγραφίσεις μια πρόταση.' : 'Θα γράψεις τι βλέπεις σε μια ζωγραφιά.';
+  Hub.handoff({ to: who, text: `${txt}\nΜη δείξεις την οθόνη σε κανέναν.` }).then(() => {
+    g.phase = 'task';
+    const prog = `Γύρος ${g.r + 1} από ${g.steps} · παίκτης ${g.k + 1} από ${g.players.length}`;
+    const prev = g.r ? g.chains[chainOf(g.k)][g.r - 1] : null;
+    if (kind === 'draw') {
+      openPad(); $('#peek').hidden = true;
+      $('#dSay').textContent = ''; $('#dSay').append('Ζωγράφισε: ', el('b', '', prev.v));
+      const btns = $('#dBtns'); btns.textContent = '';
+      const ok = el('button', 'btn', 'Έτοιμο'); ok.type = 'button'; ok.id = 'dOk';
+      ok.addEventListener('click', () => { if (pad.empty()) { toast('Ζωγράφισε κάτι πρώτα'); return; } sfx.tap(); telSubmit(); });
+      btns.appendChild(ok);
+      clock($('#dCd'), g.time, () => { toast('Τέλος χρόνου!'); telSubmit(); });
+      layPad();
+      return;
+    }
+    show('sWrite'); $('#wProg').textContent = prog; $('#wInp').hidden = false; $('#wOk').hidden = false; $('#wInp').value = '';
+    $('#wIdea').hidden = kind !== 'write';
+    if (kind === 'write') { $('#wLead').textContent = 'Γράψε μια πρόταση για να τη ζωγραφίσει ο επόμενος.'; $('#wInp').placeholder = 'π.χ. Μια γάτα που οδηγεί ταξί'; }
+    else {
+      $('#wLead').textContent = 'Τι δείχνει η ζωγραφιά; Γράψε το.'; $('#wInp').placeholder = 'Αυτό που βλέπεις';
+      $('#vw').hidden = false;
+    }
+    clock($('#wCd'), g.time ? 45 : 0, () => { toast('Τέλος χρόνου!'); telSubmit(true); });
+    if (kind === 'desc') { fitPad($('#view'), $('#vw')); paintOps($('#view'), prev.ops); }
+  });
+}
+const randomIdea = () => IDEAS[(Math.random() * IDEAS.length) | 0];
+$('#wIdea').addEventListener('click', () => { sfx.tap(); $('#wInp').value = randomIdea(); });
+$('#wOk').addEventListener('click', () => { if (!Hub.cleanName($('#wInp').value)) { toast('Γράψε κάτι πρώτα'); return; } sfx.tap(); telSubmit(); });
+$('#wInp').addEventListener('keydown', e => { if (e.key === 'Enter') { e.preventDefault(); $('#wOk').click(); } });
+const cleanText = v => Hub.cleanName(v, 70);
+function telSubmit(timeout) {
+  if (!g || g.mode !== 'tel' || g.phase !== 'task') return;
+  stopClock();
+  const kind = kindOf(g.r), c = chainOf(g.k);
+  if (kind === 'draw') { pad.lock(true); g.chains[c].push({ t: 'draw', by: g.k, ops: pad.ops() }); }
+  else {
+    let v = cleanText($('#wInp').value);
+    if (!v) v = kind === 'write' ? randomIdea() : 'Δεν πρόλαβα να γράψω';
+    g.chains[c].push({ t: 'text', by: g.k, v }); $('#wInp').blur();
+  }
+  g.k++;
+  if (g.k >= g.players.length) { g.k = 0; g.r++; }
+  if (g.r >= g.steps) { g.phase = 'album'; g.ac = 0; g.ai = 0; persist(); sfx.good(); albumIntro(); return; }
+  telTurn();
+}
+function albumIntro() {
+  show('sAlbum'); $('#aList').textContent = ''; $('#aT').textContent = 'Τελειώσατε! Μαζευτείτε όλοι γύρω από το κινητό.';
+  $('#aNext').textContent = 'Άνοιξε το άλμπουμ'; g.ai = -1;
+}
+function albumShow(c, upto, animate) {
+  const ch = g.chains[c], list = $('#aList');
+  $('#aT').textContent = `Πρόταση ${c + 1} από ${g.players.length} · ξεκίνησε: ${g.players[ch[0].by]}`;
+  if (stopReplay) { stopReplay(); stopReplay = null; }
+  while (list.children.length > upto + 1) list.lastChild.remove();
+  for (let i = list.children.length; i <= upto; i++) {
+    const x = ch[i], e = el('div', 'entry');
+    e.appendChild(el('small', '', (x.t === 'draw' ? 'Ζωγράφισε: ' : i === 0 ? 'Έγραψε: ' : 'Είδε και έγραψε: ') + g.players[x.by]));
+    if (x.t === 'text') e.appendChild(el('p', '', x.v));
+    else {
+      const cv = el('canvas'); cv.setAttribute('role', 'img'); cv.setAttribute('aria-label', 'Ζωγραφιά: ' + g.players[x.by]); e.appendChild(cv); list.appendChild(e);
+      sizeCanvas(cv, Math.min(520, cv.clientWidth || 340));
+      if (animate && i === upto) stopReplay = replay(cv, x.ops, 2200); else paintOps(cv, x.ops);
+      continue;
+    }
+    list.appendChild(e);
+  }
+  const lastStep = upto >= ch.length - 1, lastChain = c >= g.players.length - 1;
+  $('#aNext').textContent = !lastStep ? 'Επόμενο' : lastChain ? 'Τέλος' : 'Επόμενη πρόταση';
+  const s = $('#sAlbum'); requestAnimationFrame(() => { s.scrollTop = s.scrollHeight; });
+}
+$('#aNext').addEventListener('click', () => {
+  sfx.tap();
+  const ch = g.chains[g.ac];
+  if (g.ai < ch.length - 1) { g.ai++; albumShow(g.ac, g.ai, true); return; }
+  if (g.ac < g.players.length - 1) { g.ac++; g.ai = 0; $('#aList').textContent = ''; albumShow(g.ac, 0, true); $('#sAlbum').scrollTop = 0; return; }
+  if (stopReplay) { stopReplay(); stopReplay = null; }
+  $('#eL').textContent = 'Αυτό ήταν! Ποια πρόταση χάλασε περισσότερο;'; $('#eP').hidden = true; $('#eAlbRow').hidden = false;
+  show('sEnd'); sfx.win();
+});
+$('#eAlbum').addEventListener('click', () => { if (!g || g.mode !== 'tel') return; sfx.tap(); g.ac = 0; g.ai = 0; show('sAlbum'); $('#aList').textContent = ''; albumShow(0, 0, true); });
+
+/* ---------- Έναρξη, τέλος, συνέχεια ---------- */
+let last = null;
+function startGame(players) {
+  if (cfg.mode === 'tel') { g = { mode: 'tel', players, steps: stepsFor(players.length), time: cfg.time, r: 0, k: 0, chains: players.map(() => []), phase: 'pass', ac: 0, ai: 0 }; telTurn(); }
+  else { g = { mode: 'guess', players, rounds: cfg.rounds, time: cfg.time, turn: 0, scores: players.map(() => 0), options: TIERS.map(t => pickWord(t[0])), pick: -1, phase: 'pass', res: null }; guessTurn(); }
+}
+$('#start').addEventListener('click', () => {
+  const players = ros.names();
+  if (players.length < minP()) { toast(`Θέλει τουλάχιστον ${minP()} παίκτες`); return; }
+  sfx.tap(); startGame(players);
+});
+function toSetup() { stopClock(); if (stopReplay) { stopReplay(); stopReplay = null; } g = null; last = null; persist(); show('sSetup'); ros.repaint(); }
+$('#eAgain').addEventListener('click', () => {
+  sfx.tap();
+  const players = g ? g.players : last ? last.players : null;
+  if (g) cfg.mode = g.mode; else if (last) cfg.mode = last.mode;
+  if (!players) { toSetup(); return; }
+  if (stopReplay) { stopReplay(); stopReplay = null; }
+  startGame(players.slice());
+});
+$('#eSetup').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#new').addEventListener('click', async () => {
+  sfx.tap();
+  if (!g || !$('#sEnd').hidden) { toSetup(); return; }
+  if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+paintSetup();
+if (!g) show('sSetup');
+else if (g.mode === 'guess') { if (g.phase === 'res' && g.res) guessRes(); else guessTurn(); }
+else if (g.phase === 'album') albumIntro();
+else telTurn();
+if (location.hash === '#test') window.__d = { get: () => JSON.parse(JSON.stringify({ g, cfg, used })), pad, W, IDEAS, chainOf: k => chainOf(k), kindOf, restore };
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

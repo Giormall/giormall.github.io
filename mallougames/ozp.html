@@ -1,0 +1,236 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Όνομα-Ζώο-Πράγμα</title>
+<style>
+.top h1{font-size:clamp(13px,4.9vw,26px);white-space:nowrap}
+.letter{width:min(52vw,210px);aspect-ratio:1;margin:6px auto 0;display:grid;place-items:center;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:26px;
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;
+  box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3);font-size:min(34vw,140px);font-weight:900;color:#5a2c0e;text-shadow:0 2px 0 rgba(255,235,200,.6);line-height:1}
+.letter.land{animation:pop .3s ease-out}
+.catl{display:flex;flex-wrap:wrap;gap:8px;justify-content:center}
+.catl span{padding:7px 13px;border-radius:99px;font-weight:800;font-size:15px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2)}
+.gridw{overflow-x:auto;-webkit-overflow-scrolling:touch;border-radius:12px}
+table.sc{border-collapse:separate;border-spacing:4px;width:100%;font-weight:800}
+table.sc th{font-size:13px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2);font-weight:800;max-width:74px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;padding:2px}
+table.sc th.c{text-align:left;color:var(--soft);font-size:14px;max-width:96px}
+table.sc td{text-align:center;min-width:46px}
+table.sc td button{width:100%;min-width:44px;height:44px;border:0;border-radius:10px;cursor:pointer;font-weight:900;font-size:18px;color:#b89a80;background:rgba(40,16,4,.55);box-shadow:inset 0 2px 4px rgba(0,0,0,.45);font-variant-numeric:tabular-nums}
+table.sc td button.v10{background:#5f9e3e;color:#fff;box-shadow:0 2px 0 #3c6a25}
+table.sc td button.v5{background:#d9a520;color:#3d2606;box-shadow:0 2px 0 #9a7210}
+table.sc td button.v20{background:#de4b31;color:#fff;box-shadow:0 2px 0 #8a2214}
+table.sc tr.sum td{font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2);padding-top:6px;font-variant-numeric:tabular-nums}
+table.sc tr.tot td{font-size:22px}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.rank + .rank{margin-top:8px}
+.rank i{font-style:normal;width:26px;color:#ffe27a}
+.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
+.rnd{text-align:center;font-weight:800;font-size:15px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+</style>
+</head>
+<body class="game">
+<div class="page"><div class="pagein">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Όνομα-Ζώο-Πράγμα</h1>
+    <button class="rb" id="new" aria-label="Νέο παιχνίδι"></button>
+  </header>
+
+  <section id="pSetup">
+    <div class="panel"><h3>Ποιοι παίζουν</h3><div id="roster"></div></div>
+    <div class="panel" style="margin-top:12px"><h3>Κατηγορίες</h3><div class="chips" id="cats"></div>
+      <form class="addrow" id="catAdd"><input class="inp" id="catNew" type="text" maxlength="16" placeholder="Δική σου κατηγορία" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Δική σου κατηγορία"><button class="btn" type="submit">Πρόσθεσε</button></form>
+      <small class="hint" id="catInfo" style="display:block"></small></div>
+    <div class="panel" style="margin-top:12px">
+      <div class="set"><div>Χρόνος<small>ανά γράμμα</small></div><div class="seg" id="time" style="width:auto"><button data-t="60" type="button">1:00</button><button data-t="90" type="button">1:30</button><button data-t="120" type="button">2:00</button><button data-t="0" type="button">Χωρίς</button></div></div>
+      <div class="set"><div>Δύσκολα γράμματα<small>και τα Ξ, Ψ, Ω</small></div><button class="tog" id="hard" type="button" role="switch" aria-label="Δύσκολα γράμματα"></button></div>
+    </div>
+    <button class="btn big" id="start" type="button" style="margin-top:14px">Κλήρωση γράμματος</button>
+    <p class="hint" style="text-align:center">Γράφετε σε χαρτί. Το κινητό βγάζει το γράμμα, μετράει τον χρόνο και κρατάει τους πόντους.</p>
+  </section>
+
+  <section id="pPlay" hidden>
+    <div class="rnd" id="rnd"></div>
+    <div class="letter" id="letter" aria-live="polite"></div>
+    <div id="cd" style="margin-top:18px"></div>
+    <div class="catl" id="catl" style="margin-top:16px"></div>
+    <button class="btn big" id="stop" type="button" style="margin-top:20px">ΣΤΟΠ! Τελείωσα</button>
+  </section>
+
+  <section id="pScore" hidden>
+    <div class="panel">
+      <h3 id="scT"></h3>
+      <div class="gridw"><table class="sc" id="grid"></table></div>
+      <p class="hint">Πάτα ένα κουτάκι για να αλλάξει: 10 μοναδική απάντηση, 5 ίδια με άλλον, 20 αν είσαι ο μόνος που έγραψε, 0 τίποτα.</p>
+    </div>
+    <div class="row"><button class="btn sec" id="finish" type="button">Τέλος</button><button class="btn" id="next" type="button">Επόμενο γράμμα</button></div>
+  </section>
+
+  <section id="pEnd" hidden>
+    <div class="panel"><h3 id="endH"></h3><div id="ranks"></div></div>
+    <div class="row"><button class="btn" id="again" type="button">Νέο παιχνίδι</button></div>
+    <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+  </section>
+</div></div>
+<script src="common.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el, AL } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const KEY = 'hub.ozp', BASE = ['Όνομα', 'Ζώο', 'Πράγμα', 'Φυτό', 'Χώρα', 'Πόλη', 'Επάγγελμα', 'Φαγητό', 'Χρώμα', 'Διάσημος', 'Ταινία ή σειρά', 'Τραγούδι', 'Μάρκα', 'Άθλημα'];
+const DEFC = ['Όνομα', 'Ζώο', 'Πράγμα', 'Φυτό', 'Χώρα', 'Επάγγελμα'], MINC = 3, MAXC = 8, HARD = 'ΞΨΩ', CYCLE = [0, 10, 5, 20];
+const sv = store.get(KEY, {}) || {};
+const isStr = v => typeof v === 'string' && v.length > 0 && v.length <= 16;
+const cfg = {
+  custom: (Array.isArray((sv.cfg || {}).custom) ? sv.cfg.custom : []).filter(isStr).filter(c => !BASE.includes(c)).slice(0, 6),
+  cats: [], time: [0, 60, 90, 120].includes((sv.cfg || {}).time) ? sv.cfg.time : 90, hard: (sv.cfg || {}).hard === true,
+};
+const allCats = () => BASE.concat(cfg.custom);
+cfg.cats = (Array.isArray((sv.cfg || {}).cats) ? sv.cfg.cats : DEFC).filter((c, i, a) => allCats().includes(c) && a.indexOf(c) === i).slice(0, MAXC);
+if (cfg.cats.length < MINC) cfg.cats = DEFC.slice();
+// g = τρέχον παιχνίδι: { players, cats, used: 'ΑΚ…', letter, round, phase: 'play' | 'score', grid: [κατηγορία][παίκτης], totals: [..] }
+let g = null, cd = null, spinT = 0;
+{ const o = sv.g;
+  if (o && Array.isArray(o.players) && o.players.length >= 2 && o.players.every(isStr) && Array.isArray(o.cats) && o.cats.length >= MINC && o.cats.every(isStr)
+      && typeof o.used === 'string' && typeof o.letter === 'string' && AL.includes(o.letter) && ['play', 'score'].includes(o.phase)
+      && Array.isArray(o.totals) && o.totals.length === o.players.length && o.totals.every(Number.isInteger)
+      && Array.isArray(o.grid) && o.grid.length === o.cats.length && o.grid.every(r => Array.isArray(r) && r.length === o.players.length && r.every(v => CYCLE.includes(v))))
+    g = { players: o.players, cats: o.cats, used: o.used, letter: o.letter, round: Number.isInteger(o.round) && o.round > 0 ? o.round : 1, phase: o.phase, grid: o.grid, totals: o.totals, time: [0, 60, 90, 120].includes(o.time) ? o.time : 90, hard: o.hard === true };
+}
+const persist = () => store.set(KEY, { cfg, g });
+const show = id => { ['pSetup', 'pPlay', 'pScore', 'pEnd'].forEach(k => { $('#' + k).hidden = k !== id; }); $('.page').scrollTop = 0; };
+
+/* ----- Ρυθμίσεις ----- */
+let ros = null;                                      // το roster καλεί το paintSetup πριν προλάβει να οριστεί
+ros = Hub.roster($('#roster'), { id: 'ozp', min: 2, max: 8, onChange: () => paintSetup() });
+function paintSetup() {
+  const box = $('#cats'); if (!box) return; box.textContent = '';
+  allCats().forEach(c => {
+    const b = el('button', 'chipb' + (cfg.cats.includes(c) ? ' on' : ''), c); b.type = 'button';
+    b.addEventListener('click', () => {
+      if (cfg.cats.includes(c)) { if (cfg.cats.length <= MINC) { toast(`Τουλάχιστον ${MINC} κατηγορίες`); return; } cfg.cats = cfg.cats.filter(x => x !== c); }
+      else { if (cfg.cats.length >= MAXC) { toast(`Μέχρι ${MAXC} κατηγορίες`); return; } cfg.cats = allCats().filter(x => x === c || cfg.cats.includes(x)); }
+      sfx.tap(); persist(); paintSetup();
+    });
+    box.appendChild(b);
+  });
+  $('#catInfo').textContent = `Διάλεξες ${cfg.cats.length} (από ${MINC} έως ${MAXC}).`;
+  $$('#time button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time));
+  $('#hard').classList.toggle('on', cfg.hard); $('#hard').setAttribute('aria-checked', cfg.hard ? 'true' : 'false');
+  $('#start').disabled = !(ros && ros.valid());
+}
+$('#catAdd').addEventListener('submit', e => {
+  e.preventDefault();
+  const v = Hub.cleanName($('#catNew').value, 16);
+  if (!v) { toast('Γράψε μια κατηγορία'); return; }
+  if (allCats().some(c => c.toLocaleUpperCase('el') === v.toLocaleUpperCase('el'))) { toast('Υπάρχει ήδη'); return; }
+  if (cfg.custom.length >= 6) { toast('Μέχρι 6 δικές σου'); return; }
+  cfg.custom.push(v); if (cfg.cats.length < MAXC) cfg.cats.push(v);
+  $('#catNew').value = ''; sfx.tap(); persist(); paintSetup();
+});
+$$('#time button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
+$('#hard').addEventListener('click', () => { cfg.hard = !cfg.hard; sfx.tap(); persist(); paintSetup(); });
+
+/* ----- Γράμμα και χρόνος ----- */
+const lettersFor = hard => [...AL].filter(c => hard || !HARD.includes(c));
+function nextLetter() {                              // κανένα γράμμα δεν ξαναβγαίνει πριν βγουν όλα
+  let free = lettersFor(g.hard).filter(c => !g.used.includes(c));
+  if (!free.length) { g.used = ''; free = lettersFor(g.hard); }
+  const c = free[(Math.random() * free.length) | 0];
+  g.used += c; return c;
+}
+function spin() {
+  const L = $('#letter'), final = nextLetter(), pool = lettersFor(g.hard); let n = 0;
+  g.letter = final; g.phase = 'play'; g.grid = g.cats.map(() => g.players.map(() => 0)); persist();
+  show('pPlay'); paintPlay(true);
+  L.classList.remove('land'); clearInterval(spinT); if (cd) cd.stop();
+  $('#stop').disabled = true; $('#cd').hidden = true;
+  spinT = setInterval(() => {
+    if (n++ >= 14) { clearInterval(spinT); L.textContent = final; L.classList.add('land'); sfx.good(); $('#stop').disabled = false; startClock(); return; }
+    L.textContent = pool[(Math.random() * pool.length) | 0]; sfx.tap();
+  }, 95);
+}
+function startClock() {
+  const box = $('#cd'); if (cd) cd.stop(); cd = null;
+  box.hidden = !g.time;
+  if (g.time) cd = Hub.countdown(box, g.time, { onEnd: () => { sfx.lose(); toast('Τέλος χρόνου! Κάτω τα στυλό.', 2600); toScore(); } });
+}
+function paintPlay(spinning) {
+  $('#rnd').textContent = 'Γύρος ' + g.round;
+  if (!spinning) $('#letter').textContent = g.letter;
+  const cl = $('#catl'); cl.textContent = ''; g.cats.forEach(c => cl.appendChild(el('span', '', c)));
+}
+function toScore() { clearInterval(spinT); if (cd) cd.stop(); cd = null; g.phase = 'score'; persist(); show('pScore'); paintScore(); }
+$('#stop').addEventListener('click', () => { sfx.place(); toast('ΣΤΟΠ! Κάτω τα στυλό.', 2200); toScore(); });
+
+/* ----- Πόντοι ----- */
+const roundSum = k => g.grid.reduce((a, r) => a + r[k], 0);
+function paintScore() {
+  $('#scT').textContent = `Γύρος ${g.round} · γράμμα ${g.letter}`;
+  const t = $('#grid'); t.textContent = '';
+  const hr = el('tr'); hr.appendChild(el('th', 'c', '')); g.players.forEach(p => { const th = el('th', '', p); th.title = p; hr.appendChild(th); }); t.appendChild(hr);
+  g.cats.forEach((c, ci) => {
+    const r = el('tr'); r.appendChild(el('th', 'c', c));
+    g.players.forEach((p, pi) => {
+      const td = el('td'), v = g.grid[ci][pi], b = el('button', v ? 'v' + v : '', String(v)); b.type = 'button';
+      b.setAttribute('aria-label', `${c}, ${p}: ${v} πόντοι`);
+      b.addEventListener('click', () => { g.grid[ci][pi] = CYCLE[(CYCLE.indexOf(g.grid[ci][pi]) + 1) % CYCLE.length]; sfx.tap(); persist(); paintScore(); });
+      td.appendChild(b); r.appendChild(td);
+    });
+    t.appendChild(r);
+  });
+  const s1 = el('tr', 'sum'); s1.appendChild(el('th', 'c', 'Γύρος')); g.players.forEach((p, k) => s1.appendChild(el('td', '', '+' + roundSum(k)))); t.appendChild(s1);
+  const s2 = el('tr', 'sum tot'); s2.appendChild(el('th', 'c', 'Σύνολο')); g.players.forEach((p, k) => { const td = el('td'); td.appendChild(el('b', 'gold', String(g.totals[k] + roundSum(k)))); s2.appendChild(td); }); t.appendChild(s2);
+}
+function bank() { g.players.forEach((p, k) => { g.totals[k] += roundSum(k); }); g.grid = g.cats.map(() => g.players.map(() => 0)); }
+$('#next').addEventListener('click', () => { sfx.tap(); bank(); g.round++; spin(); });
+$('#finish').addEventListener('click', () => {
+  bank();
+  const order = g.players.map((p, k) => ({ p, t: g.totals[k] })).sort((a, b) => b.t - a.t), top = order[0].t, box = $('#ranks');
+  const firsts = order.filter(o => o.t === top).map(o => o.p);
+  $('#endH').textContent = firsts.length > 1 ? 'Ισοπαλία στην κορυφή: ' + firsts.join(', ') : 'Νίκη: ' + firsts[0];
+  box.textContent = '';
+  order.forEach((o, i) => { const pos = order.findIndex(x => x.t === o.t) + 1, r = el('div', 'rank' + (o.t === top ? ' first' : '')); r.appendChild(el('i', '', pos + '.')); r.appendChild(el('span', '', o.p)); r.appendChild(el('b', 'gold', String(o.t))); box.appendChild(r); });
+  g = null; persist(); show('pEnd'); sfx.win();
+});
+
+function toSetup() { clearInterval(spinT); if (cd) cd.stop(); cd = null; g = null; persist(); show('pSetup'); ros.repaint(); }
+$('#start').addEventListener('click', () => {
+  if (!ros.valid()) { toast('Θέλει τουλάχιστον 2 παίκτες'); return; }
+  const players = ros.names();
+  g = { players, cats: cfg.cats.slice(), used: '', letter: '', round: 1, phase: 'play', grid: [], totals: players.map(() => 0), time: cfg.time, hard: cfg.hard };
+  spin();
+});
+$('#again').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#new').addEventListener('click', async () => {
+  sfx.tap();
+  if (!g) { toSetup(); return; }
+  if (await Hub.ask('Νέο παιχνίδι;', 'Το παιχνίδι που τρέχει θα σβηστεί.', 'Νέο παιχνίδι', 'Άκυρο')) toSetup();
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+
+paintSetup();
+if (g) { if (g.phase === 'score') { show('pScore'); paintScore(); } else { show('pPlay'); paintPlay(false); $('#stop').disabled = false; startClock(); } }
+else show('pSetup');
+if (location.hash === '#test') window.__o = { get: () => JSON.parse(JSON.stringify({ g, cfg })), toScore, lettersFor };
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

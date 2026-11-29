@@ -113,6 +113,208 @@ const ICON = {
   soundOff: '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M4 9.5h3.5L12 5.5v13l-4.5-4H4z" fill="#4a230b"/><path d="M16 9.5l5 5M21 9.5l-5 5"/></svg>',
 };
 
+/* ---------- Παίκτες: το όνομά σου, η παρέα σου, και το σκορ με τον καθένα ----------
+   hub.people = { me, friends: [όνομα...], opp }   ·   hub.vs = { φίλος: { παιχνίδι: [νίκες μου, νίκες του, ισοπαλίες] } } */
+const NAME_MAX = 12;
+const cleanName = (v, max) => Array.from(String(v == null ? '' : v).replace(/[\u0000-\u001f<>]/g, '').replace(/\s+/g, ' ').trim()).slice(0, max || NAME_MAX).join('').trim();
+const sameName = (a, b) => a.toLocaleUpperCase('el') === b.toLocaleUpperCase('el');
+const generic = n => /^Παίκτης \d$/.test(n) || n === 'Εσύ' || n === 'Κινητό';
+const say = {                                          // ουδέτερη διατύπωση για ονόματα (δεν ξέρουμε αν είναι «ο» ή «η»)
+  turn: n => generic(n) ? 'Παίζει ο ' + n : 'Παίζει: ' + n,
+  win: n => generic(n) ? 'Νίκησε ο ' + n + '!' : 'Νίκη: ' + n + '!',
+  give: n => generic(n) ? 'Δώσε το κινητό στον ' + n : 'Δώσε το κινητό: ' + n,
+  iam: n => generic(n) ? 'Είμαι ο ' + n : 'Το πήρα · ' + n,
+  the: n => generic(n) ? 'Ο ' + n : n,                 // αρχή πρότασης
+  to: n => generic(n) ? 'ο ' + n : n,                  // μέσα σε πρόταση
+};
+const GAMES2 = { nav: 'Ναυμαχία', kremala: 'Κρεμάλα', ttt: 'Τρίλιζα', c4: 'Σκορ 4', reversi: 'Ριβέρσι', dots: 'Κουκκίδες', duo: 'Τουβλάκια για δύο' };
+const people = {
+  get() {
+    const p = store.get('hub.people', {}) || {};
+    const me = cleanName(typeof p.me === 'string' ? p.me : '');
+    const friends = [];
+    (Array.isArray(p.friends) ? p.friends : []).forEach(f => {
+      const n = cleanName(typeof f === 'string' ? f : '');
+      if (n && !generic(n) && !(me && sameName(n, me)) && !friends.some(x => sameName(x, n)) && friends.length < 40) friends.push(n);
+    });
+    return { me: generic(me) ? '' : me, friends, opp: friends.includes(p.opp) ? p.opp : '' };
+  },
+  set(p) { store.set('hub.people', { me: p.me, friends: p.friends, opp: p.opp }); },
+  // Επιστρέφουν '' αν όλα καλά, αλλιώς μήνυμα για τον παίκτη
+  setMe(v) {
+    const p = people.get(), n = cleanName(v);
+    if (n && generic(n)) return 'Διάλεξε άλλο όνομα';
+    if (n && p.friends.some(f => sameName(f, n))) return 'Υπάρχει ήδη στην παρέα';
+    p.me = n; people.set(p); return '';
+  },
+  add(v) {
+    const p = people.get(), n = cleanName(v);
+    if (!n) return 'Γράψε ένα όνομα';
+    if (generic(n)) return 'Διάλεξε άλλο όνομα';
+    if ((p.me && sameName(p.me, n)) || p.friends.some(f => sameName(f, n))) return 'Υπάρχει ήδη';
+    if (p.friends.length >= 40) return 'Γέμισε η λίστα';
+    p.friends.push(n); people.set(p); return '';
+  },
+  addAny(v) { const p = people.get(); return p.me ? people.add(v) : (cleanName(v) ? people.setMe(v) : 'Γράψε ένα όνομα'); },   // το πρώτο όνομα είναι το δικό σου
+  remove(n) {
+    const p = people.get(); p.friends = p.friends.filter(f => f !== n); if (p.opp === n) p.opp = '';
+    people.set(p);
+    const v = people.vs(); if (v[n]) { delete v[n]; store.set('hub.vs', v); }
+  },
+  choose(n) { const p = people.get(); p.opp = p.friends.includes(n) ? n : ''; people.set(p); },
+  pair() { const p = people.get(); return { names: [p.me || 'Παίκτης 1', p.opp || 'Παίκτης 2'], opp: p.opp, me: p.me }; },
+  everyone() { const p = people.get(); return (p.me ? [p.me] : []).concat(p.friends); },
+  vs() {
+    const v = store.get('hub.vs', {}), out = {};
+    if (v && typeof v === 'object') for (const f of Object.keys(v)) {
+      const g = v[f]; if (!g || typeof g !== 'object') continue;
+      out[f] = {};
+      for (const k of Object.keys(g)) if (Array.isArray(g[k]) && g[k].length === 3 && g[k].every(x => Number.isInteger(x) && x >= 0)) out[f][k] = g[k];
+    }
+    return out;
+  },
+  tally(game) { const o = people.get().opp; if (!o) return null; const t = (people.vs()[o] || {})[game] || [0, 0, 0]; return [t[0], t[1]]; },
+  record(game, winner) {                               // winner: 0 = εσύ, 1 = ο αντίπαλος, -1 = ισοπαλία. Επιστρέφει true αν γράφτηκε.
+    const o = people.get().opp; if (!o) return false;
+    const v = people.vs(); v[o] = v[o] || {}; const t = v[o][game] || [0, 0, 0];
+    t[winner === 0 ? 0 : winner === 1 ? 1 : 2]++; v[o][game] = t; store.set('hub.vs', v); return true;
+  },
+  totals(f) { const g = people.vs()[f] || {}, t = [0, 0, 0]; for (const k of Object.keys(g)) for (let i = 0; i < 3; i++) t[i] += g[k][i]; return t; },
+  resetScore(f) { const v = people.vs(); delete v[f]; store.set('hub.vs', v); },
+};
+const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
+const nameInput = ph => { const i = el('input', 'inp'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = ph; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'words'); i.setAttribute('autocorrect', 'off'); i.setAttribute('enterkeyhint', 'done'); return i; };
+
+// Παράθυρο «Ποιος παίζει;» για τα παιχνίδια των δύο
+let pickOv = null;
+function pickPair(onDone) {
+  if (pickOv) pickOv.remove();
+  const ov = pickOv = el('div', 'ov form'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true');
+  const card = el('div', 'card');
+  card.appendChild(el('h2', 'gold', 'Ποιος παίζει;'));
+  const l1 = el('label', 'fld'); l1.appendChild(el('span', '', 'Το όνομά σου'));
+  const me = nameInput('Παίκτης 1'); me.value = people.get().me; me.id = 'ppMe'; l1.appendChild(me); card.appendChild(l1);
+  const f2 = el('div', 'fld'); f2.appendChild(el('span', '', 'Αντίπαλος')); const list = el('div', 'chips'); list.id = 'ppList'; f2.appendChild(list); card.appendChild(f2);
+  const form = el('form', 'addrow'); const nw = nameInput('Νέο όνομα'); nw.id = 'ppNew'; const addB = el('button', 'btn', 'Πρόσθεσε'); addB.type = 'submit';
+  form.appendChild(nw); form.appendChild(addB); card.appendChild(form);
+  card.appendChild(el('p', 'hint', 'Με όνομα, το σκορ κρατιέται ξεχωριστά για κάθε φίλο.'));
+  const row = el('div', 'row'); const ok = el('button', 'btn', 'Έτοιμο'); ok.id = 'ppOk'; ok.type = 'button'; row.appendChild(ok); card.appendChild(row);
+  ov.appendChild(card); document.body.appendChild(ov);
+  const saveMe = () => { const err = people.setMe(me.value); if (err) { toast(err); me.value = people.get().me; } return !err; };
+  function paint() {
+    const p = people.get(); list.textContent = '';
+    const mk = (label, val) => { const b = el('button', 'chipb' + (p.opp === val ? ' on' : ''), label); b.type = 'button'; b.addEventListener('click', () => { sfx.tap(); people.choose(val); paint(); }); list.appendChild(b); };
+    mk('Χωρίς όνομα', ''); p.friends.forEach(f => mk(f, f));
+  }
+  me.addEventListener('change', saveMe);
+  form.addEventListener('submit', e => {
+    e.preventDefault(); saveMe();
+    const err = people.add(nw.value); if (err) { toast(err); return; }
+    people.choose(cleanName(nw.value)); nw.value = ''; sfx.tap(); paint();
+  });
+  const close = () => { saveMe(); ov.classList.remove('show'); setTimeout(() => { if (pickOv === ov) { ov.remove(); pickOv = null; } }, 320); if (onDone) onDone(); };
+  ok.addEventListener('click', () => { sfx.tap(); if (cleanName(nw.value)) { const err = people.add(nw.value); if (!err) people.choose(cleanName(nw.value)); } close(); });
+  ov.addEventListener('click', e => { if (e.target === ov) close(); });
+  paint(); requestAnimationFrame(() => ov.classList.add('show'));
+}
+
+// Επιλογή παικτών για τα παιχνίδια της παρέας. Επιστρέφει { names(), valid() }.
+function roster(box, o) {
+  const KEY = 'hub.roster.' + o.id;
+  let sel = store.get(KEY, null);
+  if (!Array.isArray(sel)) sel = null;
+  box.classList.add('roster'); box.textContent = '';
+  const list = el('div', 'chips'), info = el('small', 'rinfo');
+  const form = el('form', 'addrow'), nw = nameInput('Όνομα παίκτη'), addB = el('button', 'btn', 'Πρόσθεσε'); addB.type = 'submit';
+  form.appendChild(nw); form.appendChild(addB);
+  box.appendChild(list); box.appendChild(form); box.appendChild(info);
+  const names = () => { const all = people.everyone(); return (sel || all).filter(n => all.includes(n)).slice(0, o.max); };
+  function paint() {
+    const all = people.everyone(), cur = names(); list.textContent = '';
+    all.forEach(n => {
+      const i = cur.indexOf(n), b = el('button', 'chipb' + (i >= 0 ? ' on' : ''), n); b.type = 'button';
+      b.addEventListener('click', () => {
+        let c = names();
+        if (c.includes(n)) c = c.filter(x => x !== n); else if (c.length >= o.max) { toast(`Μέχρι ${o.max} παίκτες`); return; } else c.push(n);
+        sel = people.everyone().filter(x => c.includes(x)); store.set(KEY, sel); sfx.tap(); paint();
+      });
+      list.appendChild(b);
+    });
+    nw.placeholder = people.get().me ? 'Όνομα παίκτη' : 'Το όνομά σου';
+    const k = cur.length;
+    info.textContent = !all.length ? 'Γράψε τα ονόματα όσων παίζουν.' : k < o.min ? `Παίζουν ${k}. Θέλει τουλάχιστον ${o.min}.` : `Παίζουν ${k}. Πάτα ένα όνομα για να μπει ή να βγει.`;
+    if (o.onChange) o.onChange(cur);
+  }
+  form.addEventListener('submit', e => {
+    e.preventDefault();
+    const n = cleanName(nw.value), err = people.addAny(nw.value); if (err) { toast(err); return; }
+    const c = names(); if (c.length < o.max && !c.includes(n)) c.push(n);
+    sel = people.everyone().filter(x => c.includes(x)); store.set(KEY, sel); nw.value = ''; sfx.tap(); paint();
+  });
+  paint();
+  return { names, valid: () => { const k = names().length; return k >= o.min && k <= o.max; }, repaint: paint };
+}
+
+// «Δώσε το κινητό»: αδιαφανής οθόνη ανάμεσα σε δύο παίκτες, για να μη φαίνεται τίποτα
+let passEl = null;
+function handoff(o) {
+  return new Promise(res => {
+    if (passEl) passEl.remove();
+    const p = passEl = el('div', 'pass'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
+    const box = el('div', 'passbox');
+    box.appendChild(el('small', '', o.over || 'Δώσε το κινητό'));
+    box.appendChild(el('h2', 'gold', o.to));
+    if (o.text) box.appendChild(el('p', '', o.text));
+    const b = el('button', 'btn', o.button || 'Το πήρα'); b.type = 'button'; b.id = 'passGo';
+    b.addEventListener('click', () => { sfx.tap(); p.remove(); if (passEl === p) passEl = null; res(); });
+    box.appendChild(b); p.appendChild(box); document.body.appendChild(p);
+  });
+}
+// «Κράτα πατημένο για να δεις»: δείχνει κάτι κρυφό μόνο όσο το δάχτυλο είναι κάτω (ακόμα κι αν το κουμπί μετακινηθεί)
+function hold(btn, show, hide) {
+  let id = null, on = false;
+  const off = () => { if (on) { on = false; id = null; hide(); } };
+  btn.style.touchAction = 'none';
+  btn.addEventListener('pointerdown', e => { if (on || (e.pointerType === 'mouse' && e.button !== 0)) return; e.preventDefault(); id = e.pointerId; try { btn.setPointerCapture(id); } catch (err) {} on = true; show(); });
+  btn.addEventListener('pointerup', e => { if (e.pointerId === id) off(); });
+  btn.addEventListener('pointercancel', e => { if (e.pointerId === id) off(); });
+  btn.addEventListener('keydown', e => { if ((e.key === ' ' || e.key === 'Enter') && !e.repeat && !on) { e.preventDefault(); on = true; show(); } });
+  btn.addEventListener('keyup', e => { if (e.key === ' ' || e.key === 'Enter') off(); });
+  btn.addEventListener('blur', off);
+  document.addEventListener('visibilitychange', () => { if (document.hidden) off(); });
+}
+// Ερώτηση ναι/όχι με δικό μας παράθυρο
+function ask(title, text, yes, no) {
+  return new Promise(res => {
+    const ov = el('div', 'ov'), card = el('div', 'card'); ov.setAttribute('role', 'dialog'); ov.setAttribute('aria-modal', 'true'); ov.style.zIndex = 90;
+    card.appendChild(el('h2', 'gold', title)); if (text) card.appendChild(el('p', '', text));
+    const row = el('div', 'row'), n = el('button', 'btn sec', no || 'Όχι'), y = el('button', 'btn', yes || 'Ναι'); n.type = y.type = 'button'; n.dataset.a = 'no'; y.dataset.a = 'yes';
+    row.appendChild(n); row.appendChild(y); card.appendChild(row); ov.appendChild(card); document.body.appendChild(ov);
+    const done = v => { ov.classList.remove('show'); setTimeout(() => ov.remove(), 320); res(v); };
+    n.addEventListener('click', () => done(false)); y.addEventListener('click', () => { sfx.tap(); done(true); });
+    requestAnimationFrame(() => ov.classList.add('show'));
+  });
+}
+// Αντίστροφη μέτρηση με μπάρα. Επιστρέφει { stop(), left() }.
+function countdown(box, secs, o = {}) {
+  box.classList.add('cd'); box.textContent = '';
+  const bar = el('i'), num = el('b'); box.appendChild(bar); box.appendChild(num);
+  const end = Date.now() + secs * 1000; let t = 0, dead = false, last = -1;
+  const left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
+  const fmt = s => s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s);
+  function tick() {
+    if (dead) return;
+    const l = left(), frac = Math.max(0, (end - Date.now()) / (secs * 1000));
+    bar.style.transform = `scaleX(${frac})`; num.textContent = fmt(l);
+    box.classList.toggle('low', l <= 10);
+    if (l !== last) { last = l; if (l <= 5 && l > 0) tone(880, .08, { type: 'triangle', vol: .06 }); if (o.onTick) o.onTick(l); }
+    if (l <= 0) { dead = true; if (o.onEnd) o.onEnd(); return; }
+    t = setTimeout(tick, 200);
+  }
+  tick();
+  return { stop() { dead = true; clearTimeout(t); }, left };
+}
+
 /* ---------- Πλαίσιο παιχνιδιού για δύο ----------
    G = { id, title, ratio, icons?, newState(first), play(s, move), result(s) -> null | {winner: 0|1|-1, ...},
          scores?(s) -> [a, b], note?(s, names) -> string, ai(s) -> move, draw(el, s, api) }
@@ -154,24 +356,27 @@ function duel(G) {
   try { if (sv.s && (sv.s.turn === 0 || sv.s.turn === 1) && !G.result(sv.s)) s = sv.s; } catch (e) { s = null; }
   if (!s) s = G.newState(first);
 
-  const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : ['Παίκτης 1', 'Παίκτης 2'];
+  const names = () => mode === 'ai' ? ['Εσύ', 'Κινητό'] : people.pair().names;
+  // Νίκες που φαίνονται: με το κινητό, ή με τον φίλο που έχεις διαλέξει, ή (χωρίς όνομα) οι γενικές των δύο παικτών
+  const tally = () => mode === 'ai' ? wins.ai : (people.tally(G.id) || wins['2p']);
   const persist = () => store.set(KEY, { mode, wins, first, s: done ? null : s });
   const aiTurn = () => mode === 'ai' && s.turn === 1 && !done;
 
   function render() {
-    const nm = names(), sc = G.scores ? G.scores(s) : null;
+    const nm = names(), sc = G.scores ? G.scores(s) : null, tl = tally();
     [0, 1].forEach(k => {
       const c = $('#chip' + k);
       c.classList.toggle('on', !done && s.turn === k);
       c.querySelector('.nm').textContent = nm[k];
-      c.querySelector('.wn').textContent = sc ? 'Νίκες: ' + wins[mode][k] : 'Νίκες';
-      c.querySelector('.pts').textContent = sc ? sc[k] : wins[mode][k];
+      c.querySelector('.wn').textContent = sc ? 'Νίκες: ' + tl[k] : 'Νίκες';
+      c.querySelector('.pts').textContent = sc ? sc[k] : tl[k];
+      c.classList.toggle('tap', mode === '2p');
     });
     document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
     let st = '';
     if (!done) {
       const note = G.note ? G.note(s, nm) : '';
-      st = note || (mode === 'ai' ? (s.turn === 0 ? 'Η σειρά σου' : 'Παίζει το κινητό...') : 'Παίζει ο ' + nm[s.turn]);
+      st = note || (mode === 'ai' ? (s.turn === 0 ? 'Η σειρά σου' : 'Παίζει το κινητό...') : say.turn(nm[s.turn]));
     }
     $('#status').textContent = st;
     G.draw(boardEl, s, { move, can: !done && !busy && !aiTurn(), done, mode });
@@ -197,12 +402,12 @@ function duel(G) {
   }
   function finish() {
     const nm = names(), w = done.winner;
-    if (w >= 0) wins[mode][w]++;
+    if (mode === 'ai' || !people.record(G.id, w)) { if (w >= 0) wins[mode][w]++; }
     first = 1 - first;
     persist(); render();
-    const sc = G.scores ? G.scores(s) : null;
-    $('#endT').textContent = w < 0 ? 'Ισοπαλία' : mode === 'ai' ? (w === 0 ? 'Κέρδισες!' : 'Κέρδισε το κινητό') : 'Νίκησε ο ' + nm[w] + '!';
-    $('#endP').textContent = sc ? `${nm[0]}: ${sc[0]}\n${nm[1]}: ${sc[1]}` : `Νίκες\n${nm[0]}: ${wins[mode][0]}\n${nm[1]}: ${wins[mode][1]}`;
+    const sc = G.scores ? G.scores(s) : null, tl = tally();
+    $('#endT').textContent = w < 0 ? 'Ισοπαλία' : mode === 'ai' ? (w === 0 ? 'Κέρδισες!' : 'Κέρδισε το κινητό') : say.win(nm[w]);
+    $('#endP').textContent = sc ? `${nm[0]}: ${sc[0]}\n${nm[1]}: ${sc[1]}` : `Νίκες\n${nm[0]}: ${tl[0]}\n${nm[1]}: ${tl[1]}`;
     clearTimeout(timer);
     timer = setTimeout(() => {
       if (w < 0) sfx.draw(); else if (mode === 'ai' && w === 1) sfx.lose(); else sfx.win();
@@ -221,6 +426,7 @@ function duel(G) {
     if (b.dataset.m === mode) return;
     mode = b.dataset.m; sfx.tap(); fresh();
   }));
+  [0, 1].forEach(k => $('#chip' + k).addEventListener('click', () => { if (mode === '2p') { sfx.tap(); pickPair(render); } }));
   document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
   window.addEventListener('pagehide', persist);
   if (location.hash === '#test') window.__h = {
@@ -229,18 +435,7 @@ function duel(G) {
     move: m => move(m), G,
   };
   after();
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
-    // Αυτόματη ενημέρωση: έλεγχος για νέα έκδοση σε κάθε άνοιγμα/επιστροφή στην εφαρμογή και, μόλις κατέβει, επαναφόρτωση.
-    window.addEventListener('load', () => {
-      const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
-      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
-      sw.register('sw.js').then(reg => {
-        const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
-        document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-        window.addEventListener('pageshow', e => { if (e.persisted) check(); });
-      }).catch(() => {});
-    });
-  }
+  registerSW();
 }
 
 /* ---------- Ελληνικό πληκτρολόγιο οθόνης (χωρίς τόνους, 24 γράμματα) ---------- */
@@ -270,6 +465,7 @@ function keyboard(el, o) {
   });
   document.addEventListener('keydown', e => {
     if (el.classList.contains('off') || e.metaKey || e.ctrlKey || e.altKey) return;
+    if (e.target && /^(INPUT|TEXTAREA)$/.test(e.target.tagName)) return;
     if (e.key === 'Enter' && o.onEnter) { e.preventDefault(); o.onEnter(); }
     else if (e.key === 'Backspace' && o.onBack) { e.preventDefault(); o.onBack(); }
     else { const k = greekKey(e); if (k && !keys[k].disabled) o.onKey(k); }
@@ -305,5 +501,6 @@ function registerSW() {
   }
 }
 
-window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW };
+window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW,
+  people, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2 };
 })();
