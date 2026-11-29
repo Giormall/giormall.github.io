@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Κατάσκοπος</title>
+<style>
+.top h1{font-size:clamp(18px,6.1vw,30px);white-space:nowrap}
+.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.scard{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
+.scard small{font-weight:800;font-size:15px;color:#7a4420}
+.scard b{font-size:clamp(26px,9vw,40px);line-height:1.1;font-weight:900;color:#4a230b;text-shadow:0 2px 0 rgba(255,235,200,.6);overflow-wrap:anywhere}
+.scard.spy b{color:#a3261a}
+.scard.shut b{color:rgba(90,44,14,.45);letter-spacing:6px}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.locs span{padding:6px 11px;border-radius:99px;font-weight:800;font-size:14px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2)}
+.who2{text-align:center;font-weight:900;font-size:clamp(24px,8vw,34px);line-height:1.15;overflow-wrap:anywhere}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.rank + .rank{margin-top:8px}
+.rank i{font-style:normal;width:26px;color:#ffe27a}
+.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
+.rank small{font-size:12px;font-weight:800;color:#ff9d86}
+</style>
+</head>
+<body class="game">
+<div class="page"><div class="pagein">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Κατάσκοπος</h1>
+    <button class="rb" id="new" aria-label="Νέο παιχνίδι"></button>
+  </header>
+
+  <section id="sSetup">
+    <div class="panel"><h3>Ποιοι παίζουν</h3><div id="roster"></div></div>
+    <div class="panel" style="margin-top:12px"><h3>Κανόνες</h3>
+      <div class="set"><div>Κατάσκοποι<small id="spInfo"></small></div><div class="seg" id="spies" style="width:auto"><button data-s="1" type="button">1</button><button data-s="2" type="button">2</button></div></div>
+      <div class="set"><div>Χρόνος<small>για ερωτήσεις</small></div><div class="seg" id="time" style="width:auto"><button data-t="300" type="button">5΄</button><button data-t="480" type="button">8΄</button><button data-t="600" type="button">10΄</button><button data-t="0" type="button">Χωρίς</button></div></div>
+    </div>
+    <button class="btn big" id="start" type="button" style="margin-top:14px">Μοίρασμα</button>
+    <p class="hint" style="text-align:center">Όλοι βλέπουν την ίδια τοποθεσία, εκτός από τον κατάσκοπο. Με ερωτήσεις ψάχνετε ποιος μπλοφάρει.</p>
+  </section>
+
+  <section id="sCard" hidden>
+    <div class="rnd" id="cT"></div>
+    <div class="scard shut" id="scard"><small id="cS"></small><b id="cB">• • •</b><small id="cX"></small></div>
+    <button class="btn big" id="peek" type="button" style="margin-top:14px">Κράτα πατημένο για να δεις</button>
+    <button class="btn sec big" id="cardOk" type="button" disabled>Το είδα, πάμε στον επόμενο</button>
+  </section>
+
+  <section id="sPlay" hidden>
+    <div class="rnd" id="pT"></div>
+    <div id="cd"></div>
+    <div class="panel"><h3>Πιθανές τοποθεσίες</h3><div class="locs" id="locs"></div></div>
+    <button class="btn big" id="reveal" type="button">Αποκάλυψη</button>
+    <p class="hint" style="text-align:center">Πατήστε το όταν ψηφίσετε ποιος είναι, ή όταν ο κατάσκοπος πει ότι βρήκε την τοποθεσία.</p>
+  </section>
+
+  <section id="sRev" hidden>
+    <div class="panel"><h3 id="rH"></h3><div class="who2 gold" id="rW"></div></div>
+    <div class="panel"><h3>Η τοποθεσία ήταν</h3><div class="who2 gold" id="rL"></div></div>
+    <div class="rnd">Ποιος κέρδισε;</div>
+    <div class="row"><button class="btn" id="winP" type="button">Οι παίκτες</button><button class="btn" id="winS" type="button">Ο κατάσκοπος</button></div>
+    <p class="hint" id="rHint" style="text-align:center"></p>
+  </section>
+
+  <section id="sScore" hidden>
+    <div class="panel"><h3 id="scH"></h3><div id="ranks"></div></div>
+    <div class="row"><button class="btn sec" id="finish" type="button">Τέλος</button><button class="btn" id="next" type="button">Νέος γύρος</button></div>
+  </section>
+</div></div>
+<script src="common.js"></script>
+<script src="cards-el.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const KEY = 'hub.spy', LOCS = ((window.CARDS || {}).spy || '').split(','), MINP = 3, MAXP = 12, TIMES = [0, 300, 480, 600], TWO = 6;
+const sv = store.get(KEY, {}) || {}, sc = sv.cfg || {};
+const cfg = { spies: sc.spies === 2 ? 2 : 1, time: TIMES.includes(sc.time) ? sc.time : 480 };
+let used = (Array.isArray(sv.used) ? sv.used : []).filter(i => Number.isInteger(i) && i >= 0 && i < LOCS.length);
+// g: { players, spies: [δείκτες], loc, phase: 'deal' | 'play' | 'rev' | 'score', k, first, endAt, time, scores, round, won }
+let g = null, cd = null, seen = false, ros = null;
+{ const o = sv.g, n = o && Array.isArray(o.players) ? o.players.length : 0, okP = i => Number.isInteger(i) && i >= 0 && i < n;
+  if (o && n >= MINP && n <= MAXP && o.players.every(p => typeof p === 'string' && p && p.length <= 12) && Array.isArray(o.spies) && o.spies.length >= 1 && o.spies.length <= 2 && o.spies.every(okP) && new Set(o.spies).size === o.spies.length
+      && Number.isInteger(o.loc) && o.loc >= 0 && o.loc < LOCS.length && ['deal', 'play', 'rev', 'score'].includes(o.phase) && okP(o.k) && okP(o.first) && TIMES.includes(o.time)
+      && Array.isArray(o.scores) && o.scores.length === n && o.scores.every(Number.isInteger))
+    g = { players: o.players, spies: o.spies, loc: o.loc, phase: o.phase, k: o.k, first: o.first, endAt: Number.isFinite(o.endAt) ? o.endAt : 0, time: o.time, scores: o.scores, round: Number.isInteger(o.round) && o.round > 0 ? o.round : 1, won: ['p', 's'].includes(o.won) ? o.won : '' };
+}
+const persist = () => store.set(KEY, { cfg, used, g });
+const show = id => { $$('section').forEach(s => { s.hidden = s.id !== id; }); document.querySelector('.page').scrollTop = 0; };
+const isSpy = i => g.spies.includes(i);
+
+function paintSetup() {
+  const n = ros ? ros.names().length : 0, can2 = n >= TWO;
+  if (!can2 && cfg.spies === 2) cfg.spies = 1;
+  $$('#spies button').forEach(b => { b.classList.toggle('on', +b.dataset.s === cfg.spies); if (+b.dataset.s === 2) b.disabled = !can2; });
+  $$('#time button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time));
+  $('#spInfo').textContent = can2 ? 'δύο αν είστε πολλοί' : `δύο από ${TWO} παίκτες και πάνω`;
+  $('#start').disabled = !(ros && ros.valid());
+}
+ros = Hub.roster($('#roster'), { id: 'spy', min: MINP, max: MAXP, onChange: () => paintSetup() });
+$$('#spies button').forEach(b => b.addEventListener('click', () => { cfg.spies = +b.dataset.s; sfx.tap(); persist(); paintSetup(); }));
+$$('#time button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
+
+function newRound(players, scores, round) {
+  const n = players.length, seenL = new Set(used);
+  let free = LOCS.map((_, i) => i).filter(i => !seenL.has(i));
+  if (!free.length) { used = []; free = LOCS.map((_, i) => i); }
+  const loc = free[(Math.random() * free.length) | 0]; used.push(loc);
+  const idx = players.map((_, i) => i), spies = [];
+  for (let s = 0; s < Math.min(cfg.spies, n >= TWO ? 2 : 1); s++) spies.push(idx.splice((Math.random() * idx.length) | 0, 1)[0]);
+  g = { players, spies, loc, phase: 'deal', k: 0, first: (Math.random() * n) | 0, endAt: 0, time: cfg.time, scores, round, won: '' };
+  persist(); deal();
+}
+function deal() {
+  show('sCard'); $('#sCard').hidden = true; seen = false;
+  Hub.handoff({ to: g.players[g.k], text: 'Μόνο εσύ κοιτάς την οθόνη.' }).then(() => {
+    if (!g || g.phase !== 'deal') return;
+    show('sCard'); $('#cT').textContent = `${g.players[g.k]} · ${g.k + 1} από ${g.players.length}`; shut();
+    $('#cardOk').disabled = true; $('#cardOk').textContent = g.k === g.players.length - 1 ? 'Το είδα, ξεκινάμε' : 'Το είδα, πάμε στον επόμενο';
+  });
+}
+function shut() { const c = $('#scard'); c.className = 'scard shut'; $('#cS').textContent = 'Η κάρτα σου'; $('#cB').textContent = '• • •'; $('#cX').textContent = ''; }
+Hub.hold($('#peek'), () => {
+  if (!g || g.phase !== 'deal') return;
+  const c = $('#scard'), spy = isSpy(g.k); c.className = 'scard' + (spy ? ' spy' : '');
+  $('#cS').textContent = spy ? 'Είσαι' : 'Η τοποθεσία είναι'; $('#cB').textContent = spy ? 'Ο ΚΑΤΑΣΚΟΠΟΣ' : LOCS[g.loc];
+  $('#cX').textContent = spy ? 'Δεν ξέρεις πού είστε. Μπλόφαρε και βρες το.' : 'Μην το πεις φανερά: ο κατάσκοπος ακούει.';
+  seen = true; $('#cardOk').disabled = false;
+}, shut);
+$('#cardOk').addEventListener('click', () => {
+  if (!g || g.phase !== 'deal' || !seen) return; sfx.tap(); shut();
+  if (g.k < g.players.length - 1) { g.k++; persist(); deal(); return; }
+  g.phase = 'play'; g.endAt = g.time ? Date.now() + g.time * 1000 : 0; persist(); paintPlay(); toast(`Ξεκινάει: ${g.players[g.first]}`, 2400);
+});
+function paintPlay() {
+  show('sPlay'); $('#pT').textContent = `Γύρος ${g.round} · πρώτη ερώτηση: ${g.players[g.first]}`;
+  const L = $('#locs'); L.textContent = ''; LOCS.slice().sort((a, b) => a.localeCompare(b, 'el')).forEach(l => L.appendChild(el('span', '', l)));
+  if (cd) cd.stop(); cd = null; const box = $('#cd'); box.textContent = ''; box.className = '';
+  if (!g.time) return;
+  const left = Math.ceil((g.endAt - Date.now()) / 1000);
+  if (left <= 0) { box.className = 'rnd'; box.textContent = 'Τέλος χρόνου: ψηφίστε ποιος είναι ο κατάσκοπος.'; return; }
+  cd = Hub.countdown(box, left, { onEnd: () => { sfx.lose(); toast('Τέλος χρόνου! Ψηφίστε ποιος είναι ο κατάσκοπος.', 3200); paintPlay(); } });
+}
+$('#reveal').addEventListener('click', async () => {
+  if (!g || g.phase !== 'play') return; sfx.tap();
+  if (!await Hub.ask('Αποκάλυψη', 'Να φανεί ποιος ήταν ο κατάσκοπος και ποια η τοποθεσία;', 'Ναι, δείξε', 'Όχι ακόμα')) return;
+  if (cd) cd.stop(); cd = null; g.phase = 'rev'; persist(); paintRev();
+});
+function paintRev() {
+  show('sRev'); const two = g.spies.length > 1;
+  $('#rH').textContent = two ? 'Κατάσκοποι ήταν' : 'Κατάσκοπος ήταν'; $('#rW').textContent = g.spies.map(i => g.players[i]).join(' και ');
+  $('#rL').textContent = LOCS[g.loc]; $('#winS').textContent = two ? 'Οι κατάσκοποι' : 'Ο κατάσκοπος';
+  $('#rHint').textContent = (two ? 'Οι κατάσκοποι κερδίζουν' : 'Ο κατάσκοπος κερδίζει') + ' αν δεν τον βρήκατε, αν κατηγορήσατε λάθος άνθρωπο ή αν μάντεψε σωστά την τοποθεσία.';
+}
+function score(who) {
+  if (!g || g.phase !== 'rev') return; sfx.good();
+  g.players.forEach((_, i) => { if (who === 's' ? isSpy(i) : !isSpy(i)) g.scores[i] += who === 's' ? 2 : 1; });
+  g.won = who; g.phase = 'score'; persist(); paintScore();
+}
+$('#winP').addEventListener('click', () => score('p')); $('#winS').addEventListener('click', () => score('s'));
+function paintScore() {
+  show('sScore'); $('#scH').textContent = `Σκορ μετά από ${g.round} ${g.round === 1 ? 'γύρο' : 'γύρους'}`;
+  const box = $('#ranks'); box.textContent = '';
+  const order = g.players.map((_, i) => i).sort((a, b) => g.scores[b] - g.scores[a] || a - b), top = g.scores[order[0]];
+  order.forEach(i => {
+    const r = el('div', 'rank' + (g.scores[i] === top && top > 0 ? ' first' : ''));
+    r.appendChild(el('i', '', (order.findIndex(j => g.scores[j] === g.scores[i]) + 1) + '.'));
+    const s = el('span', '', g.players[i]); r.appendChild(s); if (isSpy(i)) r.appendChild(el('small', '', 'κατάσκοπος'));
+    r.appendChild(el('b', 'gold', String(g.scores[i]))); box.appendChild(r);
+  });
+}
+$('#next').addEventListener('click', () => { if (!g || g.phase !== 'score') return; sfx.tap(); newRound(g.players, g.scores, g.round + 1); });
+function toSetup() { if (cd) cd.stop(); cd = null; g = null; persist(); show('sSetup'); ros.repaint(); }
+$('#finish').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#start').addEventListener('click', () => { if (!ros.valid()) return; sfx.tap(); const p = ros.names(); newRound(p, p.map(() => 0), 1); });
+$('#new').addEventListener('click', async () => {
+  sfx.tap();
+  if (!g) { toSetup(); return; }
+  if (await Hub.ask('Νέο παιχνίδι', 'Να σταματήσει αυτό το παιχνίδι; Το σκορ θα χαθεί.', 'Ναι, νέο', 'Όχι')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+paintSetup();
+if (g) { if (g.phase === 'deal') deal(); else if (g.phase === 'play') paintPlay(); else if (g.phase === 'rev') paintRev(); else paintScore(); } else show('sSetup');
+if (location.hash === '#test') window.__s = { get: () => JSON.parse(JSON.stringify({ g, cfg, used })), LOCS };
+Hub.info([
+  { h: 'Σκοπός', p: ['Όλοι βρίσκεστε στην ίδια τοποθεσία, εκτός από τον κατάσκοπο που δεν ξέρει πού είστε. Οι παίκτες ψάχνουν τον κατάσκοπο και εκείνος ψάχνει την τοποθεσία.'] },
+  { h: 'Πώς παίζεται', l: ['Το κινητό περνάει από όλους. Ο καθένας κρατάει πατημένο το κουμπί για να δει την κάρτα του: την τοποθεσία, ή ότι είναι ο κατάσκοπος.', 'Όποιος βγάλει το κινητό ξεκινάει: ρωτάει όποιον θέλει κάτι για το μέρος, π.χ. «Έρχεσαι συχνά εδώ;». Όποιος απαντήσει κάνει την επόμενη ερώτηση.', 'Δεν ρωτάς πίσω αυτόν που μόλις σε ρώτησε.', 'Απαντήστε έτσι ώστε να φαίνεται ότι ξέρετε, χωρίς να προδώσετε το μέρος στον κατάσκοπο.'] },
+  { h: 'Πώς τελειώνει ο γύρος', l: ['Οποιαδήποτε στιγμή κάποιος μπορεί να κατηγορήσει έναν παίκτη. Αν συμφωνήσουν όλοι οι άλλοι, πατάτε «Αποκάλυψη».', 'Ο κατάσκοπος μπορεί όποτε θέλει να σταματήσει το παιχνίδι και να πει ποια είναι η τοποθεσία. Τότε πατάτε «Αποκάλυψη».', 'Αν τελειώσει ο χρόνος, ψηφίζετε όλοι ποιος είναι και πατάτε «Αποκάλυψη».', 'Η λίστα με τις πιθανές τοποθεσίες είναι στην οθόνη για όλους, ώστε να μη φαίνεται ποιος τη χρειάζεται.'] },
+  { h: 'Πόντοι', l: ['Κέρδισαν οι παίκτες (βρήκαν τον κατάσκοπο και δεν μάντεψε το μέρος): 1 πόντος ο καθένας.', 'Κέρδισε ο κατάσκοπος (δεν τον βρήκαν, κατηγόρησαν λάθος άνθρωπο ή μάντεψε το μέρος): 2 πόντοι.', 'Το σκορ κρατιέται από γύρο σε γύρο μέχρι να πατήσετε «Τέλος».'] },
+  { h: 'Ρυθμίσεις', d: [['Κατάσκοποι', 'Με 6 παίκτες και πάνω μπορείτε να βάλετε δύο. Δεν ξέρουν ο ένας τον άλλον.'], ['Χρόνος', 'Πόση ώρα έχετε για ερωτήσεις. Όταν λήξει, απλώς σας θυμίζει να ψηφίσετε.']] },
+]);
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

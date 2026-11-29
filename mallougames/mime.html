@@ -1,0 +1,273 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Παντομίμα</title>
+<style>
+.tn{display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:10px}
+.tn .inp{height:46px;font-size:16px}
+.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+.tcard{margin-top:10px;padding:18px 14px 16px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
+.tcard.in{animation:pop .22s ease-out}
+.tcard small{display:block;font-weight:800;font-size:13px;color:#7a4420;min-height:16px}
+.tcard b{display:block;font-size:clamp(26px,9.5vw,44px);line-height:1.1;font-weight:900;color:#4a230b;text-shadow:0 2px 0 rgba(255,235,200,.6);overflow-wrap:anywhere;margin:4px 0 2px}
+.tcard.hid b{filter:none;color:transparent;text-shadow:none;background:repeating-linear-gradient(45deg,rgba(90,44,14,.35) 0 8px,rgba(90,44,14,.18) 8px 16px);border-radius:10px}
+.tcard ul{list-style:none;margin:12px 0 0;padding:10px 0 0;border-top:3px dashed rgba(122,68,32,.45)}
+.tcard li{font-weight:800;font-size:clamp(18px,5.6vw,24px);line-height:1.5;color:#a3261a}
+.acts{display:flex;gap:8px;margin-top:18px}
+.acts .btn{height:74px;font-size:18px;line-height:1.15;flex:1 1 0;min-width:0;padding:0 4px}
+.acts .btn small{display:block;font-size:13px;font-weight:800;opacity:.85}
+.acts #bOk{flex:1.5 1 0;background:linear-gradient(180deg,#a8d65c,#6fa32f);border-color:#c4e88a #5d8f24 #46701a #5d8f24;color:#1f3a08;text-shadow:0 1px 0 rgba(255,255,255,.4)}
+.acts #bTabu{background:linear-gradient(180deg,#ff8f73,#de4b31);border-color:#ffb49f #b83a23 #8a2214 #b83a23;color:#fff;text-shadow:0 1px 2px rgba(0,0,0,.4)}
+.lg{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:rgba(40,16,4,.35);font-weight:800;font-size:16px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.lg + .lg{margin-top:6px}
+.lg i{font-style:normal;flex:none;width:44px;text-align:center;border-radius:8px;font-weight:900;font-size:15px;padding:2px 0;color:#fff}
+.lg .ok{background:#5f9e3e}.lg .tabu{background:#de4b31}.lg .pass{background:#8a6a4e}
+.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.rank + .rank{margin-top:8px}
+.rank i{font-style:normal;width:26px;color:#ffe27a}
+.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
+.rank.now{background:rgba(255,214,110,.16)}
+.big2{font-size:44px;line-height:1;text-align:center;margin:2px 0 10px}
+</style>
+</head>
+<body class="game">
+<div class="page"><div class="pagein">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Παντομίμα</h1>
+    <button class="rb" id="new" aria-label="Νέο παιχνίδι"></button>
+  </header>
+
+  <section id="sSetup">
+    <div class="panel"><h3>Ομάδες</h3>
+      <div class="seg" id="tn" role="group" aria-label="Πόσες ομάδες"><button data-n="2" type="button">2</button><button data-n="3" type="button">3</button><button data-n="4" type="button">4</button></div>
+      <div class="tn" id="tnames"></div>
+    </div>
+    <div class="panel" id="catP" style="margin-top:12px" hidden><h3>Κατηγορίες</h3><div class="chips" id="cats"></div></div>
+    <div class="panel" style="margin-top:12px"><h3>Κανόνες</h3>
+      <div class="set"><div>Χρόνος<small>για κάθε ομάδα</small></div><div class="seg" id="time" style="width:auto"><button data-t="60" type="button">1:00</button><button data-t="90" type="button">1:30</button><button data-t="120" type="button">2:00</button></div></div>
+      <div class="set"><div>Στόχος<small>πόντοι για τη νίκη</small></div><div class="seg" id="target" style="width:auto"></div></div>
+    </div>
+    <button class="btn big" id="start" type="button" style="margin-top:14px">Ξεκινάμε</button>
+    <p class="hint" style="text-align:center" id="setHint"></p>
+  </section>
+
+  <section id="sPlay" hidden>
+    <div class="rnd" id="pT"></div>
+    <div id="cd"></div>
+    <div class="tcard" id="card"><small id="cCat"></small><b id="cW"></b><ul id="cF"></ul></div>
+    <div class="acts"><button class="btn" id="bTabu" type="button">Ταμπού<small>−1</small></button><button class="btn sec" id="bPass" type="button">Πάσο<small id="passN"></small></button><button class="btn" id="bOk" type="button">Σωστό<small>+1</small></button></div>
+    <button class="btn sec" id="bHide" type="button" hidden>Κρύψε τη λέξη</button>
+    <div class="rnd" id="pS"></div>
+  </section>
+
+  <section id="sSum" hidden>
+    <div class="panel"><h3 id="sumT"></h3><div class="gold big2" id="sumP"></div><div id="sumL"></div></div>
+    <div class="panel"><h3>Σκορ</h3><div id="sumS"></div></div>
+    <button class="btn big" id="sumNext" type="button">Επόμενη ομάδα</button>
+  </section>
+
+  <section id="sEnd" hidden>
+    <div class="panel"><h3 id="endH"></h3><div id="ranks"></div></div>
+    <div class="row"><button class="btn" id="again" type="button">Νέο παιχνίδι</button></div>
+    <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+  </section>
+</div></div>
+<script src="common.js"></script>
+<script src="cards-el.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const MODE = 'mime', TABU = MODE === 'tabu', KEY = 'hub.' + MODE, C = window.CARDS || {};
+const PASSES = TABU ? 3 : 2, TARGETS = TABU ? [20, 30, 40] : [10, 15, 20], TIMES = [60, 90, 120];
+// Όλες οι κάρτες με σταθερό αριθμό, για να θυμόμαστε ποιες έχουν βγει
+const CATS = TABU ? {} : Object.assign({}, C.mime, { zoa: C.cats.zoa, epag: C.cats.epag, athl: C.cats.athl, ant: C.cats.ant, myth: C.cats.myth });
+const ALL = TABU ? (C.tabu || '').split('\n').map(l => { const [w, f] = l.split('|'); return { w, f: (f || '').split(','), c: '' }; })
+  : Object.keys(CATS).reduce((a, k) => a.concat(CATS[k][1].split(',').map(w => ({ w, f: [], c: k }))), []);
+const DEFC = ['ener', 'zoa', 'epag', 'athl'];
+const sv = store.get(KEY, {}) || {}, sc = sv.cfg || {};
+const cfg = {
+  n: [2, 3, 4].includes(sc.n) ? sc.n : 2,
+  names: [0, 1, 2, 3].map(i => Hub.cleanName(String((Array.isArray(sc.names) ? sc.names : [])[i] || ''), 12)),
+  time: TIMES.includes(sc.time) ? sc.time : 60, target: TARGETS.includes(sc.target) ? sc.target : TARGETS[0],
+  cats: (Array.isArray(sc.cats) ? sc.cats : DEFC).filter((k, i, a) => CATS[k] && a.indexOf(k) === i),
+};
+if (!TABU && !cfg.cats.length) cfg.cats = DEFC.slice();
+let used = (Array.isArray(sv.used) ? sv.used : []).filter(i => Number.isInteger(i) && i >= 0 && i < ALL.length);
+// g: { teams, scores, turn, round, time, target, cats, phase: 'ready' | 'play' | 'sum', cur, log: [[κάρτα, 'ok' | 'tabu' | 'pass']], passes, endAt, hid }
+let g = null, cd = null;
+{ const o = sv.g, okI = i => Number.isInteger(i) && i >= 0 && i < ALL.length;
+  if (o && Array.isArray(o.teams) && o.teams.length >= 2 && o.teams.length <= 4 && o.teams.every(t => typeof t === 'string' && t && t.length <= 12)
+      && Array.isArray(o.scores) && o.scores.length === o.teams.length && o.scores.every(Number.isInteger) && Number.isInteger(o.turn) && o.turn >= 0 && o.turn < o.teams.length
+      && ['ready', 'play', 'sum'].includes(o.phase) && TIMES.includes(o.time) && TARGETS.includes(o.target) && Array.isArray(o.log) && o.log.every(x => Array.isArray(x) && okI(x[0]) && ['ok', 'tabu', 'pass'].includes(x[1]))
+      && (o.phase !== 'play' || (okI(o.cur) && Number.isFinite(o.endAt))) && Array.isArray(o.cats) && o.cats.every(k => CATS[k]) && (TABU || o.cats.length))
+    g = { teams: o.teams, scores: o.scores, turn: o.turn, round: Number.isInteger(o.round) && o.round > 0 ? o.round : 1, time: o.time, target: o.target, cats: o.cats, phase: o.phase, cur: okI(o.cur) ? o.cur : 0, log: o.log,
+      passes: Number.isInteger(o.passes) && o.passes >= 0 && o.passes <= PASSES ? o.passes : 0, endAt: Number.isFinite(o.endAt) ? o.endAt : 0, hid: o.hid === true };
+}
+const persist = () => store.set(KEY, { cfg, used, g });
+const show = id => { $$('section').forEach(s => { s.hidden = s.id !== id; }); document.querySelector('.page').scrollTop = 0; };
+const teamNames = () => [0, 1, 2, 3].slice(0, cfg.n).map(i => cfg.names[i] || `Ομάδα ${i + 1}`);
+
+function paintSetup() {
+  $$('#tn button').forEach(b => b.classList.toggle('on', +b.dataset.n === cfg.n));
+  $$('#time button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time));
+  $$('#target button').forEach(b => b.classList.toggle('on', +b.dataset.g === cfg.target));
+  $$('#tnames .inp').forEach((inp, i) => { inp.hidden = i >= cfg.n; });
+  $$('#cats .chipb').forEach(b => b.classList.toggle('on', cfg.cats.includes(b.dataset.k)));
+}
+[0, 1, 2, 3].forEach(i => {
+  const inp = el('input', 'inp'); inp.type = 'text'; inp.maxLength = 12; inp.placeholder = `Ομάδα ${i + 1}`; inp.value = cfg.names[i]; inp.autocomplete = 'off'; inp.spellcheck = false; inp.setAttribute('autocorrect', 'off'); inp.setAttribute('aria-label', `Όνομα για την ομάδα ${i + 1}`);
+  inp.addEventListener('change', () => { cfg.names[i] = Hub.cleanName(inp.value, 12); inp.value = cfg.names[i]; persist(); });
+  $('#tnames').appendChild(inp);
+});
+TARGETS.forEach(t => { const b = el('button', '', String(t)); b.type = 'button'; b.dataset.g = t; b.addEventListener('click', () => { cfg.target = t; sfx.tap(); persist(); paintSetup(); }); $('#target').appendChild(b); });
+$$('#tn button').forEach(b => b.addEventListener('click', () => { cfg.n = +b.dataset.n; sfx.tap(); persist(); paintSetup(); }));
+$$('#time button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
+if (!TABU) {
+  $('#catP').hidden = false;
+  Object.keys(CATS).forEach(k => {
+    const b = el('button', 'chipb', CATS[k][0]); b.type = 'button'; b.dataset.k = k;
+    b.addEventListener('click', () => {
+      if (cfg.cats.includes(k)) { if (cfg.cats.length === 1) { toast('Θέλει τουλάχιστον μία κατηγορία'); return; } cfg.cats = cfg.cats.filter(x => x !== k); } else cfg.cats.push(k);
+      sfx.tap(); persist(); paintSetup();
+    });
+    $('#cats').appendChild(b);
+  });
+}
+$('#bTabu').hidden = !TABU; $('#bHide').hidden = TABU;
+$('#setHint').textContent = TABU ? 'Ένας περιγράφει τη λέξη χωρίς να πει καμία από τις απαγορευμένες. Η ομάδα του μαντεύει και οι αντίπαλοι ελέγχουν.' : 'Ένας παίζει τη λέξη χωρίς να μιλήσει καθόλου. Η ομάδα του μαντεύει.';
+
+function draw() {                                    // επόμενη κάρτα που δεν έχει ξαναβγεί
+  const ok = i => TABU || g.cats.includes(ALL[i].c), seen = new Set(used);
+  let free = ALL.map((_, i) => i).filter(i => ok(i) && !seen.has(i));
+  if (!free.length) { used = used.filter(i => !ok(i)); free = ALL.map((_, i) => i).filter(ok); }
+  g.cur = free[(Math.random() * free.length) | 0]; used.push(g.cur);
+}
+function ready() {
+  g.phase = 'ready'; persist(); show('sPlay'); $('#sPlay').hidden = true;
+  Hub.handoff({ over: `Γύρος ${g.round} · σειρά έχει`, to: g.teams[g.turn], button: 'Ξεκίνα τον χρόνο',
+    text: TABU ? 'Ένας από την ομάδα παίρνει το κινητό και περιγράφει.\nΈνας αντίπαλος κάθεται δίπλα του και ελέγχει τις απαγορευμένες λέξεις.' : 'Ένας από την ομάδα παίρνει το κινητό και παίζει παντομίμα.\nΟι άλλοι δεν βλέπουν την οθόνη.' })
+    .then(() => { if (!g || g.phase !== 'ready') return; g.phase = 'play'; g.log = []; g.passes = PASSES; g.hid = false; g.endAt = Date.now() + g.time * 1000; draw(); persist(); paintPlay(true); });
+}
+const pts = () => g.log.reduce((a, x) => a + (x[1] === 'ok' ? 1 : x[1] === 'tabu' ? -1 : 0), 0);
+function paintCard(anim) {
+  const c = ALL[g.cur], card = $('#card');
+  $('#cCat').textContent = c.c ? CATS[c.c][0] : ''; $('#cW').textContent = c.w;
+  const ul = $('#cF'); ul.textContent = ''; ul.hidden = !TABU; c.f.forEach(f => ul.appendChild(el('li', '', f)));
+  card.classList.toggle('hid', !TABU && g.hid); $('#bHide').textContent = g.hid ? 'Δείξε τη λέξη' : 'Κρύψε τη λέξη';
+  if (anim) { card.classList.remove('in'); void card.offsetWidth; card.classList.add('in'); }
+  $('#passN').textContent = `ακόμα ${g.passes}`; $('#bPass').disabled = g.passes <= 0;
+  $('#pS').textContent = `Σε αυτόν τον γύρο: ${pts()}`;
+}
+function paintPlay(anim) {
+  show('sPlay'); $('#pT').textContent = `${g.teams[g.turn]} · γύρος ${g.round}`;
+  if (cd) cd.stop();
+  const left = Math.ceil((g.endAt - Date.now()) / 1000);
+  if (left <= 0) { endTurn(); return; }
+  cd = Hub.countdown($('#cd'), left, { onEnd: () => { sfx.lose(); toast('Τέλος χρόνου!', 2000); endTurn(); } });
+  paintCard(anim);
+}
+function act(r) {
+  if (!g || g.phase !== 'play') return;
+  if (r === 'tabu' && !TABU) return;
+  if (r === 'pass') { if (g.passes <= 0) return; g.passes--; }
+  g.log.push([g.cur, r]); g.hid = false;
+  if (r === 'ok') sfx.good(); else if (r === 'tabu') { sfx.lose(); Hub.haptic(); } else sfx.tap();
+  draw(); persist(); paintCard(true);
+}
+function endTurn() {
+  if (cd) cd.stop(); cd = null;
+  g.last = pts(); g.scores[g.turn] += g.last; g.phase = 'sum'; persist(); paintSum();
+}
+function ranks(box, mark) {
+  box.textContent = '';
+  const order = g.teams.map((t, i) => i).sort((a, b) => g.scores[b] - g.scores[a] || a - b), top = g.scores[order[0]];
+  order.forEach((i, k) => {
+    const r = el('div', 'rank' + (mark === 'first' && g.scores[i] === top ? ' first' : '') + (mark === 'now' && i === g.turn ? ' now' : ''));
+    r.appendChild(el('i', '', (order.findIndex(j => g.scores[j] === g.scores[i]) + 1) + '.')); r.appendChild(el('span', '', g.teams[i])); r.appendChild(el('b', 'gold', String(g.scores[i]))); box.appendChild(r);
+  });
+}
+function paintSum() {
+  show('sSum');
+  const p = g.last == null ? pts() : g.last;
+  $('#sumT').textContent = `${g.teams[g.turn]} · γύρος ${g.round}`; $('#sumP').textContent = (p > 0 ? '+' : '') + p;
+  const L = $('#sumL'); L.textContent = '';
+  if (!g.log.length) L.appendChild(el('p', 'hint', 'Δεν πρόλαβε καμία κάρτα.'));
+  g.log.forEach(([i, r]) => { const d = el('div', 'lg'); d.appendChild(el('i', r, r === 'ok' ? '+1' : r === 'tabu' ? '−1' : 'πάσο')); d.appendChild(el('span', '', ALL[i].w)); L.appendChild(d); });
+  ranks($('#sumS'), 'now');
+  const last = g.turn === g.teams.length - 1, top = Math.max(...g.scores), win = last && top >= g.target && g.scores.filter(s => s === top).length === 1;
+  $('#sumNext').textContent = win ? 'Αποτέλεσμα' : last ? 'Επόμενος γύρος' : 'Επόμενη ομάδα';
+}
+$('#sumNext').addEventListener('click', () => {
+  if (!g || g.phase !== 'sum') return; sfx.tap();
+  const last = g.turn === g.teams.length - 1, top = Math.max(...g.scores), lead = g.scores.filter(s => s === top).length;
+  if (last && top >= g.target) {
+    if (lead === 1) { finish(); return; }
+    toast('Ισοπαλία στην κορυφή: παίζεται ακόμα ένας γύρος', 2800);
+  }
+  g.turn = (g.turn + 1) % g.teams.length; if (g.turn === 0) g.round++;
+  g.log = []; g.last = null; ready();
+});
+function finish() {
+  show('sEnd'); const top = Math.max(...g.scores), w = g.teams[g.scores.indexOf(top)];
+  $('#endH').textContent = `Νίκη: ${w}!`; ranks($('#ranks'), 'first'); sfx.win();
+  g = null; persist();
+}
+function toSetup() { if (cd) cd.stop(); cd = null; g = null; persist(); show('sSetup'); paintSetup(); }
+$('#start').addEventListener('click', () => {
+  sfx.tap(); const teams = teamNames();
+  if (new Set(teams).size !== teams.length) { toast('Δύο ομάδες έχουν το ίδιο όνομα'); return; }
+  g = { teams, scores: teams.map(() => 0), turn: 0, round: 1, time: cfg.time, target: cfg.target, cats: TABU ? [] : cfg.cats.slice(), phase: 'ready', cur: 0, log: [], passes: PASSES, endAt: 0, hid: false };
+  ready();
+});
+$('#bOk').addEventListener('click', () => act('ok'));
+$('#bTabu').addEventListener('click', () => act('tabu'));
+$('#bPass').addEventListener('click', () => act('pass'));
+$('#bHide').addEventListener('click', () => { if (!g) return; g.hid = !g.hid; sfx.tap(); persist(); paintCard(false); });
+$('#again').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#new').addEventListener('click', async () => {
+  sfx.tap();
+  if (!g) { toSetup(); return; }
+  if (await Hub.ask('Νέο παιχνίδι', 'Να σταματήσει αυτό το παιχνίδι; Το σκορ θα χαθεί.', 'Ναι, νέο', 'Όχι')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+paintSetup();
+if (g) { if (g.phase === 'ready') ready(); else if (g.phase === 'play') paintPlay(false); else paintSum(); } else show('sSetup');
+if (location.hash === '#test') window.__g = { get: () => JSON.parse(JSON.stringify({ g, cfg, used })), act, end: () => endTurn(), ALL, PASSES, TARGETS };
+Hub.info(TABU ? [
+  { h: 'Σκοπός', p: ['Κάνε την ομάδα σου να βρει τη λέξη της κάρτας, χωρίς να πεις καμία από τις πέντε απαγορευμένες λέξεις.'] },
+  { h: 'Πώς παίζεται', l: ['Χωριστείτε σε 2 έως 4 ομάδες και δώστε, αν θέλετε, ονόματα.', 'Σε κάθε γύρο ένας από την ομάδα που έχει σειρά παίρνει το κινητό και περιγράφει. Ένας αντίπαλος κάθεται δίπλα του και βλέπει την κάρτα, για να ελέγχει.', 'Όταν η ομάδα βρει τη λέξη, πατάς «Σωστό» και βγαίνει η επόμενη κάρτα. Συνεχίζεις μέχρι να τελειώσει ο χρόνος.', 'Μετά παίζει η επόμενη ομάδα. Κάθε φορά περιγράφει άλλος.'] },
+  { h: 'Τι απαγορεύεται', l: ['Η λέξη της κάρτας και οι πέντε απαγορευμένες, ούτε σαν κομμάτι άλλης λέξης (π.χ. «θαλασσινά» για τη «θάλασσα»).', 'Χειρονομίες, ήχοι, «μοιάζει με» και «αρχίζει από».', 'Μετάφραση σε άλλη γλώσσα.'] },
+  { h: 'Τα κουμπιά', d: [['Σωστό', 'Η ομάδα βρήκε τη λέξη: +1 πόντος.'], ['Ταμπού', 'Ειπώθηκε απαγορευμένη λέξη ή έγινε κάτι που δεν επιτρέπεται: −1 πόντος και η κάρτα φεύγει. Το πατάει όποιος κρατάει το κινητό, όταν το φωνάξουν οι αντίπαλοι.'], ['Πάσο', 'Αλλάζει την κάρτα χωρίς πόντο. Έχεις 3 σε κάθε γύρο.']] },
+  { h: 'Ποιος κερδίζει', l: ['Όταν ολοκληρωθεί ένας γύρος (έχουν παίξει όλες οι ομάδες) και κάποια έχει φτάσει τον στόχο, κερδίζει αυτή με τους περισσότερους πόντους.', 'Αν είναι ισόπαλες στην κορυφή, παίζεται ακόμα ένας γύρος.', 'Οι κάρτες δεν ξαναβγαίνουν μέχρι να παιχτούν όλες.'] },
+] : [
+  { h: 'Σκοπός', p: ['Παίξε τη λέξη με κινήσεις, χωρίς να βγάλεις ούτε ήχο, ώστε να τη βρει η ομάδα σου.'] },
+  { h: 'Πώς παίζεται', l: ['Χωριστείτε σε 2 έως 4 ομάδες και διαλέξτε κατηγορίες.', 'Σε κάθε γύρο ένας από την ομάδα που έχει σειρά παίρνει το κινητό, βλέπει τη λέξη και την παίζει. Οι άλλοι δεν βλέπουν την οθόνη.', 'Όταν τη βρουν πατάς «Σωστό» και βγαίνει η επόμενη. Συνεχίζεις μέχρι να τελειώσει ο χρόνος.', 'Μετά παίζει η επόμενη ομάδα. Κάθε φορά παίζει άλλος.'] },
+  { h: 'Τι απαγορεύεται', l: ['Να μιλήσεις, να ψιθυρίσεις ή να κάνεις ήχους.', 'Να δείξεις αντικείμενα που υπάρχουν στο δωμάτιο.', 'Να σχηματίσεις γράμματα με τα χέρια.'] },
+  { h: 'Τα κουμπιά', d: [['Σωστό', 'Η ομάδα βρήκε τη λέξη: +1 πόντος.'], ['Πάσο', 'Αλλάζει τη λέξη χωρίς πόντο. Έχεις 2 σε κάθε γύρο.'], ['Κρύψε τη λέξη', 'Σκεπάζει τη λέξη, για να αφήσεις το κινητό κάτω χωρίς να τη δει κανείς.']] },
+  { h: 'Ποιος κερδίζει', l: ['Όταν ολοκληρωθεί ένας γύρος και κάποια ομάδα έχει φτάσει τον στόχο, κερδίζει αυτή με τους περισσότερους πόντους.', 'Αν είναι ισόπαλες στην κορυφή, παίζεται ακόμα ένας γύρος.'] },
+]);
+Hub.registerSW();
+}
+</script>
+</body>
+</html>

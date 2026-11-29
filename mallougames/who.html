@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Ποιος είμαι;</title>
+<style>
+.rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
+#fh{position:fixed;inset:0;z-index:50;background:#2f170a;overflow:hidden}
+#fh .in{position:absolute;top:0;left:0;width:100%;height:100%;display:flex;flex-direction:column;transform-origin:0 0}
+#fh.hz .in{flex-direction:row}
+#fh button.z{flex:0 0 24%;border:0;margin:0;padding:0;cursor:pointer;font-family:inherit;font-weight:900;font-size:clamp(20px,5vmin,34px);color:#fff;text-shadow:0 2px 3px rgba(0,0,0,.45);display:grid;place-items:center}
+#fh .zp{background:linear-gradient(180deg,#e2674f,#b83a23)}
+#fh .zo{background:linear-gradient(180deg,#8cc247,#5d8f24)}
+#fh .mid{flex:1 1 0;min-width:0;min-height:0;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:8px;padding:10px 14px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face)}
+#fh .mid small{font-weight:800;font-size:clamp(14px,3.6vmin,20px);color:#7a4420}
+#fh .mid b{font-weight:900;font-size:clamp(34px,12vmin,96px);line-height:1.05;color:#4a230b;text-shadow:0 2px 0 rgba(255,235,200,.6);overflow-wrap:anywhere;max-width:100%}
+#fh .mid i{font-style:normal;font-weight:900;font-size:clamp(22px,6vmin,40px);color:#7a4420;font-variant-numeric:tabular-nums}
+#fh .mid i.low{color:#b02a1a}
+#fh.count .z{visibility:hidden}
+#fh.fok .mid{background:#8cc247}#fh.fpass .mid{background:#e2674f}
+.lg{display:flex;align-items:center;gap:10px;padding:7px 12px;border-radius:12px;background:rgba(40,16,4,.35);font-weight:800;font-size:16px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.lg + .lg{margin-top:6px}
+.lg i{font-style:normal;flex:none;width:44px;text-align:center;border-radius:8px;font-weight:900;font-size:15px;padding:2px 0;color:#fff}
+.lg .ok{background:#5f9e3e}.lg .pass{background:#8a6a4e}
+.lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank{display:flex;align-items:center;gap:12px;padding:10px 14px;border-radius:14px;background:rgba(40,16,4,.35);font-weight:900;font-size:19px;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+.rank + .rank{margin-top:8px}
+.rank i{font-style:normal;width:26px;color:#ffe27a}
+.rank span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.rank.first{box-shadow:inset 0 0 0 2.5px rgba(255,214,110,.9)}
+.rank.now{background:rgba(255,214,110,.16)}
+.big2{font-size:44px;line-height:1;text-align:center;margin:2px 0 10px}
+</style>
+</head>
+<body class="game">
+<div class="page"><div class="pagein">
+  <header class="top">
+    <a class="rb" id="back" href="./" aria-label="Μενού παιχνιδιών"></a>
+    <h1 class="gold">Ποιος είμαι;</h1>
+    <button class="rb" id="new" aria-label="Νέο παιχνίδι"></button>
+  </header>
+
+  <section id="sSetup">
+    <div class="panel"><h3>Ποιοι παίζουν</h3><div id="roster"></div></div>
+    <div class="panel" style="margin-top:12px"><h3>Κατηγορίες</h3><div class="chips" id="cats"></div></div>
+    <div class="panel" style="margin-top:12px"><h3>Κανόνες</h3>
+      <div class="set"><div>Χρόνος<small>για κάθε παίκτη</small></div><div class="seg" id="time" style="width:auto"><button data-t="60" type="button">1:00</button><button data-t="90" type="button">1:30</button><button data-t="120" type="button">2:00</button></div></div>
+      <div class="set"><div>Γύροι<small>πόσες φορές παίζει ο καθένας</small></div><div class="seg" id="rounds" style="width:auto"><button data-r="1" type="button">1</button><button data-r="2" type="button">2</button><button data-r="3" type="button">3</button></div></div>
+      <div class="set"><div>Κράτημα<small>πώς μπαίνει το κινητό στο μέτωπο</small></div><div class="seg" id="hold" style="width:auto"><button data-h="land" type="button">Πλάγια</button><button data-h="port" type="button">Όρθια</button></div></div>
+      <div class="set"><div>Γέρσιμο<small id="tiltInfo"></small></div><button class="tog" id="tilt" type="button" role="switch" aria-label="Σωστό και πάσο με γέρσιμο του κινητού"></button></div>
+    </div>
+    <button class="btn big" id="start" type="button" style="margin-top:14px">Ξεκινάμε</button>
+    <p class="hint" style="text-align:center">Βάζεις το κινητό στο μέτωπο χωρίς να δεις τη λέξη. Οι άλλοι σου δίνουν στοιχεία και εσύ μαντεύεις.</p>
+  </section>
+
+  <section id="sSum" hidden>
+    <div class="panel"><h3 id="sumT"></h3><div class="gold big2" id="sumP"></div><div id="sumL"></div></div>
+    <div class="panel"><h3>Σκορ</h3><div id="sumS"></div></div>
+    <button class="btn big" id="sumNext" type="button">Επόμενος</button>
+  </section>
+
+  <section id="sEnd" hidden>
+    <div class="panel"><h3 id="endH"></h3><div id="ranks"></div></div>
+    <div class="row"><button class="btn" id="again" type="button">Νέο παιχνίδι</button></div>
+    <div class="row"><a class="btn sec" href="./">Μενού παιχνιδιών</a></div>
+  </section>
+</div></div>
+<div id="fh" hidden><div class="in">
+  <button class="z zp" id="zPass" type="button">ΠΑΣΟ</button>
+  <div class="mid"><small id="fCat"></small><b id="fW" aria-live="polite"></b><i id="fT"></i></div>
+  <button class="z zo" id="zOk" type="button">ΣΩΣΤΟ</button>
+</div></div>
+<script src="common.js"></script>
+<script src="cards-el.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const KEY = 'hub.who', CATS = (window.CARDS || {}).cats || {}, KEYS = Object.keys(CATS), TIMES = [60, 90, 120], MINP = 2, MAXP = 12;
+const ALL = KEYS.reduce((a, k) => a.concat(CATS[k][1].split(',').map(w => ({ w, c: k }))), []);
+const sv = store.get(KEY, {}) || {}, sc = sv.cfg || {};
+const cfg = { time: TIMES.includes(sc.time) ? sc.time : 60, rounds: [1, 2, 3].includes(sc.rounds) ? sc.rounds : 1, hold: sc.hold === 'port' ? 'port' : 'land', tilt: sc.tilt === true,
+  cats: (Array.isArray(sc.cats) ? sc.cats : KEYS).filter((k, i, a) => CATS[k] && a.indexOf(k) === i) };
+if (!cfg.cats.length) cfg.cats = KEYS.slice();
+let used = (Array.isArray(sv.used) ? sv.used : []).filter(i => Number.isInteger(i) && i >= 0 && i < ALL.length);
+// g: { players, scores, turn (0 .. παίκτες × γύροι − 1), time, rounds, cats, phase: 'ready' | 'play' | 'sum', cur, log: [[λέξη, 'ok' | 'pass']], endAt }
+let g = null, ros = null, tick = 0, cnt = 0, lastS = -1, wake = null;
+{ const o = sv.g, n = o && Array.isArray(o.players) ? o.players.length : 0, okI = i => Number.isInteger(i) && i >= 0 && i < ALL.length;
+  if (o && n >= MINP && n <= MAXP && o.players.every(p => typeof p === 'string' && p && p.length <= 12) && Array.isArray(o.scores) && o.scores.length === n && o.scores.every(Number.isInteger)
+      && [1, 2, 3].includes(o.rounds) && Number.isInteger(o.turn) && o.turn >= 0 && o.turn < n * o.rounds && TIMES.includes(o.time) && ['ready', 'play', 'sum'].includes(o.phase)
+      && Array.isArray(o.cats) && o.cats.length && o.cats.every(k => CATS[k]) && Array.isArray(o.log) && o.log.every(x => Array.isArray(x) && okI(x[0]) && ['ok', 'pass'].includes(x[1])) && (o.phase !== 'play' || (okI(o.cur) && Number.isFinite(o.endAt))))
+    g = { players: o.players, scores: o.scores, turn: o.turn, time: o.time, rounds: o.rounds, cats: o.cats, phase: o.phase, cur: okI(o.cur) ? o.cur : 0, log: o.log, endAt: Number.isFinite(o.endAt) ? o.endAt : 0 };
+}
+const persist = () => store.set(KEY, { cfg, used, g });
+const show = id => { $$('section').forEach(s => { s.hidden = s.id !== id; }); document.querySelector('.page').scrollTop = 0; };
+const who = () => g.turn % g.players.length, round = () => Math.floor(g.turn / g.players.length) + 1;
+
+/* ---------- Γέρσιμο: οθόνη προς το πάτωμα = σωστό, προς το ταβάνι = πάσο ---------- */
+const MOTION = typeof window.DeviceMotionEvent !== 'undefined';
+const IOS = /iP(hone|ad|od)/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+let armed = true, tiltOn = false, playFrom = 0;
+function onMotion(e) {
+  if (!g || g.phase !== 'play' || !cfg.tilt || Date.now() < playFrom) return;
+  const a = e.accelerationIncludingGravity; if (!a || typeof a.z !== 'number') return;
+  const z = a.z * (IOS ? 1 : -1);                     // θετικό όταν η οθόνη κοιτάει κάτω (το iOS μετράει ανάποδα από τα υπόλοιπα)
+  if (armed && Math.abs(z) > 6.5) { armed = false; act(z > 0 ? 'ok' : 'pass'); } else if (!armed && Math.abs(z) < 3.5) armed = true;
+}
+async function askMotion() {                         // στο iPhone θέλει άδεια, και μόνο μετά από πάτημα
+  if (!MOTION) return false;
+  try { if (typeof DeviceMotionEvent.requestPermission === 'function' && await DeviceMotionEvent.requestPermission() !== 'granted') return false; } catch (e) { return false; }
+  if (!tiltOn) { window.addEventListener('devicemotion', onMotion); tiltOn = true; }
+  return true;
+}
+
+function paintSetup() {
+  $$('#time button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time));
+  $$('#rounds button').forEach(b => b.classList.toggle('on', +b.dataset.r === cfg.rounds));
+  $$('#hold button').forEach(b => b.classList.toggle('on', b.dataset.h === cfg.hold));
+  $$('#cats .chipb').forEach(b => b.classList.toggle('on', cfg.cats.includes(b.dataset.k)));
+  const t = $('#tilt'); t.classList.toggle('on', cfg.tilt && MOTION); t.setAttribute('aria-checked', cfg.tilt && MOTION ? 'true' : 'false'); t.disabled = !MOTION;
+  $('#tiltInfo').textContent = MOTION ? 'δοκιμαστικό: κάτω σωστό, πάνω πάσο' : 'δεν υποστηρίζεται σε αυτή τη συσκευή';
+  $('#start').disabled = !(ros && ros.valid());
+}
+ros = Hub.roster($('#roster'), { id: 'who', min: MINP, max: MAXP, onChange: () => paintSetup() });
+KEYS.forEach(k => {
+  const b = el('button', 'chipb', CATS[k][0]); b.type = 'button'; b.dataset.k = k;
+  b.addEventListener('click', () => {
+    if (cfg.cats.includes(k)) { if (cfg.cats.length === 1) { toast('Θέλει τουλάχιστον μία κατηγορία'); return; } cfg.cats = cfg.cats.filter(x => x !== k); } else cfg.cats.push(k);
+    sfx.tap(); persist(); paintSetup();
+  });
+  $('#cats').appendChild(b);
+});
+$$('#time button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); paintSetup(); }));
+$$('#rounds button').forEach(b => b.addEventListener('click', () => { cfg.rounds = +b.dataset.r; sfx.tap(); persist(); paintSetup(); }));
+$$('#hold button').forEach(b => b.addEventListener('click', () => { cfg.hold = b.dataset.h; sfx.tap(); persist(); paintSetup(); }));
+$('#tilt').addEventListener('click', async () => {
+  sfx.tap();
+  if (cfg.tilt) { cfg.tilt = false; persist(); paintSetup(); return; }
+  if (await askMotion()) { cfg.tilt = true; toast('Γέρσιμο: οθόνη κάτω για σωστό, πάνω για πάσο. Τα κουμπιά δουλεύουν πάντα.', 3600); } else toast('Το κινητό δεν έδωσε άδεια για την κίνηση', 2800);
+  persist(); paintSetup();
+});
+
+/* ---------- Η οθόνη στο μέτωπο ---------- */
+function layFh() {                                   // αν κρατιέται πλάγια ενώ η σελίδα είναι όρθια, γυρίζουμε εμείς το περιεχόμενο
+  const fh = $('#fh'), inn = fh.querySelector('.in'), W = window.innerWidth, H = window.innerHeight, rot = cfg.hold === 'land' && H > W;
+  fh.classList.toggle('hz', rot || W > H);
+  if (rot) { inn.style.width = H + 'px'; inn.style.height = W + 'px'; inn.style.left = W + 'px'; inn.style.transform = 'rotate(90deg)'; }
+  else { inn.style.width = '100%'; inn.style.height = '100%'; inn.style.left = '0'; inn.style.transform = 'none'; }
+}
+window.addEventListener('resize', layFh);
+function draw() {
+  const ok = i => g.cats.includes(ALL[i].c), seen = new Set(used);
+  let free = ALL.map((_, i) => i).filter(i => ok(i) && !seen.has(i));
+  if (!free.length) { used = used.filter(i => !ok(i)); free = ALL.map((_, i) => i).filter(ok); }
+  g.cur = free[(Math.random() * free.length) | 0]; used.push(g.cur);
+}
+function stopClock() { clearInterval(tick); tick = 0; clearTimeout(cnt); cnt = 0; if (wake) { try { wake.release(); } catch (e) {} wake = null; } }
+function ready() {
+  stopClock(); g.phase = 'ready'; persist(); $('#fh').hidden = true; show('sSum'); $('#sSum').hidden = true;
+  Hub.handoff({ over: `Γύρος ${round()} από ${g.rounds} · παίζει`, to: g.players[who()], button: 'Έτοιμος',
+    text: (cfg.hold === 'land' ? 'Βάλε το κινητό πλάγια στο μέτωπο, με την οθόνη προς τους άλλους.' : 'Βάλε το κινητό όρθιο στο μέτωπο, με την οθόνη προς τους άλλους.') + '\nΣου δίνουν στοιχεία χωρίς να πουν τη λέξη.' })
+    .then(() => { if (!g || g.phase !== 'ready') return; countIn(3); });
+}
+function countIn(n) {
+  const fh = $('#fh'); fh.hidden = false; fh.className = 'count'; layFh();
+  $('#fCat').textContent = 'Στο μέτωπο!'; $('#fW').textContent = String(n); $('#fT').textContent = ''; Hub.tone(660, .09, { type: 'triangle', vol: .08 });
+  cnt = setTimeout(() => { if (!g || g.phase !== 'ready') return; if (n > 1) countIn(n - 1); else begin(); }, 800);
+}
+function begin() {
+  g.phase = 'play'; g.log = []; g.endAt = Date.now() + g.time * 1000; draw(); persist(); paintPlay();
+}
+function paintPlay() {
+  const fh = $('#fh'); fh.hidden = false; fh.className = ''; layFh(); armed = true; playFrom = Date.now() + 900; lastS = -1;
+  try { if (navigator.wakeLock) navigator.wakeLock.request('screen').then(w => { wake = w; }).catch(() => {}); } catch (e) {}
+  clearInterval(tick);
+  const step = () => {
+    if (!g || g.phase !== 'play') return;
+    const l = Math.max(0, Math.ceil((g.endAt - Date.now()) / 1000)), T = $('#fT');
+    T.textContent = l >= 60 ? Math.floor(l / 60) + ':' + String(l % 60).padStart(2, '0') : String(l); T.classList.toggle('low', l <= 10);
+    if (l !== lastS) { lastS = l; if (l <= 5 && l > 0) Hub.tone(880, .08, { type: 'triangle', vol: .06 }); }
+    if (l <= 0) { sfx.lose(); endTurn(); }
+  };
+  paintWord(); step(); if (g && g.phase === 'play') tick = setInterval(step, 200);
+}
+function paintWord() { const c = ALL[g.cur]; $('#fCat').textContent = CATS[c.c][0]; $('#fW').textContent = c.w; }
+function act(r) {
+  if (!g || g.phase !== 'play') return;
+  g.log.push([g.cur, r]); if (r === 'ok') sfx.good(); else sfx.tap();
+  const fh = $('#fh'); fh.classList.remove('fok', 'fpass'); void fh.offsetWidth; fh.classList.add(r === 'ok' ? 'fok' : 'fpass'); setTimeout(() => fh.classList.remove('fok', 'fpass'), 260);
+  draw(); persist(); paintWord();
+}
+function endTurn() {
+  stopClock(); $('#fh').hidden = true;
+  g.last = g.log.filter(x => x[1] === 'ok').length; g.scores[who()] += g.last; g.phase = 'sum'; persist(); paintSum();
+}
+function ranks(box, mark) {
+  box.textContent = '';
+  const order = g.players.map((_, i) => i).sort((a, b) => g.scores[b] - g.scores[a] || a - b), top = g.scores[order[0]];
+  order.forEach(i => {
+    const r = el('div', 'rank' + (mark === 'first' && g.scores[i] === top ? ' first' : '') + (mark === 'now' && i === who() ? ' now' : ''));
+    r.appendChild(el('i', '', (order.findIndex(j => g.scores[j] === g.scores[i]) + 1) + '.')); r.appendChild(el('span', '', g.players[i])); r.appendChild(el('b', 'gold', String(g.scores[i]))); box.appendChild(r);
+  });
+}
+function paintSum() {
+  $('#fh').hidden = true; show('sSum');
+  const p = g.last == null ? g.log.filter(x => x[1] === 'ok').length : g.last;
+  $('#sumT').textContent = `${g.players[who()]} · γύρος ${round()}`; $('#sumP').textContent = `${p} ${p === 1 ? 'σωστό' : 'σωστά'}`;
+  const L = $('#sumL'); L.textContent = '';
+  if (!g.log.length) L.appendChild(el('p', 'hint', 'Δεν πρόλαβε καμία λέξη.'));
+  g.log.forEach(([i, r]) => { const d = el('div', 'lg'); d.appendChild(el('i', r, r === 'ok' ? '+1' : 'πάσο')); d.appendChild(el('span', '', ALL[i].w)); L.appendChild(d); });
+  ranks($('#sumS'), 'now');
+  $('#sumNext').textContent = g.turn === g.players.length * g.rounds - 1 ? 'Αποτέλεσμα' : `Επόμενος: ${g.players[(g.turn + 1) % g.players.length]}`;
+}
+$('#sumNext').addEventListener('click', () => {
+  if (!g || g.phase !== 'sum') return; sfx.tap();
+  if (g.turn === g.players.length * g.rounds - 1) { finish(); return; }
+  g.turn++; g.log = []; g.last = null; ready();
+});
+function finish() {
+  show('sEnd'); const top = Math.max(...g.scores), w = g.players.filter((_, i) => g.scores[i] === top);
+  $('#endH').textContent = w.length === 1 ? Hub.say.win(w[0]) : `Ισοπαλία: ${w.join(', ')}`; ranks($('#ranks'), 'first'); sfx.win();
+  g = null; persist();
+}
+function toSetup() { stopClock(); $('#fh').hidden = true; g = null; persist(); show('sSetup'); ros.repaint(); }
+$('#start').addEventListener('click', () => {
+  if (!ros.valid()) return; sfx.tap();
+  if (cfg.tilt) askMotion().then(ok => { if (!ok) { cfg.tilt = false; persist(); } });      // η άδεια ζητιέται ξανά σε κάθε άνοιγμα της εφαρμογής
+  const p = ros.names();
+  g = { players: p, scores: p.map(() => 0), turn: 0, time: cfg.time, rounds: cfg.rounds, cats: cfg.cats.slice(), phase: 'ready', cur: 0, log: [], endAt: 0 };
+  ready();
+});
+$('#zOk').addEventListener('click', () => act('ok')); $('#zPass').addEventListener('click', () => act('pass'));
+$('#again').addEventListener('click', () => { sfx.tap(); toSetup(); });
+$('#new').addEventListener('click', async () => {
+  sfx.tap();
+  if (!g) { toSetup(); return; }
+  if (await Hub.ask('Νέο παιχνίδι', 'Να σταματήσει αυτό το παιχνίδι; Το σκορ θα χαθεί.', 'Ναι, νέο', 'Όχι')) { const p = document.querySelector('.pass'); if (p) p.remove(); toSetup(); }
+});
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
+paintSetup();
+if (g) { if (g.phase === 'ready') ready(); else if (g.phase === 'play') { if (cfg.tilt && !(MOTION && typeof DeviceMotionEvent.requestPermission === 'function')) askMotion(); paintPlay(); } else paintSum(); } else show('sSetup');
+if (location.hash === '#test') window.__w = { get: () => JSON.parse(JSON.stringify({ g, cfg, used })), act, end: () => endTurn(), ALL, motion: z => onMotion({ accelerationIncludingGravity: { z } }), IOS, skip: () => { playFrom = 0; } };
+Hub.info([
+  { h: 'Σκοπός', p: ['Έχεις μια λέξη στο μέτωπο που τη βλέπουν όλοι εκτός από σένα. Βρες όσες περισσότερες μπορείς πριν τελειώσει ο χρόνος.'] },
+  { h: 'Πώς παίζεται', l: ['Όταν έρθει η σειρά σου, πάτα «Έτοιμος» και βάλε αμέσως το κινητό στο μέτωπο, με την οθόνη προς τους άλλους. Μετράει 3, 2, 1 και βγαίνει η πρώτη λέξη.', 'Οι άλλοι σου δίνουν στοιχεία: περιγράφουν, μιμούνται, κάνουν ήχους. Δεν λένε τη λέξη ούτε κομμάτι της.', 'Όταν τη βρεις, πατιέται το πράσινο «ΣΩΣΤΟ» και βγαίνει η επόμενη. Αν κολλήσεις, το κόκκινο «ΠΑΣΟ».', 'Τα κουμπιά τα πατάει όποιος βολεύει: εσύ στα τυφλά ή ένας φίλος.'] },
+  { h: 'Πόντοι', l: ['Κάθε σωστή λέξη είναι 1 πόντος. Το πάσο δεν κοστίζει, μόνο χάνεις χρόνο.', 'Στο τέλος κερδίζει όποιος έχει τους περισσότερους.', 'Οι λέξεις δεν ξαναβγαίνουν μέχρι να παιχτούν όλες.'] },
+  { h: 'Ρυθμίσεις', d: [['Κατηγορίες', 'Από ποια θέματα βγαίνουν οι λέξεις. Η κατηγορία γράφεται πάνω από τη λέξη, για να ξέρουν οι άλλοι.'], ['Γύροι', 'Πόσες φορές θα παίξει ο καθένας.'], ['Κράτημα', '«Πλάγια»: η λέξη γυρίζει ώστε να διαβάζεται όταν το κινητό είναι ξαπλωτό, ακόμα κι αν έχεις κλειδωμένη την περιστροφή. «Όρθια»: το κρατάς όπως συνήθως.'], ['Γέρσιμο', 'Δοκιμαστικό. Αντί για κουμπιά, γέρνεις το κινητό: οθόνη προς το πάτωμα για σωστό, προς το ταβάνι για πάσο, και ξανά ίσια για την επόμενη. Το iPhone θα ζητήσει άδεια για την κίνηση. Τα κουμπιά συνεχίζουν να δουλεύουν.']] },
+]);
+Hub.registerSW();
+}
+</script>
+</body>
+</html>
