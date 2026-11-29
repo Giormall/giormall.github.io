@@ -161,6 +161,8 @@ const people = {
     people.set(p);
     const v = people.vs(); if (v[n]) { delete v[n]; store.set('hub.vs', v); }
   },
+  removeAny(n) { const p = people.get(); if (p.me === n) { p.me = ''; people.set(p); } else people.remove(n); },
+  hasScore(n) { return Object.keys(people.vs()[n] || {}).length > 0; },
   choose(n) { const p = people.get(); p.opp = p.friends.includes(n) ? n : ''; people.set(p); },
   pair() { const p = people.get(); return { names: [p.me || 'Παίκτης 1', p.opp || 'Παίκτης 2'], opp: p.opp, me: p.me }; },
   everyone() { const p = people.get(); return (p.me ? [p.me] : []).concat(p.friends); },
@@ -185,6 +187,12 @@ const people = {
 const el = (tag, cls, text) => { const e = document.createElement(tag); if (cls) e.className = cls; if (text != null) e.textContent = text; return e; };
 const nameInput = ph => { const i = el('input', 'inp'); i.type = 'text'; i.maxLength = NAME_MAX; i.placeholder = ph; i.autocomplete = 'off'; i.spellcheck = false; i.setAttribute('autocapitalize', 'words'); i.setAttribute('autocorrect', 'off'); i.setAttribute('enterkeyhint', 'done'); return i; };
 
+// Διαγραφή ονόματος από τη λίστα (ρωτάει πρώτα αν είναι το δικό σου ή αν έχετε σκορ)
+async function dropName(n) {
+  const mine = people.get().me === n, sc = people.hasScore(n);
+  if ((mine || sc) && !(await ask('Διαγραφή', mine ? `«${n}» είναι το δικό σου όνομα. Να σβηστεί;` : `Να σβηστεί: ${n};\nΣβήνεται και το σκορ σας.`, 'Διαγραφή', 'Άκυρο'))) return false;
+  people.removeAny(n); return true;
+}
 // Παράθυρο «Ποιος παίζει;» για τα παιχνίδια των δύο
 let pickOv = null;
 function pickPair(onDone) {
@@ -197,15 +205,25 @@ function pickPair(onDone) {
   const f2 = el('div', 'fld'); f2.appendChild(el('span', '', 'Αντίπαλος')); const list = el('div', 'chips'); list.id = 'ppList'; f2.appendChild(list); card.appendChild(f2);
   const form = el('form', 'addrow'); const nw = nameInput('Νέο όνομα'); nw.id = 'ppNew'; const addB = el('button', 'btn', 'Πρόσθεσε'); addB.type = 'submit';
   form.appendChild(nw); form.appendChild(addB); card.appendChild(form);
+  const delB = el('button', 'lnk', 'Διαγραφή ονόματος'); delB.type = 'button'; delB.id = 'ppDel'; card.appendChild(delB);
   card.appendChild(el('p', 'hint', 'Με όνομα, το σκορ κρατιέται ξεχωριστά για κάθε φίλο.'));
+  let del = false;
   const row = el('div', 'row'); const ok = el('button', 'btn', 'Έτοιμο'); ok.id = 'ppOk'; ok.type = 'button'; row.appendChild(ok); card.appendChild(row);
   ov.appendChild(card); document.body.appendChild(ov);
   const saveMe = () => { const err = people.setMe(me.value); if (err) { toast(err); me.value = people.get().me; } return !err; };
   function paint() {
     const p = people.get(); list.textContent = '';
-    const mk = (label, val) => { const b = el('button', 'chipb' + (p.opp === val ? ' on' : ''), label); b.type = 'button'; b.addEventListener('click', () => { sfx.tap(); people.choose(val); paint(); }); list.appendChild(b); };
+    if (!p.friends.length) del = false;
+    const mk = (label, val) => {
+      const rm = del && val, b = el('button', 'chipb' + (rm ? ' del' : p.opp === val ? ' on' : ''), label); b.type = 'button';
+      if (rm) b.setAttribute('aria-label', 'Διαγραφή: ' + label);
+      b.addEventListener('click', async () => { sfx.tap(); if (rm) { if (await dropName(val)) paint(); } else if (!del) { people.choose(val); paint(); } });
+      list.appendChild(b);
+    };
     mk('Χωρίς όνομα', ''); p.friends.forEach(f => mk(f, f));
+    delB.hidden = !p.friends.length; delB.textContent = del ? 'Τέλος διαγραφής' : 'Διαγραφή ονόματος';
   }
+  delB.addEventListener('click', () => { del = !del; sfx.tap(); paint(); });
   me.addEventListener('change', saveMe);
   form.addEventListener('submit', e => {
     e.preventDefault(); saveMe();
@@ -227,13 +245,19 @@ function roster(box, o) {
   const list = el('div', 'chips'), info = el('small', 'rinfo');
   const form = el('form', 'addrow'), nw = nameInput('Όνομα παίκτη'), addB = el('button', 'btn', 'Πρόσθεσε'); addB.type = 'submit';
   form.appendChild(nw); form.appendChild(addB);
-  box.appendChild(list); box.appendChild(form); box.appendChild(info);
+  const delB = el('button', 'lnk rdel', 'Διαγραφή ονόματος'); delB.type = 'button'; let del = false;
+  box.appendChild(list); box.appendChild(form); box.appendChild(info); box.appendChild(delB);
+  delB.addEventListener('click', () => { del = !del; sfx.tap(); paint(); });
   const names = () => { const all = people.everyone(); return (sel || all).filter(n => all.includes(n)).slice(0, o.max); };
   function paint() {
     const all = people.everyone(), cur = names(); list.textContent = '';
+    if (!all.length) del = false;
+    delB.hidden = !all.length; delB.textContent = del ? 'Τέλος διαγραφής' : 'Διαγραφή ονόματος';
     all.forEach(n => {
-      const i = cur.indexOf(n), b = el('button', 'chipb' + (i >= 0 ? ' on' : ''), n); b.type = 'button';
-      b.addEventListener('click', () => {
+      const i = cur.indexOf(n), b = el('button', 'chipb' + (del ? ' del' : i >= 0 ? ' on' : ''), n); b.type = 'button';
+      if (del) b.setAttribute('aria-label', 'Διαγραφή: ' + n);
+      b.addEventListener('click', async () => {
+        if (del) { sfx.tap(); if (await dropName(n)) { if (sel) { sel = sel.filter(x => x !== n); store.set(KEY, sel); } paint(); } return; }
         let c = names();
         if (c.includes(n)) c = c.filter(x => x !== n); else if (c.length >= o.max) { toast(`Μέχρι ${o.max} παίκτες`); return; } else c.push(n);
         sel = people.everyone().filter(x => c.includes(x)); store.set(KEY, sel); sfx.tap(); paint();
@@ -242,7 +266,7 @@ function roster(box, o) {
     });
     nw.placeholder = people.get().me ? 'Όνομα παίκτη' : 'Το όνομά σου';
     const k = cur.length;
-    info.textContent = !all.length ? 'Γράψε τα ονόματα όσων παίζουν.' : k < o.min ? `Παίζουν ${k}. Θέλει τουλάχιστον ${o.min}.` : `Παίζουν ${k}. Πάτα ένα όνομα για να μπει ή να βγει.`;
+    info.textContent = !all.length ? 'Γράψε τα ονόματα όσων παίζουν.' : del ? 'Πάτα το όνομα που θέλεις να σβήσεις από τη λίστα.' : k < o.min ? `Παίζουν ${k}. Θέλει τουλάχιστον ${o.min}.` : `Παίζουν ${k}. Πάτα ένα όνομα για να μπει ή να βγει.`;
     if (o.onChange) o.onChange(cur);
   }
   form.addEventListener('submit', e => {
