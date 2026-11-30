@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Κατάσκοπος με πολλά κινητά</title>
+<style>
+.top h1{font-size:clamp(18px,6.1vw,30px);white-space:nowrap}
+.scard{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
+  background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
+.scard.flip{animation:flip2 .22s ease-out}
+.scard .med{margin-bottom:6px}
+.scard small{font-weight:800;font-size:15px;color:#7a4420}
+.scard b{font-size:clamp(26px,9vw,40px);line-height:1.1;font-weight:900;color:#4a230b;text-shadow:0 2px 0 rgba(255,235,200,.6);overflow-wrap:anywhere}
+.scard.spy b{color:#a3261a}
+.scard.shut b{color:rgba(90,44,14,.45);letter-spacing:6px}
+.locs{display:flex;flex-wrap:wrap;gap:6px}
+.locs span{padding:6px 11px;border-radius:99px;font-weight:800;font-size:14px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2)}
+.who2{text-align:center;font-weight:900;font-size:clamp(24px,8vw,34px);line-height:1.15;overflow-wrap:anywhere}
+
+.top h1{font-size:clamp(17px,5.6vw,26px);white-space:nowrap}
+.plist{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.plist span{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:99px;font-weight:800;font-size:16px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2)}
+.plist span.ok{color:#3b1c08;text-shadow:none;background:linear-gradient(180deg,#c9e88f,#8cc247);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+.plist span.me{box-shadow:inset 0 0 0 2px #ffd256,inset 0 2px 4px rgba(40,15,0,.4)}
+#qr{display:block;margin:4px auto 0;width:min(220px,60vw);height:auto;border-radius:12px;border:10px solid #fff;background:#fff;image-rendering:pixelated}
+.net{text-align:center;font-weight:800;font-size:12px;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2);min-height:15px}
+.net.bad{color:#ffb19e}
+.fld2{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2)}
+.vlist{display:flex;flex-direction:column;gap:8px}
+.vlist button{display:flex;align-items:center;gap:10px;min-height:52px;padding:0 16px;border:0;border-radius:14px;cursor:pointer;font-family:inherit;font-weight:800;font-size:18px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2);text-align:left}
+.vlist button.on{color:#3b1c08;text-shadow:none;background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+section > * + *{margin-top:12px}
+</style>
+</head>
+<body class="game">
+<div class="page"><div class="pagein">
+  <header class="top">
+    <a class="rb" id="back" href="spy.html" aria-label="Πίσω στον Κατάσκοπο"></a>
+    <h1 class="gold">Πολλά κινητά</h1>
+    <button class="rb" id="new" aria-label="Έξοδος από το δωμάτιο"></button>
+  </header>
+  <div class="net" id="net" aria-live="polite"></div>
+
+  <section id="sHome">
+    <p class="lead" id="hLead"></p>
+    <div class="panel"><label class="fld2">Το όνομά σου<input class="inp" id="hName" type="text" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label></div>
+    <button class="btn big" id="hGo" type="button"></button>
+    <div class="panel" id="hCodeP"><label class="fld2">Έχεις κωδικό δωματίου;<span class="addrow" style="margin-top:0"><input class="inp" id="hCode" type="text" inputmode="numeric" pattern="[0-9]*" maxlength="7" autocomplete="off" placeholder="6 ψηφία" aria-label="Κωδικός δωματίου"><button class="btn" id="hJoin" type="button">Μπες</button></span></label></div>
+    <p class="hint" style="text-align:center">Ο καθένας βλέπει την κάρτα του στο δικό του κινητό και ψηφίζει κρυφά από εκεί. Θέλει ίντερνετ σε όλα τα κινητά.</p>
+  </section>
+
+  <section id="sLobby" hidden>
+    <p class="lead" id="lLead"></p>
+    <canvas id="qr" width="10" height="10" role="img" aria-label="Κωδικός QR για να μπουν οι άλλοι" hidden></canvas>
+    <p class="lead gold" id="lCode" style="font-size:24px;font-weight:900;letter-spacing:1px" hidden></p>
+    <div class="row" id="lShareRow" hidden><button class="btn sec" id="lShare" type="button">Στείλε τον σύνδεσμο</button></div>
+    <div class="panel"><h3 id="lH"></h3><div class="plist" id="lList"></div></div>
+    <div class="panel" id="lSet" hidden>
+      <div class="set" style="margin-top:0"><div>Κατάσκοποι<small id="spInfo"></small></div><div class="seg" id="spies" style="width:auto"><button data-s="1" type="button">1</button><button data-s="2" type="button">2</button></div></div>
+      <div class="set"><div>Χρόνος<small>για ερωτήσεις</small></div><div class="seg" id="time" style="width:auto"><button data-t="300" type="button">5΄</button><button data-t="480" type="button">8΄</button><button data-t="600" type="button">10΄</button><button data-t="0" type="button">Χωρίς</button></div></div>
+    </div>
+    <button class="btn big" id="lStart" type="button" hidden>Μοίρασμα</button>
+  </section>
+
+  <section id="sPlay" hidden>
+    <div class="rnd" id="pT"></div>
+    <div id="cd"></div>
+    <div class="scard shut" id="scard"><div class="med" id="cM" hidden></div><small id="cS"></small><b id="cB">• • •</b><small id="cX"></small></div>
+    <button class="btn big" id="peek" type="button">Κράτα πατημένο για να δεις</button>
+    <div class="panel"><h3>Πιθανές τοποθεσίες</h3><div class="locs" id="locs"></div></div>
+    <button class="btn big" id="toVote" type="button" hidden>Ψηφοφορία</button>
+    <p class="hint" id="pHint" style="text-align:center"></p>
+  </section>
+
+  <section id="sVote" hidden>
+    <p class="lead" id="vLead"></p>
+    <div class="vlist" id="vList"></div>
+    <button class="btn big" id="vOk" type="button" disabled>Ψηφίζω</button>
+    <div class="panel" id="vWait" hidden><h3 id="vH"></h3><div class="plist" id="vNames"></div></div>
+    <div class="row" id="vSkipRow" hidden><button class="btn sec" id="vSkip" type="button">Κλείσε την ψηφοφορία</button></div>
+  </section>
+
+  <section id="sRev" hidden>
+    <div class="panel"><h3 id="rH"></h3><div id="rA" style="display:flex;justify-content:center;gap:12px"></div><div class="who2 gold" id="rW"></div></div>
+    <div class="panel"><h3>Η τοποθεσία ήταν</h3><div class="med" id="rM"></div><div class="who2 gold" id="rL"></div></div>
+    <div class="panel"><h3>Η ψηφοφορία</h3><div id="rV"></div><p class="hint" id="rVerdict" style="margin-bottom:0"></p></div>
+    <div id="rHost" hidden><div class="rnd">Ποιος κέρδισε;</div><div class="row"><button class="btn" id="winP" type="button">Οι παίκτες</button><button class="btn" id="winS" type="button">Ο κατάσκοπος</button></div></div>
+    <p class="hint" id="rHint" style="text-align:center"></p>
+  </section>
+
+  <section id="sScore" hidden>
+    <div class="panel"><h3 id="scH"></h3><div id="ranks"></div></div>
+    <div class="row" id="scHost" hidden><button class="btn sec" id="finish" type="button">Τέλος</button><button class="btn" id="next" type="button">Νέος γύρος</button></div>
+    <p class="hint" id="scHint" style="text-align:center" hidden>Περιμένουμε τον επόμενο γύρο.</p>
+  </section>
+
+  <section id="sEnd" hidden>
+    <div class="panel"><h3 id="endH"></h3><div id="ranksE"></div></div>
+    <div class="row" id="eAgainRow" hidden><button class="btn" id="eAgain" type="button">Ξανά με τους ίδιους</button></div>
+    <div class="row"><button class="btn sec" id="eLeave" type="button">Έξοδος</button></div>
+  </section>
+</div></div>
+<script src="common.js"></script>
+<script src="cards-el.js"></script>
+<script src="qr.js"></script>
+<script src="net.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const show = id => { $$('section').forEach(s => { s.hidden = s.id !== id; }); document.querySelector('.page').scrollTop = 0; };
+const { mqtt, makeBox, rid } = Net;
+const PIC = { 'Παραλία': '🏖️', 'Νοσοκομείο': '🏥', 'Σχολείο': '🏫', 'Γήπεδο': '🏟️', 'Ταβέρνα': '🍽️', 'Σούπερ μάρκετ': '🛒', 'Αεροπλάνο': '✈️', 'Καράβι': '⛴️', 'Γάμος': '💒', 'Πανηγύρι': '🎉', 'Καφενείο': '☕', 'Στρατόπεδο': '🎖️', 'Τράπεζα': '🏦', 'Σινεμά': '🎬', 'Θέατρο': '🎭', 'Κομμωτήριο': '💇', 'Γυμναστήριο': '🏋️', 'Ξενοδοχείο': '🏨', 'Μουσείο': '🏛️', 'Εκκλησία': '⛪', 'Αστυνομικό τμήμα': '🚓', 'Τσίρκο': '🎪',
+  'Ζωολογικός κήπος': '🦁', 'Πανεπιστήμιο': '🎓', 'Φούρνος': '🥖', 'Λαϊκή αγορά': '🍅', 'Βενζινάδικο': '⛽', 'Μετρό': '🚇', 'Κάμπινγκ': '⛺', 'Χιονοδρομικό κέντρο': '⛷️', 'Καζίνο': '🎰', 'Διαστημικός σταθμός': '🚀', 'Πειρατικό καράβι': '🏴‍☠️', 'Υποβρύχιο': '🤿', 'Κλαμπ': '💃', 'Συναυλία': '🎤', 'Βιβλιοθήκη': '📚', 'Οδοντιατρείο': '🦷', 'Φυλακή': '⛓️', 'Λούνα παρκ': '🎡', 'Πιτσαρία': '🍕', 'Αεροδρόμιο': '🛫', 'Τρένο': '🚂', 'Μπουζούκια': '🎶' };
+
+const LOCS = ((window.CARDS || {}).spy || '').split(','), KEY = 'hub.spyn', MINP = 3, MAXP = 12, TWO = 6, TIMES = [0, 300, 480, 600];
+// me: { role, code, key, b, id, name }. Ο οικοδεσπότης κρατάει το παιχνίδι (hg) και στέλνει: την κοινή κατάσταση (st) σε όλους και την κάρτα του καθενός (task) μόνο στο δικό του κανάλι.
+const sv = store.get(KEY, {}) || {};
+const cfg = { spies: sv.spies === 2 ? 2 : 1, time: TIMES.includes(sv.time) ? sv.time : 480 };
+let me = null, hg = null, st = null, task = null, cli = null, box = null, cd = null, shown = '', joinT = 0, voteT = 0, hostT = 0, myVote = null, pick = -1;
+let invite = (() => { const m = /^#r=(\d{6})$/.exec(location.hash); return m ? m[1] : ''; })();
+const okMe = m => m && ['host', 'guest'].includes(m.role) && Net.codeOk(m.code) && /^[0-9a-f]{32}$/.test(m.key || '') && Number.isInteger(m.b) && m.b >= 0 && m.b < Net.BROKERS.length && /^[a-z0-9]{6,12}$/.test(m.id || '') && typeof m.name === 'string' && m.name;
+const persist = () => store.set(KEY, { spies: cfg.spies, time: cfg.time, me, hg: me && me.role === 'host' ? hg : null });
+const link = () => location.origin + location.pathname + '#r=' + me.code;
+const netSay = (t, bad) => { const n = $('#net'); n.textContent = t; n.classList.toggle('bad', !!bad); };
+const drawQR = () => { Net.drawQR($('#qr'), link()); $('#lCode').textContent = 'Κωδικός δωματίου: ' + Net.spell(me.code); };
+
+/* ---------- Οικοδεσπότης ---------- */
+const pub = () => {
+  const open = ['rev', 'score', 'end'].includes(hg.ph), tally = hg.players.map((_, k) => Object.values(hg.votes).filter(v => v === k).length);
+  return { q: hg.q, gid: hg.gid || '', ph: hg.ph, time: hg.time, end: hg.end, first: hg.first, round: hg.round, host: me.id, scores: hg.scores, won: hg.won || '',
+    pl: hg.players.map((p, k) => ({ id: p.id, name: p.name, ok: hg.ph === 'vote' && hg.votes[k] !== undefined })), spies: open ? hg.spies : null, loc: open ? hg.loc : -1, tally: open ? tally : null };
+};
+const pubState = async () => { if (!hg || !cli) return; hg.q = (hg.q || 0) + 1; cli.pub(box.room + '/s', await box.seal(pub()), true); };
+async function pubTasks() { for (let k = 0; k < hg.players.length; k++) cli.pub(box.room + '/t/' + hg.players[k].id, await box.seal({ gid: hg.gid, spy: hg.spies.includes(k), loc: hg.spies.includes(k) ? -1 : hg.loc }), true); }
+async function pubAll() { if (!hg) return; if (hg.ph !== 'lobby' && hg.ph !== 'end') await pubTasks(); await pubState(); }
+function hostArm() { clearTimeout(hostT); if (!hg || hg.ph !== 'play' || !hg.end) return; hostT = setTimeout(() => { if (hg && hg.ph === 'play') toVote(); }, Math.max(0, hg.end - Date.now()) + 800); }
+function deal() {
+  const n = hg.players.length, seen = new Set(hg.used || []); let free = LOCS.map((_, i) => i).filter(i => !seen.has(i)); if (!free.length) { hg.used = []; free = LOCS.map((_, i) => i); }
+  hg.loc = free[(Math.random() * free.length) | 0]; hg.used = (hg.used || []).concat(hg.loc);
+  const idx = hg.players.map((_, i) => i); hg.spies = []; for (let s = 0; s < (cfg.spies === 2 && n >= TWO ? 2 : 1); s++) hg.spies.push(idx.splice((Math.random() * idx.length) | 0, 1)[0]);
+  hg.first = (Math.random() * n) | 0; hg.votes = {}; hg.won = ''; hg.gid = rid(6); hg.time = cfg.time; hg.end = hg.time ? Date.now() + hg.time * 1000 : 0; hg.ph = 'play'; myVote = null;
+  persist(); hostArm(); pubAll(); local();
+}
+function toVote() { if (!hg || hg.ph !== 'play') return; clearTimeout(hostT); hg.ph = 'vote'; hg.votes = {}; hg.end = 0; persist(); pubState(); local(); }
+function toRev() { if (!hg || hg.ph !== 'vote') return; hg.ph = 'rev'; persist(); pubState(); local(); }
+function hostGot(id, m) {
+  if (!hg || !m) return;
+  if (m.t === 'join') {
+    if (hg.players.some(p => p.id === id)) { pubState(); return; }
+    if (hg.ph !== 'lobby' || hg.players.length >= MAXP) return;
+    let name = Hub.cleanName(String(m.name || ''), 12) || 'Παίκτης'; const base = name; let i = 2; while (hg.players.some(p => p.name === name)) name = (base.slice(0, 10) + ' ' + i++).slice(0, 12);
+    hg.players.push({ id, name }); sfx.good(); persist(); pubState(); local(); return;
+  }
+  if (m.t === 'vote' && hg.ph === 'vote' && m.gid === hg.gid) {
+    const k = hg.players.findIndex(p => p.id === id); if (k < 0 || hg.votes[k] !== undefined || !Number.isInteger(m.v) || m.v < 0 || m.v >= hg.players.length || m.v === k) { pubState(); return; }
+    hg.votes[k] = m.v; if (Object.keys(hg.votes).length === hg.players.length) toRev(); else { persist(); pubState(); local(); }
+  }
+}
+function local() { st = pub(); const k = 0; if (hg.ph !== 'lobby') task = { gid: hg.gid, spy: hg.spies.includes(k), loc: hg.spies.includes(k) ? -1 : hg.loc }; render(); }
+function score(who) {
+  if (!hg || hg.ph !== 'rev') return; sfx.good();
+  hg.players.forEach((_, i) => { const sp = hg.spies.includes(i); if (who === 's' ? sp : !sp) hg.scores[i] += who === 's' ? 2 : 1; });
+  hg.won = who; hg.ph = 'score'; persist(); pubState(); local();
+}
+
+/* ---------- Παίκτης ---------- */
+function pump() {                                    // ξαναστέλνει την ψήφο μέχρι να τη δει ο οικοδεσπότης
+  clearInterval(voteT); if (!myVote || !me || me.role === 'host') return;
+  const go = async () => { if (!myVote || !cli) { clearInterval(voteT); return; } if (st) { const p = st.pl.find(x => x.id === me.id); if (st.ph !== 'vote' || st.gid !== myVote.gid || (p && p.ok)) { clearInterval(voteT); return; } } cli.pub(box.room + '/c/' + me.id, await box.seal({ t: 'vote', gid: myVote.gid, v: myVote.v })); };
+  voteT = setInterval(go, 2500); go();
+}
+async function connect() {
+  box = await makeBox(me.key); netSay('Σύνδεση…');
+  cli = mqtt(Net.BROKERS[me.b], async () => {
+    netSay('Συνδεδεμένο');
+    if (me.role === 'host') pubAll();
+    else { const hello = async () => { if (st && st.pl.some(p => p.id === me.id)) { clearInterval(joinT); return; } cli.pub(box.room + '/c/' + me.id, await box.seal({ t: 'join', name: me.name })); }; clearInterval(joinT); joinT = setInterval(hello, 2200); hello(); pump(); }
+  }, () => netSay('Χάθηκε η σύνδεση, ξαναπροσπαθώ…', true));
+  if (me.role === 'host') cli.sub(box.room + '/c/+', async (t, b) => hostGot(t.split('/').pop(), await box.open(b)));
+  else {
+    cli.sub(box.room + '/s', async (t, b) => { const m = await box.open(b); if (!m || !Array.isArray(m.pl) || !Number.isInteger(m.q) || (st && m.q < st.q)) return; st = m; render(); });
+    cli.sub(box.room + '/t/' + me.id, async (t, b) => { const m = await box.open(b); if (!m || typeof m.gid !== 'string') return; task = m; render(); });
+  }
+}
+
+/* ---------- Οθόνες ---------- */
+function names(boxEl, withOk) { boxEl.textContent = ''; st.pl.forEach(p => { const s = el('span', (withOk && p.ok ? 'ok' : '') + (p.id === me.id ? ' me' : ''), p.name); const a = Hub.faces.av(p.name); if (a) s.prepend(a); boxEl.appendChild(s); }); }
+function ranks(boxEl, roles) {
+  boxEl.textContent = ''; const order = st.pl.map((_, i) => i).sort((a, b) => st.scores[b] - st.scores[a] || a - b), top = st.scores[order[0]];
+  order.forEach(i => { const r = el('div', 'rank' + (st.scores[i] === top && top > 0 ? ' first' : '')); r.appendChild(el('i', '', (order.findIndex(j => st.scores[j] === st.scores[i]) + 1) + '.')); const a = Hub.faces.av(st.pl[i].name); if (a) r.appendChild(a); r.appendChild(el('span', '', st.pl[i].name)); if (roles && st.spies && st.spies.includes(i)) r.appendChild(el('small', '', 'κατάσκοπος')); r.appendChild(el('b', 'gold', String(st.scores[i]))); boxEl.appendChild(r); });
+}
+function shut() { const c = $('#scard'); c.className = 'scard shut'; $('#cM').hidden = true; $('#cS').textContent = 'Η κάρτα σου'; $('#cB').textContent = '• • •'; $('#cX').textContent = ''; }
+Hub.hold($('#peek'), () => {
+  if (!st || st.ph !== 'play' || !task || task.gid !== st.gid) return;
+  const c = $('#scard'), m = $('#cM'); c.className = 'scard flip' + (task.spy ? ' spy' : ''); m.hidden = false; m.className = 'med' + (task.spy ? ' dark' : ''); m.textContent = task.spy ? '🕵️' : (PIC[LOCS[task.loc]] || '📍');
+  $('#cS').textContent = task.spy ? 'Είσαι' : 'Η τοποθεσία είναι'; $('#cB').textContent = task.spy ? 'Ο ΚΑΤΑΣΚΟΠΟΣ' : LOCS[task.loc]; $('#cX').textContent = task.spy ? 'Δεν ξέρεις πού είστε. Μπλόφαρε και βρες το.' : 'Μην το πεις φανερά: ο κατάσκοπος ακούει.';
+}, shut);
+function render() {
+  if (!me || !st) return;
+  const mine = st.pl.findIndex(p => p.id === me.id), host = me.role === 'host', n = st.pl.length;
+  if (st.ph === 'lobby') {
+    show('sLobby'); if (cd) cd.stop(); shown = 'lobby'; myVote = null; const can2 = n >= TWO; if (!can2 && cfg.spies === 2) cfg.spies = 1;
+    $('#lLead').textContent = host ? 'Οι άλλοι σκανάρουν τον κωδικό με την κάμερα, ή γράφουν τα έξι ψηφία στη σελίδα «Πολλά κινητά» του Κατασκόπου.' : mine >= 0 ? 'Είσαι μέσα. Περιμένουμε το μοίρασμα.' : 'Μπαίνεις στο δωμάτιο…';
+    for (const id of ['#qr', '#lCode', '#lShareRow', '#lSet', '#lStart']) $(id).hidden = !host;
+    $('#lStart').disabled = n < MINP; $('#lStart').textContent = n < MINP ? `Θέλει τουλάχιστον ${MINP} παίκτες` : `Μοίρασμα (${n} παίκτες)`; $('#lH').textContent = `Στο δωμάτιο: ${n}`; names($('#lList'), false);
+    $$('#spies button').forEach(b => { b.classList.toggle('on', +b.dataset.s === cfg.spies); if (+b.dataset.s === 2) b.disabled = !can2; }); $$('#time button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time)); $('#spInfo').textContent = can2 ? 'δύο αν είστε πολλοί' : `δύο από ${TWO} παίκτες και πάνω`;
+    if (host) [...$('#lList').children].forEach((c, k) => { if (!k) return; c.setAttribute('role', 'button'); c.tabIndex = 0; c.addEventListener('click', async () => { const p = hg.players[k]; if (!p || hg.ph !== 'lobby') return; sfx.tap(); if (await Hub.ask('Αφαίρεση', `Να βγει από το δωμάτιο: ${p.name};`, 'Βγάλ’ τον', 'Άκυρο')) { hg.players = hg.players.filter(x => x !== p); hg.scores = hg.players.map(() => 0); persist(); pubState(); local(); } }); });
+    return;
+  }
+  if (mine < 0) { show('sEnd'); shown = 'out'; $('#endH').textContent = 'Το παιχνίδι σε αυτό το δωμάτιο έχει ήδη ξεκινήσει χωρίς εσένα.'; $('#ranksE').textContent = ''; $('#eAgainRow').hidden = true; return; }
+  if (st.ph === 'play') {
+    if (shown === 'play' + st.gid) return;
+    show('sPlay'); shown = 'play' + st.gid; shut(); sfx.tap(); $('#pT').textContent = `Γύρος ${st.round} · πρώτη ερώτηση: ${(st.pl[st.first] || {}).name || ''}`;
+    const L = $('#locs'); L.textContent = ''; LOCS.slice().sort((a, b) => a.localeCompare(b, 'el')).forEach(l => L.appendChild(el('span', '', l)));
+    $('#toVote').hidden = !host; $('#pHint').textContent = host ? 'Πάτα «Ψηφοφορία» όταν είστε έτοιμοι να ψηφίσετε, ή όταν ο κατάσκοπος πει ότι βρήκε την τοποθεσία.' : 'Η ψηφοφορία ξεκινάει όταν το πει όποιος έφτιαξε το δωμάτιο, ή όταν τελειώσει ο χρόνος.';
+    if (cd) cd.stop(); cd = null; $('#cd').textContent = ''; if (st.end) { const left = Math.ceil((st.end - Date.now()) / 1000); if (left > 0) cd = Hub.countdown($('#cd'), left, { onEnd: () => { sfx.lose(); toast('Τέλος χρόνου! Ώρα για ψηφοφορία.', 2600); } }); }
+    return;
+  }
+  if (cd) cd.stop();
+  if (st.ph === 'vote') {
+    const voted = st.pl[mine].ok || (myVote && myVote.gid === st.gid);
+    if (shown !== 'vote' + st.gid) { shown = 'vote' + st.gid; pick = -1; show('sVote'); sfx.tap(); const V = $('#vList'); V.textContent = ''; st.pl.forEach((p, k) => { if (k === mine) return; const b = el('button', '', p.name); b.type = 'button'; b.dataset.v = k; const a = Hub.faces.av(p.name); if (a) b.prepend(a); b.addEventListener('click', () => { pick = k; sfx.tap(); $$('#vList button').forEach(x => x.classList.toggle('on', x === b)); $('#vOk').disabled = false; }); V.appendChild(b); }); $('#vOk').disabled = true; }
+    $('#vLead').textContent = voted ? 'Ψήφισες. Περιμένουμε τους άλλους.' : 'Ποιος είναι ο κατάσκοπος;\nΨήφισε κρυφά. Και ο κατάσκοπος ψηφίζει, για να μη φανεί.';
+    $('#vList').hidden = voted; $('#vOk').hidden = voted; $('#vWait').hidden = !voted; $('#vSkipRow').hidden = !(host && voted); $('#vH').textContent = `Ψήφισαν ${st.pl.filter(p => p.ok).length} από ${n}`; names($('#vNames'), true);
+    return;
+  }
+  const two = st.spies && st.spies.length > 1;
+  if (st.ph === 'rev') {
+    show('sRev'); shown = 'rev';
+    $('#rH').textContent = two ? 'Κατάσκοποι ήταν' : 'Κατάσκοπος ήταν'; $('#rW').textContent = st.spies.map(i => st.pl[i].name).join(' και '); const A = $('#rA'); A.textContent = ''; st.spies.forEach(i => { const a = Hub.faces.av(st.pl[i].name, 'big'); if (a) A.appendChild(a); });
+    $('#rL').textContent = LOCS[st.loc]; $('#rM').textContent = PIC[LOCS[st.loc]] || '📍';
+    const V = $('#rV'); V.textContent = ''; const order = st.pl.map((_, i) => i).filter(i => st.tally[i] > 0).sort((a, b) => st.tally[b] - st.tally[a] || a - b), top = order.length ? st.tally[order[0]] : 0, lead = order.filter(i => st.tally[i] === top);
+    order.forEach(i => { const r = el('div', 'rank' + (st.tally[i] === top ? ' first' : '')); r.appendChild(el('span', '', st.pl[i].name)); r.appendChild(el('b', 'gold', String(st.tally[i]))); V.appendChild(r); });
+    $('#rVerdict').textContent = !order.length ? 'Δεν ψήφισε κανείς.' : lead.length > 1 ? 'Ισοψηφία: η ψηφοφορία δεν έβγαλε κανέναν.' : st.spies.includes(lead[0]) ? `Η ψηφοφορία έβγαλε σωστά: ${st.pl[lead[0]].name}.` : `Η ψηφοφορία έπεσε έξω: βγήκε ${st.pl[lead[0]].name}, που δεν ήταν κατάσκοπος.`;
+    $('#rHost').hidden = !host; $('#winS').textContent = two ? 'Οι κατάσκοποι' : 'Ο κατάσκοπος';
+    $('#rHint').textContent = host ? 'Ο κατάσκοπος κερδίζει αν δεν τον έβγαλε η ψηφοφορία, ή αν τώρα μαντέψει σωστά την τοποθεσία.' : 'Αν η ψηφοφορία έβγαλε τον κατάσκοπο, έχει μια τελευταία ευκαιρία: να πει ποια ήταν η τοποθεσία. Ποιος κέρδισε το δηλώνει όποιος έφτιαξε το δωμάτιο.';
+    return;
+  }
+  if (st.ph === 'score') { show('sScore'); shown = 'score'; $('#scH').textContent = (st.won === 's' ? (two ? 'Κέρδισαν οι κατάσκοποι' : 'Κέρδισε ο κατάσκοπος') : 'Κέρδισαν οι παίκτες') + ` · γύρος ${st.round}`; ranks($('#ranks'), true); $('#scHost').hidden = !host; $('#scHint').hidden = host; return; }
+  show('sEnd'); if (shown !== 'end') { shown = 'end'; sfx.win(); } const top = Math.max(...st.scores), w = st.pl.filter((_, i) => st.scores[i] === top).map(p => p.name);
+  $('#endH').textContent = w.length === 1 ? Hub.say.win(w[0]) : `Ισοπαλία: ${w.join(', ')}`; ranks($('#ranksE'), false); $('#eAgainRow').hidden = !host;
+}
+$('#toVote').addEventListener('click', async () => { if (!hg || hg.ph !== 'play') return; sfx.tap(); if (await Hub.ask('Ψηφοφορία', 'Να σταματήσουν οι ερωτήσεις και να ψηφίσουν όλοι;', 'Ψηφοφορία', 'Όχι ακόμα')) toVote(); });
+$('#vOk').addEventListener('click', () => {
+  if (!st || st.ph !== 'vote' || pick < 0) return; sfx.good(); myVote = { gid: st.gid, v: pick };
+  if (me.role === 'host') hostGot(me.id, { t: 'vote', gid: st.gid, v: pick }); else { pump(); render(); }
+});
+$('#vSkip').addEventListener('click', async () => { if (!hg || hg.ph !== 'vote') return; sfx.tap(); if (await Hub.ask('Να κλείσει;', 'Όσοι δεν ψήφισαν δεν θα μετρήσουν.', 'Κλείσ’ την', 'Περίμενε')) toRev(); });
+$('#winP').addEventListener('click', () => score('p')); $('#winS').addEventListener('click', () => score('s'));
+$('#next').addEventListener('click', () => { if (!hg || hg.ph !== 'score') return; sfx.tap(); hg.round++; deal(); });
+$('#finish').addEventListener('click', () => { if (!hg || hg.ph !== 'score') return; sfx.tap(); hg.ph = 'end'; persist(); pubState(); local(); });
+$('#eAgain').addEventListener('click', () => { if (!hg) return; sfx.tap(); hg.ph = 'lobby'; hg.scores = hg.players.map(() => 0); hg.round = 1; hg.votes = {}; persist(); pubState(); drawQR(); local(); });
+$$('#spies button').forEach(b => b.addEventListener('click', () => { cfg.spies = +b.dataset.s; sfx.tap(); persist(); render(); }));
+$$('#time button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); render(); }));
+$('#lStart').addEventListener('click', () => { if (!hg || hg.ph !== 'lobby' || hg.players.length < MINP) return; sfx.good(); hg.scores = hg.players.map(() => 0); hg.round = 1; deal(); });
+$('#lShare').addEventListener('click', async () => { sfx.tap(); const url = link(); try { if (navigator.share) { await navigator.share({ title: 'Κατάσκοπος', text: 'Έλα να παίξουμε Κατάσκοπο. Κωδικός: ' + Net.spell(me.code), url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast('Ο σύνδεσμος αντιγράφηκε', 2000); } catch (e) { toast('Δεν μπόρεσα να αντιγράψω τον σύνδεσμο'); } });
+
+/* ---------- Αρχή ---------- */
+function paintHome() {
+  show('sHome'); netSay('');
+  $('#hLead').textContent = invite ? 'Σε κάλεσαν να παίξετε Κατάσκοπο.\nΓράψε το όνομά σου και μπες.' : 'Ο καθένας παίζει στο δικό του κινητό.\nΕσύ φτιάχνεις το δωμάτιο και οι άλλοι μπαίνουν με κωδικό.';
+  $('#hCodeP').hidden = !!invite; $('#hGo').textContent = invite ? 'Μπες στο δωμάτιο' : 'Φτιάξε δωμάτιο'; if (!$('#hName').value) $('#hName').value = Hub.people.get().me || '';
+}
+$('#hJoin').addEventListener('click', () => { const c = $('#hCode').value.replace(/\D/g, ''); if (!Net.codeOk(c)) { toast('Ο κωδικός έχει 6 ψηφία'); return; } if (!Hub.cleanName($('#hName').value, 12)) { toast('Γράψε πρώτα το όνομά σου'); return; } invite = c; $('#hGo').click(); });
+$('#hCode').addEventListener('keydown', e => { if (e.key === 'Enter') $('#hJoin').click(); });
+$('#hGo').addEventListener('click', async () => {
+  const name = Hub.cleanName($('#hName').value, 12); if (!name) { toast('Γράψε το όνομά σου'); return; }
+  if (!Net.ok()) { toast('Αυτός ο περιηγητής δεν υποστηρίζει ασφαλή σύνδεση', 3000); return; }
+  sfx.tap(); $('#hGo').disabled = true;
+  if (invite) { me = { role: 'guest', code: invite, key: await Net.keyOf(invite), b: Net.codeBroker(invite), id: rid(8), name }; st = null; task = null; persist(); show('sLobby'); $('#lLead').textContent = 'Μπαίνεις στο δωμάτιο…'; $('#lH').textContent = ''; $('#lList').textContent = ''; for (const id of ['#qr', '#lCode', '#lShareRow', '#lSet', '#lStart']) $(id).hidden = true; await connect(); $('#hGo').disabled = false; return; }
+  netSay('Ψάχνω διαθέσιμη σύνδεση…'); const b = await Net.findBroker(); $('#hGo').disabled = false;
+  if (b < 0) { netSay('Δεν βρέθηκε σύνδεση. Έλεγξε το ίντερνετ και ξαναδοκίμασε.', true); return; }
+  const code = Net.codeNew(b); me = { role: 'host', code, key: await Net.keyOf(code), b, id: rid(8), name };
+  hg = { ph: 'lobby', players: [{ id: me.id, name }], spies: [], loc: 0, first: 0, time: cfg.time, end: 0, votes: {}, scores: [0], round: 1, gid: '', won: '', used: [], q: 0 };
+  persist(); await connect(); drawQR(); local();
+});
+async function leave() {
+  clearInterval(joinT); clearInterval(voteT); clearTimeout(hostT); if (cd) cd.stop();
+  if (me && me.role === 'host' && cli && box && hg) { hg.ph = 'end'; hg.q = (hg.q || 0) + 100000; cli.pub(box.room + '/s', await box.seal(pub()), true); const z = new Uint8Array(0); hg.players.forEach(p => cli.pub(box.room + '/t/' + p.id, z, true)); await new Promise(r => setTimeout(r, 250)); }
+  if (cli) cli.close(); cli = null; me = null; hg = null; st = null; task = null; persist();
+  if (location.hash) history.replaceState(null, '', location.pathname); location.reload();
+}
+$('#eLeave').addEventListener('click', () => { sfx.tap(); leave(); });
+$('#new').addEventListener('click', async () => { sfx.tap(); if (!me) return; if (await Hub.ask('Έξοδος;', me.role === 'host' ? 'Το δωμάτιο θα κλείσει για όλους.' : 'Θα βγεις από το δωμάτιο.', 'Έξοδος', 'Άκυρο')) leave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else if (me && st) { shown = ''; render(); } });
+(async () => {
+  const sm = sv.me, same = okMe(sm) && (!invite || invite === sm.code);
+  if (!same || !Net.ok()) { paintHome(); return; }
+  me = sm;
+  if (me.role === 'host') { const o = sv.hg; if (!o || !Array.isArray(o.players) || !o.players.length || !Array.isArray(o.scores)) { me = null; paintHome(); return; } hg = o; hg.votes = hg.votes || {}; await connect(); drawQR(); hostArm(); local(); return; }
+  show('sLobby'); $('#lLead').textContent = 'Ξαναμπαίνεις στο δωμάτιο…'; for (const id of ['#qr', '#lCode', '#lShareRow', '#lSet', '#lStart']) $(id).hidden = true; await connect();
+})();
+if (location.hash === '#test' || window.TEL_BROKERS) window.__n = { get: () => JSON.parse(JSON.stringify({ me, st, task, hg, shown })), link: () => link(), up: () => !!(cli && cli.up()), LOCS };
+Hub.info([
+  { h: 'Τι είναι', p: ['Ο Κατάσκοπος, αλλά ο καθένας βλέπει την κάρτα του στο δικό του κινητό και ψηφίζει κρυφά από εκεί. Δεν περνάει το κινητό από χέρι σε χέρι.'] },
+  { h: 'Πώς μπαίνουμε', l: ['Ένας πατάει «Φτιάξε δωμάτιο». Βγαίνει κωδικός QR και ένας εξαψήφιος κωδικός.', 'Οι άλλοι σκανάρουν το QR με την κάμερα, ή ανοίγουν τον Κατάσκοπο, πατάνε «Κατάσκοπος με πολλά κινητά» και γράφουν τα έξι ψηφία.', 'Θέλει από 3 έως 12 παίκτες και ίντερνετ σε όλα τα κινητά.'] },
+  { h: 'Πώς παίζεται', l: ['Μετά το μοίρασμα, ο καθένας κρατάει πατημένο το κουμπί στο κινητό του για να δει την κάρτα του: την τοποθεσία, ή ότι είναι ο κατάσκοπος.', 'Κάνετε ερωτήσεις ο ένας στον άλλον, όπως στο κανονικό παιχνίδι. Η λίστα με τις πιθανές τοποθεσίες είναι σε όλα τα κινητά.', 'Όταν πατηθεί «Ψηφοφορία» ή τελειώσει ο χρόνος, όλοι ψηφίζουν κρυφά ποιος νομίζουν ότι είναι ο κατάσκοπος.', 'Μετά φαίνονται σε όλους ο κατάσκοπος, η τοποθεσία και οι ψήφοι.'] },
+  { h: 'Πόντοι', l: ['Αν η ψηφοφορία έβγαλε τον κατάσκοπο και δεν μάντεψε την τοποθεσία: 1 πόντος σε κάθε παίκτη.', 'Αν δεν τον έβγαλε, ή μάντεψε σωστά την τοποθεσία: 2 πόντοι στον κατάσκοπο.', 'Ποιος κέρδισε το πατάει όποιος έφτιαξε το δωμάτιο, γιατί η μαντεψιά της τοποθεσίας λέγεται φωναχτά.'] },
+  { h: 'Καλό να ξέρεις', l: ['Αν κλείσει η σελίδα ή χαθεί το σήμα, άνοιξέ την ξανά και συνεχίζεις με την ίδια κάρτα.', 'Η σύνδεση περνάει από δωρεάν δημόσια υπηρεσία χωρίς εγγύηση. Αν ένα βράδυ δεν συνδέεται, παίξτε τον κανονικό Κατάσκοπο με ένα κινητό.', 'Τα μηνύματα είναι κρυπτογραφημένα με κλειδί που βγαίνει από τον κωδικό του δωματίου. Μην τον δίνεις σε άγνωστους.'] },
+], 'Πολλά κινητά');
+Hub.registerSW();
+}
+</script>
+</body>
+</html>
