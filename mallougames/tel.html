@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="MallouGames">
+<meta name="theme-color" content="#8f5532">
+<meta name="format-detection" content="telephone=no">
+<meta name="robots" content="noindex, nofollow">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="app-icon-180.png">
+<link rel="icon" type="image/png" href="app-icon-192.png">
+<link rel="stylesheet" href="common.css">
+<title>Τηλέφωνο με πολλά κινητά</title>
+<style>
+.dr{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
+  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 12px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 12px)}
+.dr>.top{width:100%;max-width:520px;flex:none}
+.scr{flex:1 1 0;min-height:0;width:100%;max-width:520px;display:flex;flex-direction:column;gap:10px}
+.scr.scroll{overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;padding-bottom:6px}
+.scr.mid{justify-content:center}
+#mode button{height:auto;min-height:38px;padding:4px 6px;line-height:1.15;font-size:14px}
+.say{flex:none;min-height:24px;text-align:center;font-weight:800;font-size:17px;line-height:1.3;color:#ffe27a;text-shadow:0 1px 0 var(--brown2);overflow-wrap:anywhere}
+.say b{color:#fff6dc}
+.padw{flex:1 1 0;min-height:120px;width:100%;display:grid;place-items:center}
+#vw{place-items:start center;max-height:300px}   /* ψηλά και όχι τεράστια, για να φαίνεται πάνω από το πληκτρολόγιο */
+canvas.pad{display:block;touch-action:none;border:5px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:10px;background:#fbf3df;
+  box-shadow:0 0 0 1px #6f3d19,0 10px 22px rgba(50,20,0,.4)}
+.tb{flex:none;display:flex;flex-direction:column;gap:8px}
+.cols{display:grid;grid-template-columns:repeat(12,1fr);gap:5px}
+.cols button{aspect-ratio:1;min-width:0;border:0;padding:0;border-radius:50%;cursor:pointer;box-shadow:inset 0 0 0 2px rgba(60,25,5,.55),0 2px 3px rgba(0,0,0,.3)}
+.cols button.on{box-shadow:0 0 0 3px #ffd256,inset 0 0 0 2px rgba(60,25,5,.55);transform:scale(1.12)}
+.tools2{display:flex;gap:6px;justify-content:center}
+.tools2 button{flex:1 1 0;min-width:0;max-width:70px;height:44px;border:0;border-radius:11px;cursor:pointer;display:grid;place-items:center;background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4)}
+.tools2 button.on{background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+.tools2 button svg{width:24px;height:24px;fill:none;stroke:#ffe9c4;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.tools2 button.on svg{stroke:#5a2c0e}
+.tools2 button i{display:block;border-radius:50%;background:#ffe9c4}
+.tools2 button.on i{background:#5a2c0e}
+.scr .row{margin-top:0;flex:none}
+.scr .row .btn{height:52px;font-size:18px}
+.peek{flex:none;align-self:center;min-width:270px;max-width:100%;min-height:40px;padding:0 16px;border:0;border-radius:99px;cursor:pointer;font-weight:800;font-size:15px;color:#5a2c0e;background:linear-gradient(180deg,#f7d6a2,#d89a5e);box-shadow:0 3px 0 rgba(60,25,5,.4);
+  -webkit-touch-callout:none}
+.opt{display:flex;align-items:center;gap:12px;width:100%;min-height:64px;padding:8px 16px;text-align:left}
+.opt span{flex:1;min-width:0;font-size:21px;overflow-wrap:anywhere}
+.opt small{flex:none;font-size:13px;font-weight:800;color:#7a4520;text-align:right;line-height:1.2}
+.opts{display:flex;flex-direction:column;gap:10px}
+.opts .btn{flex:none;height:auto}
+.bigw{text-align:center;font-size:clamp(28px,9vw,40px);overflow-wrap:anywhere}
+.entry{border-radius:14px;background:rgba(40,16,4,.35);padding:10px 12px 12px;animation:pop .25s ease-out}
+.entry small{display:block;font-size:13px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2);margin-bottom:6px}
+.entry p{margin:0;padding:10px 14px;border-radius:12px;background:#fbe6c2;color:#3b1c08;font-weight:800;font-size:19px;line-height:1.3;overflow-wrap:anywhere}
+.entry canvas{width:100%;aspect-ratio:1;display:block;border-radius:10px;background:#fbf3df}
+.shot{flex:none;display:flex;flex-direction:column;align-items:center;gap:10px}
+.shot canvas{width:min(62%,240px);aspect-ratio:1;height:auto}
+.shot .btn{flex:none;width:100%;height:48px;font-size:16px}
+.prog{flex:none;text-align:center;font-weight:800;font-size:13px;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2)}
+.how{margin:0;font-size:14px;line-height:1.45;font-weight:700;color:var(--soft);text-shadow:0 1px 0 var(--brown2)}
+
+.top h1{font-size:clamp(17px,5.6vw,26px);white-space:nowrap}
+.plist{display:flex;flex-wrap:wrap;gap:7px;justify-content:center}
+.plist span{display:inline-flex;align-items:center;gap:6px;min-height:36px;padding:0 13px;border-radius:99px;font-weight:800;font-size:16px;color:var(--soft);background:rgba(50,20,2,.35);box-shadow:inset 0 2px 4px rgba(40,15,0,.4);text-shadow:0 1px 0 var(--brown2)}
+.plist span.ok{color:#3b1c08;text-shadow:none;background:linear-gradient(180deg,#c9e88f,#8cc247);box-shadow:0 3px 0 rgba(60,25,5,.4)}
+.plist span.me{box-shadow:inset 0 0 0 2px #ffd256,inset 0 2px 4px rgba(40,15,0,.4)}
+#qr{display:block;margin:4px auto 0;width:min(236px,64vw);height:auto;border-radius:12px;border:10px solid #fff;background:#fff;image-rendering:pixelated}
+.net{flex:none;text-align:center;font-weight:800;font-size:12px;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2);min-height:15px}
+.net.bad{color:#ffb19e}
+.fld2{display:flex;flex-direction:column;gap:6px;font-weight:800;font-size:14px;color:#f3cf9c;text-shadow:0 1px 0 var(--brown2)}
+</style>
+</head>
+<body class="game">
+<div class="dr">
+  <header class="top">
+    <a class="rb" id="back" href="draw.html" aria-label="Πίσω στις Ζωγραφιές"></a>
+    <h1 class="gold">Πολλά κινητά</h1>
+    <button class="rb" id="new" aria-label="Έξοδος από το δωμάτιο"></button>
+  </header>
+  <div class="net" id="net" aria-live="polite"></div>
+
+  <section class="scr scroll" id="sHome">
+    <p class="lead" id="hLead"></p>
+    <div class="panel">
+      <label class="fld2">Το όνομά σου<input class="inp" id="hName" type="text" maxlength="12" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done"></label>
+      <div class="set" id="hTimeRow" style="margin-top:12px"><div>Χρόνος<small>για κάθε γύρο</small></div><div class="seg" id="hTime" style="width:auto"><button data-t="60" type="button">1:00</button><button data-t="90" type="button">1:30</button><button data-t="120" type="button">2:00</button><button data-t="0" type="button">Χωρίς</button></div></div>
+    </div>
+    <button class="btn big" id="hGo" type="button"></button>
+    <p class="hint" style="text-align:center" id="hHint"></p>
+  </section>
+
+  <section class="scr scroll" id="sLobby" hidden>
+    <p class="lead" id="lLead"></p>
+    <canvas id="qr" width="10" height="10" role="img" aria-label="Κωδικός QR για να μπουν οι άλλοι" hidden></canvas>
+    <div class="row" id="lShareRow" hidden><button class="btn sec" id="lShare" type="button">Στείλε τον σύνδεσμο</button></div>
+    <div class="panel"><h3 id="lH"></h3><div class="plist" id="lList"></div></div>
+    <div class="panel" id="lTimeRow" hidden><div class="set" style="margin:0"><div>Χρόνος<small>για κάθε γύρο</small></div><div class="seg" id="lTime" style="width:auto"><button data-t="60" type="button">1:00</button><button data-t="90" type="button">1:30</button><button data-t="120" type="button">2:00</button><button data-t="0" type="button">Χωρίς</button></div></div></div>
+    <button class="btn big" id="lStart" type="button" hidden>Ξεκινάμε</button>
+  </section>
+
+  <section class="scr" id="sWrite" hidden>
+    <div class="prog" id="wProg"></div>
+    <p class="lead" id="wLead"></p>
+    <input class="inp" id="wInp" type="text" maxlength="70" autocomplete="off" autocorrect="off" spellcheck="false" enterkeyhint="done" aria-label="Η πρότασή σου">
+    <div id="wCd"></div>
+    <div class="row"><button class="btn" id="wOk" type="button">Έτοιμο</button></div>
+    <div class="padw" id="vw" hidden><canvas class="pad" id="view" aria-label="Η ζωγραφιά του προηγούμενου"></canvas></div>
+  </section>
+
+  <section class="scr" id="sDraw" hidden>
+    <div class="prog" id="dProg"></div>
+    <div class="say" id="dSay"></div>
+    <div id="dCd"></div>
+    <div class="padw" id="padw"><canvas class="pad" id="pad" aria-label="Χαρτί ζωγραφικής"></canvas></div>
+    <div class="tb">
+      <div class="cols" id="cols" role="group" aria-label="Χρώμα"></div>
+      <div class="tools2" id="tools2"></div>
+    </div>
+    <div class="row"><button class="btn" id="dOk" type="button">Έτοιμο</button></div>
+  </section>
+
+  <section class="scr scroll mid" id="sWait" hidden>
+    <p class="lead" id="tLead"></p>
+    <div id="tCd"></div>
+    <div class="panel"><h3 id="tH"></h3><div class="plist" id="tList"></div></div>
+    <div class="row"><button class="btn sec" id="tSkip" type="button" hidden>Προχώρα χωρίς όσους λείπουν</button></div>
+  </section>
+
+  <section class="scr scroll" id="sAlbum" hidden>
+    <p class="lead" id="aT"></p>
+    <div id="aList" style="display:flex;flex-direction:column;gap:10px"></div>
+    <button class="btn sec big" id="aSave" type="button" hidden>Αποθήκευση εικόνας</button>
+    <button class="btn big" id="aNext" type="button" hidden>Επόμενο</button>
+    <p class="hint" id="aHint" style="text-align:center" hidden>Τις σελίδες τις γυρίζει όποιος έφτιαξε το δωμάτιο.</p>
+  </section>
+
+  <section class="scr scroll mid" id="sEnd" hidden>
+    <p class="lead" id="eL"></p>
+    <div class="row" id="eAgainRow" hidden><button class="btn" id="eAgain" type="button">Ξανά με τους ίδιους</button></div>
+    <div class="row"><button class="btn sec" id="eLeave" type="button">Έξοδος</button></div>
+  </section>
+</div>
+<script src="common.js"></script>
+<script src="qr.js"></script>
+<script>
+{
+'use strict';
+const { store, sfx, toast, el } = Hub;
+const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
+$('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
+const show = id => { $$('.scr').forEach(s => { s.hidden = s.id !== id; }); const e = $('#' + id); if (e.classList.contains('scroll')) e.scrollTop = 0; };
+/* ---------- Χαρτί ζωγραφικής ----------
+   Μια ζωγραφιά είναι λίστα από γραμμές { c: χρώμα (-1 = γόμα), w: πάχος, p: [x, y, x, y, ...] } με συντεταγμένες 0..1000. */
+const PAPER = '#fbf3df', COLORS = ['#1d1208', '#8a8a8a', '#de3b2b', '#f08a24', '#f4c61f', '#4aa33a', '#2bb0c9', '#2b62c9', '#8a3fc2', '#e86aa6', '#8a5a2b', '#ffffff'];
+const CNAME = ['Μαύρο', 'Γκρι', 'Κόκκινο', 'Πορτοκαλί', 'Κίτρινο', 'Πράσινο', 'Γαλάζιο', 'Μπλε', 'Μοβ', 'Ροζ', 'Καφέ', 'Άσπρο'];
+const SIZES = [5, 11, 24], ERASE = -1, MAXPTS = 7000, MAXSTROKE = 1600;
+function styleFor(ctx, K, op) {
+  const w = (SIZES[op.w] || SIZES[1]) * (op.c === ERASE ? 2.4 : 1) * K;
+  ctx.strokeStyle = ctx.fillStyle = op.c === ERASE ? PAPER : (COLORS[op.c] || COLORS[0]);
+  ctx.lineWidth = w; ctx.lineCap = ctx.lineJoin = 'round';
+  return w;
+}
+// Γέμισμα με χρώμα («κουβάς»): απλώνεται από το σημείο μέχρι να βρει γραμμή άλλου χρώματος
+function floodFill(ctx, x0, y0, hex) {
+  const W = ctx.canvas.width, H = ctx.canvas.height, x = Math.max(0, Math.min(W - 1, Math.round(x0))), y = Math.max(0, Math.min(H - 1, Math.round(y0)));
+  const img = ctx.getImageData(0, 0, W, H), d = img.data, n = parseInt(hex.slice(1), 16), fr = n >> 16 & 255, fg = n >> 8 & 255, fb = n & 255;
+  const o = (y * W + x) * 4, tr = d[o], tg = d[o + 1], tb = d[o + 2], TOL = 90;
+  if (Math.abs(tr - fr) + Math.abs(tg - fg) + Math.abs(tb - fb) < 12) return;          // ήδη αυτό το χρώμα
+  const like = i => { const k = i * 4; return Math.abs(d[k] - tr) + Math.abs(d[k + 1] - tg) + Math.abs(d[k + 2] - tb) <= TOL; };
+  const mask = new Uint8Array(W * H), stack = [x, y];
+  while (stack.length) {
+    const cy = stack.pop(); let cx = stack.pop(), i = cy * W + cx;
+    if (mask[i] || !like(i)) continue;
+    while (cx > 0 && !mask[i - 1] && like(i - 1)) { cx--; i--; }
+    let up = false, dn = false;
+    for (; cx < W && !mask[i] && like(i); cx++, i++) {
+      mask[i] = 1;
+      if (cy > 0) { const a = !mask[i - W] && like(i - W); if (a && !up) stack.push(cx, cy - 1); up = a; }
+      if (cy < H - 1) { const b = !mask[i + W] && like(i + W); if (b && !dn) stack.push(cx, cy + 1); dn = b; }
+    }
+  }
+  const put = q => { d[q] = fr; d[q + 1] = fg; d[q + 2] = fb; d[q + 3] = 255; }, T = W * H;
+  for (let i = 0; i < T; i++) {                        // βάψε, και ένα πίξελ παραέξω για να μη μένει ανοιχτό περίγραμμα στις άκρες των γραμμών
+    if (!mask[i]) continue;
+    put(i * 4); const xx = i % W;
+    if (xx > 0 && !mask[i - 1]) put((i - 1) * 4);
+    if (xx < W - 1 && !mask[i + 1]) put((i + 1) * 4);
+    if (i >= W && !mask[i - W]) put((i - W) * 4);
+    if (i < T - W && !mask[i + W]) put((i + W) * 4);
+  }
+  ctx.putImageData(img, 0, 0);
+}
+// Ζωγραφίζει μια γραμμή από το σημείο `from` μέχρι το `to` (ή όλη). Ίδιος τρόπος παντού, ώστε το γέμισμα να βγαίνει ίδιο σε κάθε οθόνη.
+function strokeOp(ctx, K, op, from, to) {
+  const p = op.p;
+  if (op.f) { floodFill(ctx, p[0] * K, p[1] * K, COLORS[op.c] || COLORS[0]); return; }
+  const n = p.length / 2, a = from || 0, b = Math.min(to == null ? n : to, n);
+  if (b <= a) return;
+  const w = styleFor(ctx, K, op);
+  if (a === 0) { ctx.beginPath(); ctx.arc(p[0] * K, p[1] * K, w / 2, 0, 6.2832); ctx.fill(); }
+  if (b - Math.max(a - 1, 0) < 2) return;
+  ctx.beginPath(); const s0 = Math.max(a - 1, 0); ctx.moveTo(p[2 * s0] * K, p[2 * s0 + 1] * K);
+  for (let i = s0 + 1; i < b; i++) ctx.lineTo(p[2 * i] * K, p[2 * i + 1] * K);
+  ctx.stroke();
+}
+function paintOps(canvas, ops) {
+  const ctx = canvas.getContext('2d'), K = canvas.width / 1000;
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  for (const op of ops) strokeOp(ctx, K, op);
+}
+const countPts = ops => ops.reduce((a, o) => a + o.p.length / 2, 0);
+const SIDE = 1000;                                   // όλα τα χαρτιά έχουν ίδια ανάλυση, όποιο μέγεθος κι αν έχουν στην οθόνη
+function sizeCanvas(canvas) { if (canvas.width !== SIDE) { canvas.width = SIDE; canvas.height = SIDE; } }
+const calm = window.matchMedia && matchMedia('(prefers-reduced-motion: reduce)').matches;
+function replay(canvas, ops, ms, done) {             // ξαναζωγραφίζει τη ζωγραφιά γραμμή-γραμμή
+  const total = countPts(ops);
+  if (!total || calm) { paintOps(canvas, ops); if (done) done(); return () => {}; }
+  const ctx = canvas.getContext('2d'), K = canvas.width / 1000;
+  ctx.fillStyle = PAPER; ctx.fillRect(0, 0, canvas.width, canvas.height);
+  const t0 = performance.now(); let raf = 0, dead = false, oi = 0, pi = 0, drawn = 0;
+  const step = now => {
+    if (dead) return;
+    const want = Math.ceil(total * Math.min(1, (now - t0) / ms));
+    while (drawn < want && oi < ops.length) {
+      const op = ops[oi], n = op.p.length / 2, upto = Math.min(n, pi + (want - drawn));
+      strokeOp(ctx, K, op, pi, upto); drawn += upto - pi; pi = upto;
+      if (pi >= n) { oi++; pi = 0; }
+    }
+    if (drawn < total) raf = requestAnimationFrame(step); else { dead = true; if (done) done(); }
+  };
+  raf = requestAnimationFrame(step);
+  return () => { if (dead) return; dead = true; cancelAnimationFrame(raf); paintOps(canvas, ops); };
+}
+const validOps = a => Array.isArray(a) && a.length <= 2000 && a.every(o => o && Number.isInteger(o.c) && o.c >= -1 && o.c < COLORS.length && [0, 1, 2].includes(o.w)
+  && Array.isArray(o.p) && o.p.length >= 2 && o.p.length % 2 === 0 && o.p.length <= MAXSTROKE * 2 && o.p.every(v => Number.isInteger(v) && v >= 0 && v <= 1000)
+  && (o.f === undefined || (o.f === 1 && o.p.length === 2 && o.c >= 0)));
+const copyOp = o => o.f ? { c: o.c, w: o.w, p: o.p.slice(), f: 1 } : { c: o.c, w: o.w, p: o.p.slice() };
+
+function makePad(canvas) {
+  const ctx = canvas.getContext('2d');
+  let ops = [], undone = [], cur = null, color = 0, size = 1, eraser = false, bucket = false, locked = false, pid = null, pts = 0;
+  const K = () => canvas.width / 1000;
+  const pos = e => { const r = canvas.getBoundingClientRect(); const f = v => Math.max(0, Math.min(1000, Math.round(v * 1000))); return [f((e.clientX - r.left) / r.width), f((e.clientY - r.top) / r.height)]; };
+  const redraw = () => paintOps(canvas, ops);
+  function add(e) {
+    const [x, y] = pos(e), p = cur.p, n = p.length, dx = x - p[n - 2], dy = y - p[n - 1];
+    if (dx * dx + dy * dy < 9 || pts >= MAXPTS || n >= MAXSTROKE * 2) return;
+    p.push(x, y); pts++;
+    strokeOp(ctx, K(), cur, n / 2, n / 2 + 1);
+  }
+  canvas.addEventListener('pointerdown', e => {
+    if (locked || pid !== null || (e.pointerType === 'mouse' && e.button !== 0)) return;
+    e.preventDefault();
+    if (pts >= MAXPTS) { toast('Γέμισε το χαρτί'); return; }
+    const [x, y] = pos(e);
+    if (bucket) { const f = { c: color, w: 0, p: [x, y], f: 1 }; ops.push(f); undone = []; pts++; strokeOp(ctx, K(), f); sfx.place(); return; }
+    pid = e.pointerId; try { canvas.setPointerCapture(pid); } catch (err) {}
+    cur = { c: eraser ? ERASE : color, w: size, p: [x, y] }; ops.push(cur); undone = []; pts++;
+    strokeOp(ctx, K(), cur);
+  });
+  canvas.addEventListener('pointermove', e => {
+    if (e.pointerId !== pid || !cur) return;
+    e.preventDefault();
+    const evs = e.getCoalescedEvents ? e.getCoalescedEvents() : [];
+    if (evs.length) evs.forEach(add); else add(e);
+  });
+  const up = e => { if (e.pointerId !== pid) return; pid = null; cur = null; };
+  canvas.addEventListener('pointerup', up); canvas.addEventListener('pointercancel', up);
+  canvas.addEventListener('touchstart', e => e.preventDefault(), { passive: false });   // για να μη σκρολάρει η σελίδα σε παλιά Safari
+  return {
+    ops: () => ops.map(copyOp),
+    load(a) { ops = a.map(copyOp); undone = []; pts = countPts(ops); pid = null; cur = null; redraw(); },
+    reset() { ops = []; undone = []; pts = 0; pid = null; cur = null; redraw(); },
+    undo() { if (cur || !ops.length) return; undone.push(ops.pop()); pts = countPts(ops); redraw(); },
+    wipe() { if (cur || !ops.length) return false; ops = []; undone = []; pts = 0; redraw(); return true; },
+    color: i => { color = i; eraser = false; }, size: i => { size = i; bucket = false; }, eraser: b => { eraser = b; if (b) bucket = false; }, bucket: b => { bucket = b; if (b) eraser = false; },
+    state: () => ({ color, size, eraser, bucket }),
+    lock: b => { locked = b; if (b) { pid = null; cur = null; } },
+    empty: () => !ops.length, redraw,
+  };
+}
+
+/* ---------- Εικόνα για αποθήκευση ή αποστολή ----------
+   items: [{ t: 'text', label, v } | { t: 'draw', label, ops }] -> ένας καμβάς πλάτους 1080 με όλα στη σειρά */
+function composeImage(title, items) {
+  const W = 1080, PAD = 48, IN = W - 2 * PAD, F = 'system-ui,-apple-system,"Segoe UI",sans-serif';
+  const m = document.createElement('canvas').getContext('2d');
+  const wrap = (text, font, maxW) => { m.font = font; const out = []; let line = ''; for (const w of String(text).split(' ')) { const t = line ? line + ' ' + w : w; if (line && m.measureText(t).width > maxW) { out.push(line); line = w; } else line = t; } if (line) out.push(line); return out; };
+  const TF = `800 46px ${F}`, LF = `800 30px ${F}`, HF = `900 58px ${F}`;
+  const blocks = items.map(it => it.t === 'text' ? { it, lines: wrap(it.v, TF, IN - 72), h: 0 } : { it, h: IN });
+  blocks.forEach(b => { if (b.lines) b.h = b.lines.length * 60 + 56; });
+  const H = 150 + blocks.reduce((a, b) => a + 48 + b.h + 30, 0) + 70;
+  const cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+  const x = cv.getContext('2d'), gr = x.createLinearGradient(0, 0, 0, H); gr.addColorStop(0, '#a5673a'); gr.addColorStop(1, '#7a4420');
+  x.fillStyle = gr; x.fillRect(0, 0, W, H);
+  x.textBaseline = 'alphabetic'; x.fillStyle = '#ffe27a'; x.font = HF; x.textAlign = 'center'; x.fillText(title, W / 2, 100, IN);
+  let y = 150; const tmp = document.createElement('canvas'); tmp.width = tmp.height = SIDE;
+  const rr = (rx, ry, rw, rh, r) => { x.beginPath(); x.moveTo(rx + r, ry); x.arcTo(rx + rw, ry, rx + rw, ry + rh, r); x.arcTo(rx + rw, ry + rh, rx, ry + rh, r); x.arcTo(rx, ry + rh, rx, ry, r); x.arcTo(rx, ry, rx + rw, ry, r); x.closePath(); };
+  blocks.forEach(b => {
+    x.textAlign = 'left'; x.fillStyle = '#ffe9c4'; x.font = LF; x.fillText(b.it.label, PAD + 6, y + 32, IN - 12); y += 48;
+    if (b.lines) { x.fillStyle = '#fbe6c2'; rr(PAD, y, IN, b.h, 26); x.fill(); x.fillStyle = '#3b1c08'; x.font = TF; b.lines.forEach((l, i) => x.fillText(l, PAD + 36, y + 28 + 46 + i * 60, IN - 72)); }
+    else { paintOps(tmp, b.it.ops); x.save(); rr(PAD, y, IN, IN, 26); x.clip(); x.drawImage(tmp, PAD, y, IN, IN); x.restore(); }
+    y += b.h + 30;
+  });
+  x.textAlign = 'center'; x.fillStyle = 'rgba(255,233,196,.75)'; x.font = `800 28px ${F}`; x.fillText('MallouGames', W / 2, H - 28);
+  return cv;
+}
+// Στέλνει την εικόνα με το μενού κοινής χρήσης του κινητού· αν δεν γίνεται, την κατεβάζει
+async function shareCanvas(cv, name, title) {
+  let file = null, url = '';
+  try {
+    url = cv.toDataURL('image/png'); const bin = atob(url.split(',')[1]), u8 = new Uint8Array(bin.length);
+    for (let i = 0; i < bin.length; i++) u8[i] = bin.charCodeAt(i);
+    file = new File([u8], name, { type: 'image/png' });
+  } catch (e) { toast('Δεν μπόρεσα να φτιάξω την εικόνα'); return 'error'; }
+  if (navigator.canShare && navigator.share) {
+    let can = false; try { can = navigator.canShare({ files: [file] }); } catch (e) {}
+    if (can) { try { await navigator.share({ files: [file], title }); return 'shared'; } catch (e) { if (e && e.name === 'AbortError') return 'cancelled'; } }
+  }
+  try { const a = document.createElement('a'); a.href = URL.createObjectURL(file); a.download = name; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 4000); toast('Η εικόνα κατέβηκε', 2200); return 'downloaded'; }
+  catch (e) { toast('Δεν μπόρεσα να αποθηκεύσω την εικόνα'); return 'error'; }
+}
+
+
+/* ---------- Εργαλεία ζωγραφικής ---------- */
+const pad = makePad($('#pad'));
+const colsEl = $('#cols'), tools = $('#tools2');
+COLORS.forEach((c, i) => { const b = el('button'); b.type = 'button'; b.style.background = c; b.dataset.c = i; b.setAttribute('aria-label', CNAME[i]); b.addEventListener('click', () => { pad.color(i); sfx.tap(); paintTools(); }); colsEl.appendChild(b); });
+const tbtn = (id, label, html, fn) => { const b = el('button'); b.type = 'button'; b.id = id; b.innerHTML = html; b.setAttribute('aria-label', label); b.addEventListener('click', fn); tools.appendChild(b); return b; };
+[8, 13, 20].forEach((d, i) => tbtn('sz' + i, ['Λεπτή γραμμή', 'Μεσαία γραμμή', 'Χοντρή γραμμή'][i], `<i style="width:${d}px;height:${d}px"></i>`, () => { pad.size(i); sfx.tap(); paintTools(); }));
+tbtn('erase', 'Γόμα', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8.5 19.5h11M5 15.5l8.5-9 5.5 5.2-7.3 7.8H8.5z"/><path d="M9.8 10.4l5.5 5.2"/></svg>', () => { pad.eraser(!pad.state().eraser); sfx.tap(); paintTools(); });
+tbtn('fill', 'Κουβάς: γέμισμα με χρώμα', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M10.5 3.5l8 8-6.8 6.8a2 2 0 0 1-2.8 0L4.2 13.6a2 2 0 0 1 0-2.8z"/><path d="M5 12h12.5"/><path d="M20 15.5c1 1.5 1.5 2.4 1.5 3.2a1.5 1.5 0 0 1-3 0c0-.8.5-1.7 1.5-3.2z"/></svg>', () => { pad.bucket(!pad.state().bucket); sfx.tap(); paintTools(); });
+tbtn('undo', 'Αναίρεση', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M8 5L4 9l4 4"/><path d="M4 9h9.5a5.5 5.5 0 0 1 0 11H9"/></svg>', () => { pad.undo(); sfx.tap(); });
+tbtn('wipe', 'Σβήσε τα όλα', '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M5 7h14M10 7V4.5h4V7M7 7l1 12.5h8L17 7M10.5 10.5v6M13.5 10.5v6"/></svg>', async () => {
+  if (pad.empty()) return;
+  if (await Hub.ask('Σβήσιμο', 'Να σβηστεί όλη η ζωγραφιά;', 'Σβήσε', 'Άκυρο')) pad.wipe();
+});
+function paintTools() {
+  const s = pad.state();
+  [...colsEl.children].forEach((b, i) => b.classList.toggle('on', !s.eraser && i === s.color));
+  [0, 1, 2].forEach(i => $('#sz' + i).classList.toggle('on', !s.bucket && i === s.size));
+  $('#erase').classList.toggle('on', s.eraser); $('#fill').classList.toggle('on', s.bucket);
+}
+function fitPad(canvas, wrap) {
+  const side = Math.floor(Math.min(wrap.clientWidth, wrap.clientHeight) - 12);
+  if (side < 40) return;
+  canvas.style.width = canvas.style.height = side + 'px';
+  sizeCanvas(canvas);
+}
+
+const layPad = () => { fitPad($('#pad'), $('#padw')); pad.redraw(); };
+
+/* ---------- Σύνδεση: δημόσιος μεσίτης μηνυμάτων (MQTT πάνω από WebSocket), με κρυπτογράφηση από άκρη σε άκρη ----------
+   Ο μεσίτης απλώς μεταφέρει. Το κλειδί είναι μέσα στον σύνδεσμο του δωματίου και δεν φεύγει ποτέ προς τον μεσίτη,
+   άρα ούτε εκείνος ούτε κάποιος τρίτος μπορεί να διαβάσει ονόματα, προτάσεις ή ζωγραφιές. */
+const BROKERS = Array.isArray(window.TEL_BROKERS) ? window.TEL_BROKERS : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+const te = new TextEncoder(), td = new TextDecoder();
+function mqtt(url, onUp, onDown) {
+  let ws = null, buf = new Uint8Array(0), up = false, dead = false, ping = 0, retry = 0, pid = 1, first = true;
+  const subs = new Map();
+  const str = s => { const b = te.encode(s), o = new Uint8Array(b.length + 2); o[0] = b.length >> 8; o[1] = b.length & 255; o.set(b, 2); return o; };
+  const pkt = (type, parts) => {
+    let n = parts.reduce((a, p) => a + p.length, 0); const len = []; let x = n;
+    do { let d = x % 128; x = Math.floor(x / 128); if (x > 0) d |= 128; len.push(d); } while (x > 0);
+    const o = new Uint8Array(1 + len.length + n); o[0] = type; o.set(len, 1); let at = 1 + len.length; parts.forEach(p => { o.set(p, at); at += p.length; }); return o;
+  };
+  const send = b => { try { if (ws && ws.readyState === 1) { ws.send(b); return true; } } catch (e) {} return false; };
+  const match = (f, t) => { const a = f.split('/'), b = t.split('/'); return a.length === b.length && a.every((s, i) => s === '+' || s === b[i]); };
+  function handle(p, hl) {
+    const type = p[0] >> 4;
+    if (type === 2) {
+      if (p[hl + 1] !== 0) { try { ws.close(); } catch (e) {} return; }
+      up = true; subs.forEach((_, f) => send(pkt(0x82, [Uint8Array.of(pid >> 8, pid++ & 255), str(f), Uint8Array.of(0)])));
+      clearInterval(ping); ping = setInterval(() => send(Uint8Array.of(0xC0, 0)), 20000); onUp(first); first = false;
+    } else if (type === 3) {
+      const tl = (p[hl] << 8) | p[hl + 1], topic = td.decode(p.subarray(hl + 2, hl + 2 + tl)), at = hl + 2 + tl + (((p[0] >> 1) & 3) ? 2 : 0), body = p.slice(at);
+      subs.forEach((cb, f) => { if (match(f, topic)) { try { cb(topic, body); } catch (e) {} } });
+    }
+  }
+  function open() {
+    if (dead) return;
+    try { ws = new WebSocket(url, 'mqtt'); } catch (e) { retry = setTimeout(open, 2500); return; }
+    ws.binaryType = 'arraybuffer'; buf = new Uint8Array(0);
+    ws.onopen = () => send(pkt(0x10, [str('MQTT'), Uint8Array.of(4, 2, 0, 45), str('mg' + Math.random().toString(36).slice(2, 12))]));
+    ws.onmessage = e => {
+      const inb = new Uint8Array(e.data), nb = new Uint8Array(buf.length + inb.length); nb.set(buf); nb.set(inb, buf.length); buf = nb;
+      for (;;) {
+        if (buf.length < 2) break;
+        let rem = 0, mul = 1, i = 1, okLen = false;
+        for (; i < buf.length && i < 5; i++) { rem += (buf[i] & 127) * mul; mul *= 128; if (!(buf[i] & 128)) { okLen = true; i++; break; } }
+        if (!okLen || buf.length < i + rem) break;
+        handle(buf.subarray(0, i + rem), i); buf = buf.slice(i + rem);
+      }
+    };
+    ws.onclose = () => { const was = up; up = false; clearInterval(ping); if (was) onDown(); if (!dead) retry = setTimeout(open, 1800); };
+    ws.onerror = () => {};
+  }
+  open();
+  return {
+    up: () => up,
+    sub(f, cb) { subs.set(f, cb); if (up) send(pkt(0x82, [Uint8Array.of(pid >> 8, pid++ & 255), str(f), Uint8Array.of(0)])); },
+    pub(topic, body, retain) { return up && send(pkt(0x30 | (retain ? 1 : 0), [str(topic), body])); },
+    close() { dead = true; clearTimeout(retry); clearInterval(ping); try { ws.close(); } catch (e) {} },
+  };
+}
+const hex = b => [...b].map(x => x.toString(16).padStart(2, '0')).join(''), unhex = h => Uint8Array.from(h.match(/../g).map(x => parseInt(x, 16)));
+async function makeBox(keyHex) {                     // κρυπτογράφηση AES-GCM με το κλειδί του δωματίου, και όνομα καναλιού που δεν το προδίδει
+  const raw = unhex(keyHex), key = await crypto.subtle.importKey('raw', raw, 'AES-GCM', false, ['encrypt', 'decrypt']);
+  const room = 'mg/' + hex(new Uint8Array(await crypto.subtle.digest('SHA-256', raw))).slice(0, 20);
+  return {
+    room,
+    async seal(obj) { const iv = crypto.getRandomValues(new Uint8Array(12)), ct = new Uint8Array(await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, te.encode(JSON.stringify(obj)))), o = new Uint8Array(12 + ct.length); o.set(iv); o.set(ct, 12); return o; },
+    async open(b) { try { if (b.length < 13) return null; return JSON.parse(td.decode(await crypto.subtle.decrypt({ name: 'AES-GCM', iv: b.slice(0, 12) }, key, b.slice(12)))); } catch (e) { return null; } },
+  };
+}
+
+/* ---------- Κατάσταση ----------
+   me: { role: 'host' | 'guest', key, b (ποιος μεσίτης), id, name }
+   Ο οικοδεσπότης κρατάει όλο το παιχνίδι (hg) και το μοιράζει. Οι άλλοι βλέπουν μόνο: την κοινή κατάσταση (st), τη δική τους δουλειά (task) και στο τέλος το άλμπουμ.
+   Σε γύρο r ο παίκτης k δουλεύει την αλυσίδα (k − r) mod N: γράφει, ζωγραφίζει, περιγράφει, εναλλάξ. */
+const KEY = 'hub.tel', MINP = 3, MAXP = 10, TIMES = [0, 60, 90, 120], LATE = '(δεν πρόλαβε)';
+const sv = store.get(KEY, {}) || {};
+let me = null, hg = null, st = null, task = null, album = {}, cli = null, box = null, cd = null, shown = '', mySub = null, joinT = 0, subT = 0, hostT = 0;
+const cfg = { time: TIMES.includes(sv.time) ? sv.time : 90 };
+const okMe = m => m && ['host', 'guest'].includes(m.role) && /^[0-9a-f]{32}$/.test(m.key || '') && Number.isInteger(m.b) && m.b >= 0 && m.b < BROKERS.length && /^[a-z0-9]{6,12}$/.test(m.id || '') && typeof m.name === 'string' && m.name;
+const persist = () => store.set(KEY, { time: cfg.time, me, hg: me && me.role === 'host' ? hg : null });
+const link = () => location.origin + location.pathname + '#r=' + me.b + me.key;
+const invite = (() => { const m = /^#r=(\d)([0-9a-f]{32})$/.exec(location.hash); return m && +m[1] < BROKERS.length ? { b: +m[1], key: m[2] } : null; })();
+const chainOf = (k, r, n) => ((k - r) % n + n) % n, kindOf = r => r === 0 ? 'write' : r % 2 ? 'draw' : 'desc';
+const okText = v => typeof v === 'string' && v.trim().length > 0 && v.length <= 70;
+const netSay = (t, bad) => { const n = $('#net'); n.textContent = t; n.classList.toggle('bad', !!bad); };
+
+/* ---------- Οικοδεσπότης ---------- */
+const pubState = async () => { if (!hg || !cli) return; hg.q = (hg.q || 0) + 1; cli.pub(box.room + '/s', await box.seal({ q: hg.q, gid: hg.gid || '', ph: hg.ph, r: hg.r, n: hg.n, time: hg.time, end: hg.end, ac: hg.ac, ai: hg.ai, host: me.id, pl: hg.players.map((p, k) => ({ id: p.id, name: p.name, ok: hg.ph === 'play' && hg.subs[k] !== undefined })) }), true); };
+async function pubTasks() {
+  for (let k = 0; k < hg.players.length; k++) {
+    const kind = kindOf(hg.r), prev = hg.r ? hg.chains[chainOf(k, hg.r, hg.n)][hg.r - 1] : null;
+    cli.pub(box.room + '/t/' + hg.players[k].id, await box.seal({ gid: hg.gid || '', r: hg.r, kind, text: prev && prev.t === 'text' ? prev.v : '', ops: prev && prev.t === 'draw' ? prev.ops : [] }), true);
+  }
+}
+async function pubAlbum() { for (let c = 0; c < hg.chains.length; c++) for (let i = 0; i < hg.chains[c].length; i++) cli.pub(`${box.room}/a/${c}/${i}`, await box.seal(hg.chains[c][i]), true); }
+async function pubAll() { if (!hg) return; if (hg.ph === 'play') await pubTasks(); if (hg.ph === 'album' || hg.ph === 'end') await pubAlbum(); await pubState(); }
+function hostArm() {                                 // όταν λήξει ο χρόνος, όσοι δεν έστειλαν παίρνουν κενό και προχωράμε
+  clearTimeout(hostT); if (!hg || hg.ph !== 'play' || !hg.end) return;
+  hostT = setTimeout(skipLate, Math.max(0, hg.end - Date.now()) + 3500);
+}
+function advance() {
+  hg.players.forEach((_, k) => { const v = hg.subs[k]; hg.chains[chainOf(k, hg.r, hg.n)][hg.r] = kindOf(hg.r) === 'draw' ? { by: k, t: 'draw', ops: v } : { by: k, t: 'text', v }; });
+  hg.subs = {}; hg.r++;
+  if (hg.r >= hg.n) { hg.ph = 'album'; hg.ac = 0; hg.ai = 0; hg.end = 0; clearTimeout(hostT); } else { hg.end = hg.time ? Date.now() + hg.time * 1000 : 0; hostArm(); }
+  persist(); pubAll(); local();
+}
+function hostGot(id, m) {
+  if (!hg || !m) return;
+  if (m.t === 'join') {
+    if (hg.players.some(p => p.id === id)) { pubState(); return; }
+    if (hg.ph !== 'lobby' || hg.players.length >= MAXP) return;
+    let name = Hub.cleanName(String(m.name || ''), 12) || 'Παίκτης'; const base = name; let i = 2; while (hg.players.some(p => p.name === name)) name = (base.slice(0, 10) + ' ' + i++).slice(0, 12);
+    hg.players.push({ id, name }); sfx.good(); persist(); pubState(); local(); return;
+  }
+  if (m.t === 'sub' && hg.ph === 'play' && m.r === hg.r) {
+    const k = hg.players.findIndex(p => p.id === id); if (k < 0 || hg.subs[k] !== undefined) { pubState(); return; }
+    if (kindOf(hg.r) === 'draw' ? !validOps(m.v) : !okText(m.v)) return;
+    hg.subs[k] = kindOf(hg.r) === 'draw' ? m.v.map(copyOp) : m.v.trim().slice(0, 70);
+    if (Object.keys(hg.subs).length === hg.players.length) advance(); else { persist(); pubState(); local(); }
+  }
+}
+// Ο οικοδεσπότης παίζει κι αυτός: βλέπει το παιχνίδι με τον ίδιο τρόπο που το βλέπουν οι άλλοι
+function local() {
+  st = { gid: hg.gid || '', ph: hg.ph, r: hg.r, n: hg.n, time: hg.time, end: hg.end, ac: hg.ac, ai: hg.ai, host: me.id, pl: hg.players.map((p, k) => ({ id: p.id, name: p.name, ok: hg.ph === 'play' && hg.subs[k] !== undefined })) };
+  if (hg.ph === 'play') { const prev = hg.r ? hg.chains[chainOf(0, hg.r, hg.n)][hg.r - 1] : null; task = { gid: hg.gid || '', r: hg.r, kind: kindOf(hg.r), text: prev && prev.t === 'text' ? prev.v : '', ops: prev && prev.t === 'draw' ? prev.ops : [] }; }
+  album = {}; hg.chains.forEach((c, ci) => c.forEach((e, i) => { album[ci + '/' + i] = e; }));
+  render();
+}
+
+/* ---------- Παίκτης ---------- */
+function pump() {                                    // ο παίκτης ξαναστέλνει την απάντησή του μέχρι να τη δει ο οικοδεσπότης
+  clearInterval(subT); if (!mySub || !me || me.role === 'host') return;
+  const go = async () => {
+    if (!mySub || !cli) { clearInterval(subT); return; }
+    if (st) { const p = st.pl.find(x => x.id === me.id); if (st.ph !== 'play' || st.gid !== mySub.gid || st.r !== mySub.r || (p && p.ok)) { clearInterval(subT); return; } }
+    cli.pub(box.room + '/c/' + me.id, await box.seal({ t: 'sub', r: mySub.r, v: mySub.v }));
+  };
+  subT = setInterval(go, 2500); go();
+}
+function submit(v) {
+  mySub = { key: me.key, gid: st.gid, r: st.r, v }; store.set(KEY + '.sub', mySub);
+  if (me.role === 'host') { hostGot(me.id, { t: 'sub', r: st.r, v }); return; }
+  pump(); render();
+}
+function skipLate() { if (!hg || hg.ph !== 'play') return; hg.players.forEach((_, k) => { if (hg.subs[k] === undefined) hg.subs[k] = kindOf(hg.r) === 'draw' ? [] : LATE; }); advance(); }
+async function connect() {
+  box = await makeBox(me.key); netSay('Σύνδεση…');
+  cli = mqtt(BROKERS[me.b], async () => {
+    netSay('Συνδεδεμένο');
+    if (me.role === 'host') pubAll();
+    else { const hello = async () => { if (st && st.pl.some(p => p.id === me.id)) { clearInterval(joinT); return; } cli.pub(box.room + '/c/' + me.id, await box.seal({ t: 'join', name: me.name })); }; clearInterval(joinT); joinT = setInterval(hello, 2200); hello(); pump(); }
+  }, () => netSay('Χάθηκε η σύνδεση, ξαναπροσπαθώ…', true));
+  if (me.role === 'host') cli.sub(box.room + '/c/+', async (t, b) => hostGot(t.split('/').pop(), await box.open(b)));
+  else {
+    cli.sub(box.room + '/s', async (t, b) => { const m = await box.open(b); if (!m || !Array.isArray(m.pl) || !Number.isInteger(m.q) || (st && m.q < st.q)) return; st = m; render(); });
+    cli.sub(box.room + '/t/' + me.id, async (t, b) => { const m = await box.open(b); if (!m || !Number.isInteger(m.r) || (task && task.gid === m.gid && m.r < task.r)) return; task = m; render(); });
+    cli.sub(box.room + '/a/+/+', async (t, b) => { const m = await box.open(b), p = t.split('/'); if (m) { album[p[p.length - 2] + '/' + p[p.length - 1]] = m; render(); } });
+  }
+}
+
+/* ---------- Οθόνες ---------- */
+function names(boxEl, withOk) { boxEl.textContent = ''; st.pl.forEach(p => { const s = el('span', (withOk && p.ok ? 'ok' : '') + (p.id === me.id ? ' me' : ''), p.name); const a = Hub.faces.av(p.name); if (a) s.prepend(a); boxEl.appendChild(s); }); }
+function clock(boxEl, onEnd) {
+  if (cd) cd.stop(); cd = null; boxEl.textContent = '';
+  if (!st.end) return; const left = Math.ceil((st.end - Date.now()) / 1000);
+  if (left > 0) cd = Hub.countdown(boxEl, left, { onEnd }); else if (onEnd) setTimeout(onEnd, 0);
+}
+function render() {
+  if (!me || !st) return;
+  const mine = st.pl.find(p => p.id === me.id), host = me.role === 'host', n = st.pl.length;
+  if (st.ph === 'lobby') {
+    show('sLobby'); if (cd) cd.stop(); shown = 'lobby'; if (mySub) { mySub = null; store.set(KEY + '.sub', null); }
+    $('#lLead').textContent = host ? 'Οι άλλοι σκανάρουν τον κωδικό με την κάμερα του κινητού τους.\nΧρειάζεται ίντερνετ σε όλα τα κινητά.' : mine ? 'Είσαι μέσα. Περιμένουμε να ξεκινήσει το παιχνίδι.' : 'Μπαίνεις στο δωμάτιο…';
+    $('#qr').hidden = !host; $('#lShareRow').hidden = !host; $('#lStart').hidden = !host; $('#lTimeRow').hidden = !host; $$('#lTime button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time)); $('#lStart').disabled = n < MINP;
+    $('#lStart').textContent = n < MINP ? `Θέλει τουλάχιστον ${MINP} παίκτες` : `Ξεκινάμε (${n} παίκτες)`;
+    $('#lH').textContent = `Στο δωμάτιο: ${n}`; names($('#lList'), false);
+    if (host) [...$('#lList').children].forEach((c, k) => { if (!k) return; c.setAttribute('role', 'button'); c.tabIndex = 0; c.addEventListener('click', async () => { const p = hg.players[k]; if (!p || hg.ph !== 'lobby') return; sfx.tap(); if (await Hub.ask('Αφαίρεση', `Να βγει από το δωμάτιο: ${p.name};`, 'Βγάλ’ τον', 'Άκυρο')) { hg.players = hg.players.filter(x => x !== p); persist(); pubState(); local(); } }); });
+    return;
+  }
+  if (!mine) { show('sEnd'); shown = 'out'; $('#eL').textContent = 'Το παιχνίδι σε αυτό το δωμάτιο έχει ήδη ξεκινήσει χωρίς εσένα.'; $('#eAgainRow').hidden = true; return; }
+  if (st.ph === 'play') {
+    const prog = `Γύρος ${st.r + 1} από ${st.n}`;
+    if (mine.ok || (mySub && mySub.gid === st.gid && mySub.r === st.r)) {
+      show('sWait'); $('#tLead').textContent = 'Το έστειλες. Περιμένουμε τους άλλους.'; $('#tH').textContent = `${prog} · έτοιμοι ${st.pl.filter(p => p.ok).length} από ${n}`; names($('#tList'), true);
+      $('#tSkip').hidden = !host;
+      if (shown !== 'wait' + st.r) { shown = 'wait' + st.r; clock($('#tCd'), null); }
+      return;
+    }
+    $('#tSkip').hidden = true;
+    if (!task || task.gid !== st.gid || task.r !== st.r) { show('sWait'); $('#tLead').textContent = 'Έρχεται η σειρά σου…'; $('#tH').textContent = prog; names($('#tList'), true); return; }
+    if (shown === 'task' + st.r) return;             // η οθόνη της δουλειάς στήνεται μία φορά, για να μη χαθεί ό,τι γράφεις ή ζωγραφίζεις
+    shown = 'task' + st.r; sfx.tap();
+    if (task.kind === 'draw') {
+      show('sDraw'); pad.reset(); pad.color(0); pad.size(1); pad.eraser(false); pad.bucket(false); pad.lock(false); paintTools();
+      $('#dProg').textContent = prog; $('#dSay').textContent = ''; $('#dSay').appendChild(document.createTextNode('Ζωγράφισε: ')); $('#dSay').appendChild(el('b', '', task.text));
+      clock($('#dCd'), () => { toast('Τέλος χρόνου!', 1800); submit(pad.ops()); }); layPad();
+    } else {
+      show('sWrite'); const d = task.kind === 'desc'; $('#wProg').textContent = prog; $('#wInp').value = '';
+      $('#wLead').textContent = d ? 'Τι βλέπεις; Γράψε το με λίγα λόγια.' : 'Γράψε μια πρόταση για να τη ζωγραφίσει κάποιος άλλος.\nΌσο πιο τρελή, τόσο καλύτερα.';
+      $('#vw').hidden = !d; clock($('#wCd'), () => { toast('Τέλος χρόνου!', 1800); submit($('#wInp').value.trim().slice(0, 70) || LATE); });
+      if (d) { fitPad($('#view'), $('#vw')); paintOps($('#view'), validOps(task.ops) ? task.ops : []); }
+    }
+    return;
+  }
+  if (cd) cd.stop();
+  if (st.ph === 'album') {
+    const chain = []; for (let i = 0; i < st.n; i++) { const e = album[st.ac + '/' + i]; if (!e) break; chain.push(e); }
+    const L = $('#aList'), want = Math.min(st.ai, chain.length);
+    if ($('#sAlbum').hidden) show('sAlbum');
+    if (shown !== 'album' + st.ac || L.children.length > want) L.textContent = '';
+    shown = 'album' + st.ac; $('#aT').textContent = `Πρόταση ${st.ac + 1} από ${st.n}`;
+    const had = L.children.length;
+    for (let i = had; i < want; i++) {
+      const e = chain[i], d = el('div', 'entry'), who = (st.pl[e.by] || {}).name || '';
+      d.appendChild(el('small', '', (e.t === 'draw' ? 'Ζωγράφισε: ' : i === 0 ? 'Έγραψε: ' : 'Είδε και έγραψε: ') + who));
+      if (e.t === 'text') d.appendChild(el('p', '', String(e.v || ''))); else { const cv = document.createElement('canvas'); d.appendChild(cv); sizeCanvas(cv); const ops = validOps(e.ops) ? e.ops : []; if (want - had === 1) replay(cv, ops, 1800); else paintOps(cv, ops); }
+      L.appendChild(d);
+    }
+    const lastStep = st.ai >= st.n, lastChain = st.ac >= st.n - 1;
+    $('#aNext').hidden = !host; $('#aHint').hidden = host; $('#aNext').textContent = st.ai === 0 ? 'Άνοιξε την πρόταση' : !lastStep ? 'Επόμενο' : lastChain ? 'Τέλος' : 'Επόμενη πρόταση'; $('#aSave').hidden = !lastStep || chain.length < st.n;
+    if (want > had) { const sc = $('#sAlbum'); sc.scrollTop = sc.scrollHeight; }
+    return;
+  }
+  show('sEnd'); shown = 'end'; $('#eL').textContent = 'Αυτό ήταν! Ελπίζω να γελάσατε.'; $('#eAgainRow').hidden = !host;
+}
+$('#aNext').addEventListener('click', () => {
+  if (!hg || hg.ph !== 'album') return; sfx.tap();
+  if (hg.ai < hg.n) hg.ai++; else if (hg.ac < hg.n - 1) { hg.ac++; hg.ai = 0; } else { hg.ph = 'end'; sfx.win(); }
+  persist(); pubState(); local();
+});
+$('#aSave').addEventListener('click', () => {
+  if (!st || st.ph !== 'album') return; sfx.tap(); const items = [];
+  for (let i = 0; i < st.n; i++) { const e = album[st.ac + '/' + i]; if (!e) return; const who = (st.pl[e.by] || {}).name || ''; items.push(e.t === 'text' ? { t: 'text', label: (i === 0 ? 'Έγραψε: ' : 'Είδε και έγραψε: ') + who, v: e.v } : { t: 'draw', label: 'Ζωγράφισε: ' + who, ops: validOps(e.ops) ? e.ops : [] }); }
+  shareCanvas(composeImage(`Χαλασμένο τηλέφωνο · πρόταση ${st.ac + 1}`, items), `mallougames-protasi-${st.ac + 1}.png`, 'Χαλασμένο τηλέφωνο');
+});
+$('#tSkip').addEventListener('click', async () => { if (!hg || hg.ph !== 'play') return; sfx.tap(); if (await Hub.ask('Να προχωρήσουμε;', 'Όσοι δεν έχουν στείλει θα μείνουν με κενό σε αυτόν τον γύρο.', 'Προχώρα', 'Περίμενε')) skipLate(); });
+$('#wOk').addEventListener('click', () => { if (!st || st.ph !== 'play' || !task) return; const v = $('#wInp').value.trim(); if (!v) { toast('Γράψε κάτι πρώτα'); return; } sfx.good(); $('#wInp').blur(); if (cd) cd.stop(); submit(v.slice(0, 70)); });
+$('#wInp').addEventListener('keydown', e => { if (e.key === 'Enter') $('#wOk').click(); });
+$('#dOk').addEventListener('click', async () => { if (!st || st.ph !== 'play' || !task) return; if (pad.empty() && !await Hub.ask('Άδειο χαρτί', 'Δεν ζωγράφισες τίποτα. Να σταλεί έτσι;', 'Στείλ’ το', 'Όχι ακόμα')) return; sfx.good(); if (cd) cd.stop(); submit(pad.ops()); });
+window.addEventListener('resize', () => { if (!$('#sDraw').hidden) layPad(); });
+
+/* ---------- Αρχή: φτιάξε δωμάτιο ή μπες σε ένα ---------- */
+function drawQR() {
+  const q = qrcode(0, 'M'); q.addData(link()); q.make();
+  const n = q.getModuleCount(), cv = $('#qr'), S = 6, Q = 2; cv.width = cv.height = (n + 2 * Q) * S; const x = cv.getContext('2d');
+  x.fillStyle = '#fff'; x.fillRect(0, 0, cv.width, cv.height); x.fillStyle = '#000';
+  for (let r = 0; r < n; r++) for (let c = 0; c < n; c++) if (q.isDark(r, c)) x.fillRect((c + Q) * S, (r + Q) * S, S, S);
+}
+function paintHome() {
+  show('sHome'); netSay('');
+  $('#hLead').textContent = invite ? 'Σε κάλεσαν σε ένα Χαλασμένο τηλέφωνο.\nΓράψε το όνομά σου και μπες.' : 'Ο καθένας παίζει στο δικό του κινητό, όλοι ταυτόχρονα.\nΕσύ φτιάχνεις το δωμάτιο και οι άλλοι μπαίνουν με έναν κωδικό QR.';
+  $('#hTimeRow').hidden = !!invite; $('#hGo').textContent = invite ? 'Μπες στο δωμάτιο' : 'Φτιάξε δωμάτιο';
+  $('#hHint').textContent = 'Θέλει ίντερνετ σε όλα τα κινητά. Ό,τι στέλνετε είναι κρυπτογραφημένο και το διαβάζουν μόνο όσοι έχουν τον σύνδεσμο του δωματίου.';
+  if (!$('#hName').value) $('#hName').value = Hub.people.get().me || '';
+  $$('#hTime button').forEach(b => b.classList.toggle('on', +b.dataset.t === cfg.time));
+}
+$$('#hTime button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); paintHome(); }));
+$$('#lTime button').forEach(b => b.addEventListener('click', () => { cfg.time = +b.dataset.t; sfx.tap(); persist(); render(); }));
+const rid = n => { const a = crypto.getRandomValues(new Uint8Array(n)); return [...a].map(x => 'abcdefghijklmnopqrstuvwxyz0123456789'[x % 36]).join(''); };
+function tryBroker(b, ms) { return new Promise(res => { let done = false; const c = mqtt(BROKERS[b], () => { if (!done) { done = true; c.close(); res(true); } }, () => {}); setTimeout(() => { if (!done) { done = true; c.close(); res(false); } }, ms); }); }
+$('#hGo').addEventListener('click', async () => {
+  const name = Hub.cleanName($('#hName').value, 12); if (!name) { toast('Γράψε το όνομά σου'); return; }
+  if (!(window.crypto && crypto.subtle)) { toast('Αυτός ο περιηγητής δεν υποστηρίζει ασφαλή σύνδεση', 3000); return; }
+  sfx.tap(); $('#hGo').disabled = true;
+  if (invite) { me = { role: 'guest', key: invite.key, b: invite.b, id: rid(8), name }; st = null; task = null; album = {}; persist(); show('sLobby'); $('#lLead').textContent = 'Μπαίνεις στο δωμάτιο…'; $('#lH').textContent = ''; $('#lList').textContent = ''; $('#qr').hidden = true; $('#lShareRow').hidden = true; $('#lStart').hidden = true; $('#lTimeRow').hidden = true; await connect(); $('#hGo').disabled = false; return; }
+  netSay('Ψάχνω διαθέσιμη σύνδεση…'); let b = -1;
+  for (let i = 0; i < BROKERS.length && b < 0; i++) if (await tryBroker(i, 6000)) b = i;
+  $('#hGo').disabled = false;
+  if (b < 0) { netSay('Δεν βρέθηκε σύνδεση. Έλεγξε το ίντερνετ και ξαναδοκίμασε.', true); return; }
+  me = { role: 'host', key: hex(crypto.getRandomValues(new Uint8Array(16))), b, id: rid(8), name };
+  hg = { ph: 'lobby', players: [{ id: me.id, name }], chains: [], subs: {}, r: 0, n: 0, time: cfg.time, end: 0, ac: 0, ai: 0 };
+  persist(); await connect(); drawQR(); local();
+});
+$('#lShare').addEventListener('click', async () => { sfx.tap(); const url = link(); try { if (navigator.share) { await navigator.share({ title: 'Χαλασμένο τηλέφωνο', text: 'Έλα να παίξουμε Χαλασμένο τηλέφωνο', url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; } try { await navigator.clipboard.writeText(url); toast('Ο σύνδεσμος αντιγράφηκε', 2000); } catch (e) { toast('Δεν μπόρεσα να αντιγράψω τον σύνδεσμο'); } });
+$('#lStart').addEventListener('click', () => {
+  if (!hg || hg.ph !== 'lobby' || hg.players.length < MINP) return; sfx.good();
+  hg.n = hg.players.length; hg.r = 0; hg.subs = {}; hg.chains = hg.players.map(() => []); hg.ph = 'play'; hg.time = cfg.time; hg.end = hg.time ? Date.now() + hg.time * 1000 : 0; hg.gid = rid(6); mySub = null;
+  persist(); hostArm(); pubAll(); local();
+});
+$('#eAgain').addEventListener('click', () => { if (!hg) return; sfx.tap(); hg.ph = 'lobby'; hg.chains = []; hg.subs = {}; hg.r = 0; hg.ac = 0; hg.ai = 0; hg.end = 0; mySub = null; persist(); pubState(); drawQR(); local(); });
+async function leave() {
+  clearInterval(joinT); clearInterval(subT); clearTimeout(hostT); if (cd) cd.stop();
+  if (me && me.role === 'host' && cli && box && hg) {       // καθάρισε ό,τι είχε μείνει αποθηκευμένο στον μεσίτη
+    const z = new Uint8Array(0); cli.pub(box.room + '/s', await box.seal({ q: (hg.q || 0) + 100000, ph: 'end', r: 0, n: 0, time: 0, end: 0, ac: 0, ai: 0, host: me.id, pl: hg.players.map(p => ({ id: p.id, name: p.name, ok: false })) }), true);
+    hg.players.forEach(p => cli.pub(box.room + '/t/' + p.id, z, true)); hg.chains.forEach((c, ci) => c.forEach((_, i) => cli.pub(`${box.room}/a/${ci}/${i}`, z, true)));
+    await new Promise(r => setTimeout(r, 250));
+  }
+  if (cli) cli.close(); cli = null; me = null; hg = null; st = null; task = null; album = {}; shown = ''; mySub = null; store.set(KEY + '.sub', null); persist();
+  if (location.hash) history.replaceState(null, '', location.pathname); location.reload();
+}
+$('#eLeave').addEventListener('click', () => { sfx.tap(); leave(); });
+$('#new').addEventListener('click', async () => { sfx.tap(); if (!me) return; if (await Hub.ask('Έξοδος;', me.role === 'host' ? 'Το δωμάτιο θα κλείσει για όλους.' : 'Θα βγεις από το δωμάτιο.', 'Έξοδος', 'Άκυρο')) leave(); });
+document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); else if (me && st) { shown = shown.startsWith('task') ? shown : ''; render(); } });
+
+// Συνέχεια μετά από κλείσιμο της σελίδας: ο οικοδεσπότης έχει όλο το παιχνίδι αποθηκευμένο, οι άλλοι το ξαναπαίρνουν από τον μεσίτη
+(async () => {
+  const sm = sv.me, same = okMe(sm) && (!invite || invite.key === sm.key);
+  if (!same || !(window.crypto && crypto.subtle)) { paintHome(); return; }
+  me = sm; let ps = store.get(KEY + '.sub', null); if (!ps || ps.key !== me.key) ps = null;
+  if (me.role === 'host') { const o = sv.hg; if (!o || !Array.isArray(o.players) || !o.players.length || !Array.isArray(o.chains)) { me = null; paintHome(); return; } hg = o; hg.subs = hg.subs || {}; if (ps && hg.ph === 'play' && ps.gid === hg.gid && ps.r === hg.r && hg.subs[0] !== undefined) mySub = ps; await connect(); drawQR(); hostArm(); local(); return; }
+  if (ps && Number.isInteger(ps.r)) mySub = ps;
+  show('sLobby'); $('#lLead').textContent = 'Ξαναμπαίνεις στο δωμάτιο…'; $('#qr').hidden = true; await connect();
+})();
+if (location.hash === '#test' || window.TEL_BROKERS) window.__t = { get: () => JSON.parse(JSON.stringify({ me, st, task, hg, shown, sub: mySub, album: Object.keys(album).length })), link: () => link(), pad, up: () => !!(cli && cli.up()), BROKERS };
+Hub.info([
+  { h: 'Τι είναι', p: ['Το Χαλασμένο τηλέφωνο, αλλά ο καθένας στο δικό του κινητό και όλοι ταυτόχρονα. Κανείς δεν περιμένει τη σειρά του.'] },
+  { h: 'Πώς μπαίνουμε', l: ['Ένας πατάει «Φτιάξε δωμάτιο». Στην οθόνη του βγαίνει ένας κωδικός QR.', 'Οι άλλοι ανοίγουν την κάμερα του κινητού, σκανάρουν τον κωδικό, γράφουν το όνομά τους και μπαίνουν. Δεν χρειάζεται να έχουν εγκαταστήσει τίποτα.', 'Αν κάποιος είναι μακριά, το «Στείλε τον σύνδεσμο» του τον στέλνει με μήνυμα.', 'Θέλει από 3 έως 10 παίκτες και ίντερνετ σε όλα τα κινητά.'] },
+  { h: 'Πώς παίζεται', l: ['Στον πρώτο γύρο όλοι γράφουν από μια πρόταση.', 'Μετά ο καθένας παίρνει την πρόταση κάποιου άλλου και τη ζωγραφίζει.', 'Μετά ο καθένας βλέπει μια ζωγραφιά και γράφει τι νομίζει ότι είναι. Και ξανά από την αρχή, μέχρι κάθε πρόταση να περάσει από όλους.', 'Όταν στείλεις, βλέπεις ποιοι έχουν τελειώσει. Ο γύρος προχωράει μόλις στείλουν όλοι ή λήξει ο χρόνος.'] },
+  { h: 'Το άλμπουμ', l: ['Στο τέλος όλοι βλέπουν στο κινητό τους πώς άλλαξε κάθε πρόταση, βήμα βήμα.', 'Τις σελίδες τις γυρίζει όποιος έφτιαξε το δωμάτιο, ώστε να τις βλέπετε μαζί.', 'Όταν φανεί ολόκληρη μια πρόταση, ο καθένας μπορεί να την αποθηκεύσει σαν εικόνα.'] },
+  { h: 'Καλό να ξέρεις', l: ['Αν κλείσει η σελίδα ή χαθεί το σήμα, άνοιξέ την ξανά και συνεχίζεις από εκεί που ήσουν.', 'Αν φύγει όποιος έφτιαξε το δωμάτιο, το παιχνίδι περιμένει μέχρι να ξαναμπεί.', 'Η σύνδεση περνάει από δωρεάν δημόσια υπηρεσία μηνυμάτων, που δεν δίνει καμία εγγύηση ότι θα δουλεύει πάντα. Αν ένα βράδυ δεν συνδέεται, παίξτε το κανονικό Χαλασμένο τηλέφωνο με ένα κινητό.', 'Ό,τι στέλνετε είναι κρυπτογραφημένο. Το διαβάζει μόνο όποιος έχει τον σύνδεσμο του δωματίου.'] },
+], 'Πολλά κινητά');
+Hub.registerSW();
+}
+</script>
+</body>
+</html>
