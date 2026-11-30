@@ -87,10 +87,24 @@ const sfx = {
   tap() { tone(900, .04, { type: 'triangle', vol: .04 }); },
   place() { tone(330, .07, { type: 'triangle', vol: .2, to: 180 }); tone(160, .09, { vol: .18, to: 90 }); },
   good() { [659.25, 783.99, 1046.5].forEach((f, i) => tone(f, .2, { type: 'triangle', vol: .07, at: i * .06 })); },
-  win() { [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, .3, { type: 'triangle', vol: .08, at: i * .09 })); },
+  win() { party(); [523.25, 659.25, 783.99, 1046.5, 1318.5].forEach((f, i) => tone(f, .3, { type: 'triangle', vol: .08, at: i * .09 })); },
   lose() { [392, 329.63, 261.63, 196].forEach((f, i) => tone(f, .34, { type: 'triangle', vol: .07, at: i * .15 })); },
   draw() { [440, 440].forEach((f, i) => tone(f, .25, { type: 'triangle', vol: .06, at: i * .22 })); },
 };
+// Κομφετί από ξύλινα ροκανίδια και χρυσά κομματάκια, σε κάθε νίκη
+function party() {
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  const old = document.querySelector('.cf'); if (old) old.remove();
+  const box = document.createElement('div'), cols = ['#ffd256', '#f6d79b', '#e3a96c', '#b0723f', '#de4b31', '#7fae3f', '#fff3d6']; box.className = 'cf'; box.setAttribute('aria-hidden', 'true');
+  for (let i = 0; i < 46; i++) {
+    const p = document.createElement('i'), s = p.style; s.left = (Math.random() * 100).toFixed(1) + '%'; s.background = cols[i % cols.length];
+    s.setProperty('--dx', ((Math.random() * 120 - 60) | 0) + 'px'); s.setProperty('--rot', ((Math.random() * 900 - 450) | 0) + 'deg');
+    s.animationDuration = (1.6 + Math.random() * 1.4).toFixed(2) + 's'; s.animationDelay = (Math.random() * .5).toFixed(2) + 's';
+    if (i % 5 === 0) { s.borderRadius = '50%'; s.width = s.height = '9px'; }
+    box.appendChild(p);
+  }
+  document.body.appendChild(box); setTimeout(() => box.remove(), 3800);
+}
 const hapEl = (() => {
   try {
     const l = document.createElement('label');
@@ -384,7 +398,7 @@ function handoff(o) {
     const p = passEl = el('div', 'pass'); p.setAttribute('role', 'dialog'); p.setAttribute('aria-modal', 'true');
     const box = el('div', 'passbox');
     box.appendChild(el('small', '', o.over || 'Δώσε το κινητό'));
-    { const a = faces.av(o.to, 'big'); if (a) box.appendChild(a); }
+    { const a = faces.av(o.to, 'big'); if (a) box.appendChild(a); else box.insertAdjacentHTML('beforeend', '<svg class="hand" viewBox="0 0 64 64" aria-hidden="true"><rect x="21" y="4" width="22" height="38" rx="5" fill="#fbf3df" stroke="#4a230b" stroke-width="2.5"/><rect x="25" y="9" width="14" height="24" rx="2" fill="#e3a96c"/><circle cx="32" cy="37.5" r="1.8" fill="#4a230b"/><path d="M9 49c9 11 35 11 45 1" fill="none" stroke="#ffd256" stroke-width="4" stroke-linecap="round"/><path d="M46 47l9 2-2 9" fill="none" stroke="#ffd256" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/></svg>'); }
     box.appendChild(el('h2', 'gold', o.to));
     if (o.text) box.appendChild(el('p', '', o.text));
     const b = el('button', 'btn', o.button || 'Το πήρα'); b.type = 'button'; b.id = 'passGo';
@@ -664,5 +678,5 @@ function registerSW() {
 }
 
 window.Hub = { store, sound, sfx, tone, haptic, duel, ICON, AL, keyboard, toast, decodeWords, decodeWord, registerSW,
-  people, faces, awake, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
+  people, faces, awake, party, say, pickPair, roster, handoff, hold, ask, countdown, el, cleanName, GAMES2, info, infoShow, DOC2P };
 })();

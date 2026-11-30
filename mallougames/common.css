@@ -222,5 +222,17 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
 .lg i{font-style:normal;flex:none;width:44px;text-align:center;border-radius:8px;font-weight:900;font-size:15px;padding:2px 0;color:#fff}
 .lg span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .rnd{text-align:center;font-weight:800;font-size:16px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
-.lg .ok{background:#5f9e3e}.lg .tabu{background:#de4b31}.lg .pass{background:#8a6a4e}
+.lg .ok{background:#5f9e3e}.lg .tabu{background:#de4b31}.lg .skip{background:#8a6a4e}
 .rank small{font-size:12px;font-weight:800;color:#ff9d86}
+/* Εικόνες: μενταγιόν, κορνίζες στα πρόσωπα, κομφετί, γύρισμα κάρτας */
+.med{width:92px;height:92px;margin:0 auto 10px;border-radius:50%;display:grid;place-items:center;font-size:50px;line-height:1;flex:none;
+  background:radial-gradient(circle at 35% 30%,#fff3d6,#e9c08a 55%,#b0723f);border:4px solid #8d5528;box-shadow:0 5px 0 rgba(60,25,5,.4),inset 0 2px 4px rgba(255,255,255,.5)}
+.med.dark{background:radial-gradient(circle at 35% 30%,#6a3d1c,#2f170a);border-color:#de4b31}
+.av{border-color:#f0c98f;box-shadow:0 0 0 1.5px #8d5528,0 1px 3px rgba(0,0,0,.45)}
+.av.big{box-shadow:0 0 0 3px #8d5528,0 0 0 7px #e3a96c,0 0 0 8.5px #8d5528,0 10px 18px rgba(0,0,0,.45)}
+.rank.first .av{border-color:#ffd256;box-shadow:0 0 0 1.5px #b07a12,0 0 9px rgba(255,210,86,.95)}
+.passbox .hand{display:block;width:88px;height:88px;margin:10px auto 0}
+.cf{position:fixed;inset:0;z-index:95;pointer-events:none;overflow:hidden}
+.cf i{position:absolute;top:-24px;width:10px;height:14px;border-radius:2px;animation:cfall linear forwards}
+@keyframes cfall{to{transform:translate(var(--dx),112vh) rotate(var(--rot))}}
+@keyframes flip2{0%{transform:scaleX(.04)}60%{transform:scaleX(1.05)}100%{transform:none}}

@@ -209,7 +209,7 @@ function paintSum() {
   $('#sumT').textContent = `${g.players[who()]} · γύρος ${round()}`; $('#sumP').textContent = `${p} ${p === 1 ? 'σωστό' : 'σωστά'}`;
   const L = $('#sumL'); L.textContent = '';
   if (!g.log.length) L.appendChild(el('p', 'hint', 'Δεν πρόλαβε καμία λέξη.'));
-  g.log.forEach(([i, r]) => { const d = el('div', 'lg'); d.appendChild(el('i', r, r === 'ok' ? '+1' : 'πάσο')); d.appendChild(el('span', '', ALL[i].w)); L.appendChild(d); });
+  g.log.forEach(([i, r]) => { const d = el('div', 'lg'); d.appendChild(el('i', r === 'pass' ? 'skip' : r, r === 'ok' ? '+1' : 'πάσο')); d.appendChild(el('span', '', ALL[i].w)); L.appendChild(d); });
   ranks($('#sumS'), 'now');
   $('#sumNext').textContent = g.turn === g.players.length * g.rounds - 1 ? 'Αποτέλεσμα' : `Επόμενος: ${g.players[(g.turn + 1) % g.players.length]}`;
 }

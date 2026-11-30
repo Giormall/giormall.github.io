@@ -26,6 +26,17 @@ body.night::before{content:"";position:fixed;inset:0;background:rgba(18,10,40,.6
 .hd{text-align:center;font-size:clamp(30px,9vw,40px)}
 .rolecard{flex:none;min-height:300px;display:flex;flex-direction:column;justify-content:center;border-radius:20px;padding:22px 18px;text-align:center;border:5px solid;border-color:#e1ad75 #b0723f #7d4720 #b0723f;
   background:linear-gradient(180deg,rgba(255,230,190,.12),rgba(60,25,5,.15)),var(--wdark) center/cover,#2f170a;box-shadow:0 14px 30px rgba(30,10,0,.5)}
+.sky{position:fixed;inset:0;z-index:86;pointer-events:none;overflow:hidden;animation:skyf 1.8s ease-in-out forwards}
+.sky.n{background:linear-gradient(180deg,#070b24,#1d1440 60%,#3a2350)}
+.sky.d{background:linear-gradient(180deg,#ffcf6e,#ffe9b0 55%,#fff4d6)}
+.sky i{position:absolute;left:50%;top:100%;width:110px;height:110px;margin-left:-55px;border-radius:50%;animation:rise 1.8s ease-out forwards}
+.sky.n i{background:radial-gradient(circle at 38% 35%,#fffbe6,#f6e7a8 60%,#d9c56f);box-shadow:0 0 40px rgba(255,244,190,.6)}
+.sky.d i{background:radial-gradient(circle at 40% 38%,#fffbe0,#ffd23c 55%,#ff9d1e);box-shadow:0 0 60px rgba(255,190,60,.9)}
+.sky b{position:absolute;width:4px;height:4px;border-radius:50%;background:#fff;opacity:0;animation:twk 1s ease-in-out infinite alternate}
+@keyframes skyf{0%{opacity:0}22%{opacity:.96}72%{opacity:.96}100%{opacity:0}}
+@keyframes rise{0%{transform:translateY(0)}100%{transform:translateY(-62vh)}}
+@keyframes twk{to{opacity:.95}}
+.rolecard .med{margin-bottom:12px}
 .rolecard .q{font-size:64px;font-weight:900;color:#7a4a24;line-height:1}
 .rolecard h2{font-size:clamp(26px,8vw,34px)}
 .rolecard p{margin:12px 0 0;font-size:16px;line-height:1.4;font-weight:700;color:var(--soft);text-shadow:0 1px 0 #000}
@@ -221,7 +232,15 @@ let g = null, cd = null, ros = null, last = null;
 const isName = v => typeof v === 'string' && v.length > 0 && v.length <= 12;
 const persist = () => store.set(KEY, { cfg, g });
 const SCR = ['sSetup', 'sRole', 'sDay', 'sVote', 'sOut', 'sNight', 'sPick', 'sEnd'];
-function show(id, night) { SCR.forEach(k => { $('#' + k).hidden = k !== id; }); $('#' + id).scrollTop = 0; document.body.classList.toggle('night', !!night); }
+// Πέρασμα από μέρα σε νύχτα και πίσω: ο ουρανός αλλάζει και ανεβαίνει το φεγγάρι ή ο ήλιος
+function sky(night) {
+  try { if (window.matchMedia('(prefers-reduced-motion: reduce)').matches) return; } catch (e) {}
+  const old = document.querySelector('.sky'); if (old) old.remove();
+  const s = el('div', 'sky ' + (night ? 'n' : 'd')); s.setAttribute('aria-hidden', 'true'); s.appendChild(el('i'));
+  if (night) for (let i = 0; i < 14; i++) { const st = el('b'); st.style.left = (5 + Math.random() * 90).toFixed(1) + '%'; st.style.top = (4 + Math.random() * 55).toFixed(1) + '%'; st.style.animationDelay = (Math.random() * .8).toFixed(2) + 's'; s.appendChild(st); }
+  document.body.appendChild(s); setTimeout(() => s.remove(), 1900);
+}
+function show(id, night) { SCR.forEach(k => { $('#' + k).hidden = k !== id; }); $('#' + id).scrollTop = 0; const was = document.body.classList.contains('night'); document.body.classList.toggle('night', !!night); if (was !== !!night && g && (night || id === 'sDay' || id === 'sOut')) sky(!!night); }
 function stopClock() { if (cd) cd.stop(); cd = null; }
 
 /* ---------- Ποιοι ρόλοι μπαίνουν ---------- */
@@ -425,10 +444,11 @@ function knows(k) {
   if (r === 'clown') return 'Η Τρέλα: ' + nm(all('trela'));
   return '';
 }
+const EMO = { kk: '🔪', fk: '🗡️', hit: '🎯', ruf: '🐀', kam: '💣', law: '⚖️', mag: '🪄', cop: '👮', aide: '🚓', doc: '🩺', det: '🔍', alex: '🛡️', mayor: '🎩', mt: '🕊️', lover: '💘', friend: '🤝', avenger: '⚔️', soldier: '🪖', gamb: '🎲', neigh: '👀', cit: '🏠', trela: '🤪', clown: '🤡', sci: '🧪' };
 function roleFace(k, open) {
   const c = $('#roleCard'), r = ROLE[g.roles[k]]; c.textContent = ''; c.className = 'rolecard' + (open && r.t === 'bad' ? ' bad' : '');
   if (!open) { c.appendChild(el('div', 'q', '?')); c.appendChild(el('p', '', 'Ο ρόλος σου είναι κρυμμένος.')); return; }
-  c.appendChild(el('h2', 'gold', r.n)); c.appendChild(el('p', '', g.roles[k] === 'alex' ? alexText(g.alexAlways) : r.d));
+  c.appendChild(el('div', 'med' + (r.t === 'bad' ? ' dark' : ''), EMO[g.roles[k]] || '')); c.appendChild(el('h2', 'gold', r.n)); c.appendChild(el('p', '', g.roles[k] === 'alex' ? alexText(g.alexAlways) : r.d));
   const kn = knows(k); if (kn) c.appendChild(el('div', 'know', kn));
 }
 function deal() {
@@ -702,6 +722,7 @@ function dawn() {
   if (N8.sci >= 0 && !g.sciDone.includes(N8.sci)) g.sciDone.push(N8.sci);
   g.noVote = N8.mag; if (N8.mag) g.news.push('Ο Μάγος έριξε το φίλτρο του: σήμερα δεν γίνεται ψηφοφορία.');
   g.day++; g.phase = 'day'; g.cont = 'dawn'; persist();
+  if (document.body.classList.contains('night')) sky(false);
   document.body.classList.remove('night');
   if (g.narrator === 'human') { pre = 'Όλοι κλείνουν τα μάτια. Ξημερώνει, ανοίξτε όλοι τα μάτια.'; settle('dawn'); }
   else { show('sOut'); $('#outNews').textContent = ''; speak('Ξημέρωσε.'); Hub.handoff({ over: 'Ξημέρωσε', to: 'Μέρα ' + g.day, text: 'Αφήστε το κινητό στη μέση και δείτε τι έγινε.', button: 'Τι έγινε τη νύχτα;' }).then(() => settle('dawn')); }
@@ -744,7 +765,7 @@ function resume() {
 }
 paintSetup();
 if (!g) show('sSetup'); else resume();
-if (location.hash === '#test') window.__p = { get: () => JSON.parse(JSON.stringify({ g, cfg, steps, si, N8, sel, mode })), build, suggest, READY, voice: () => ({ TTS, el: !!elVoice, any: anyVoice }), valid: (r, n) => { const keep = cfg.roles; cfg.roles = r; const b = build(n); cfg.roles = keep; return b.err; }, winner: () => winner(), ROLE, PICKABLE,
+if (location.hash === '#test') window.__p = { get: () => JSON.parse(JSON.stringify({ g, cfg, steps, si, N8, sel, mode })), build, suggest, EMO, READY, voice: () => ({ TTS, el: !!elVoice, any: anyVoice }), valid: (r, n) => { const keep = cfg.roles; cfg.roles = r; const b = build(n); cfg.roles = keep; return b.err; }, winner: () => winner(), ROLE, PICKABLE,
   set: o => { document.querySelectorAll('.pass').forEach(e => e.remove()); g = restore(JSON.parse(JSON.stringify(o))); persist(); if (g) resume(); return !!g; } };
 Hub.info(() => [
   { h: 'Σκοπός', p: ['Κάποιοι από εσάς είναι δολοφόνοι και οι υπόλοιποι πολίτες, αλλά κανείς δεν ξέρει ποιος είναι τι. Οι πολίτες προσπαθούν να βρουν τους δολοφόνους και να τους βγάλουν με ψηφοφορία. Οι δολοφόνοι προσπαθούν να μείνουν κρυφοί και να ξεκάνουν τους πολίτες.'] },

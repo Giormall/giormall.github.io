@@ -23,6 +23,15 @@
   background:var(--wdark) center/cover,#2f170a;box-shadow:inset 0 4px 10px rgba(0,0,0,.55),0 8px 18px rgba(50,20,0,.35)}
 .stage{position:relative}
 .stage svg{height:100%;max-width:100%}
+.stage #sw{transform-box:view-box;transform-origin:122px 16px;animation:swing 2.8s ease-in-out infinite alternate}
+@keyframes swing{from{transform:rotate(-2.2deg)}to{transform:rotate(2.2deg)}}
+.stage.dead #sw{animation-duration:1.5s}
+.stage.saved #sw{animation:drop .75s ease-in forwards}
+@keyframes drop{0%{transform:translateY(0)}55%{transform:translateY(var(--drop,17px))}75%{transform:translateY(calc(var(--drop,17px) - 7px))}100%{transform:translateY(var(--drop,17px))}}
+.stage #xx{display:none;stroke:#de4b31;stroke-width:2.6;stroke-linecap:round;fill:none}
+.stage.dead #xx{display:inline}
+.stage.dead.face #xx{stroke:#fff;stroke-width:4}
+.stage.saved .man{stroke:#a8d65c}
 .stage .ring,.stage #hdImg{display:none}
 .stage.face .plain{display:none}
 .stage.face .ring,.stage.face #hdImg{display:inline}
@@ -79,15 +88,17 @@
   <div class="stage" id="stage">
     <svg viewBox="8 0 200 150" aria-hidden="true">
       <path class="wood" d="M22 140h96M50 140V16M50 16h82M50 44l26-28"/>
-      <path class="wood rope" d="M130 16v16"/>
       <defs><clipPath id="hc"><circle cx="130" cy="44" r="22"/></clipPath></defs>
-      <g class="man" id="hd"><circle class="plain" cx="130" cy="44" r="12"/><image id="hdImg" x="108" y="22" width="44" height="44" clip-path="url(#hc)" preserveAspectRatio="xMidYMid slice"/><circle class="ring" cx="130" cy="44" r="22"/></g>
+      <g id="sw">
+      <path class="wood rope" d="M130 16v16"/>
+      <g class="man" id="hd"><circle class="plain" cx="130" cy="44" r="12"/><image id="hdImg" x="108" y="22" width="44" height="44" clip-path="url(#hc)" preserveAspectRatio="xMidYMid slice"/><circle class="ring" cx="130" cy="44" r="22"/><path id="xx" d=""/></g>
       <g id="bodyG">
       <path class="man" d="M130 56v40"/>
       <path class="man" d="M130 66l-18 18"/>
       <path class="man" d="M130 66l18 18"/>
       <path class="man" d="M130 96l-16 24"/>
       <path class="man" d="M130 96l16 24"/>
+      </g>
       </g>
     </svg>
     <button class="whoB none" id="whoB" type="button"><span class="wf" id="whoF"></span><small id="whoN"></small></button>
@@ -153,6 +164,7 @@ function paintFace() {                               // το κεφάλι στη
   st.classList.toggle('face', !!f);
   if (f) $('#hdImg').setAttribute('href', f.img); else $('#hdImg').removeAttribute('href');
   if (f) $('#bodyG').setAttribute('transform', 'translate(0 10)'); else $('#bodyG').removeAttribute('transform');
+  $('#xx').setAttribute('d', f ? 'M116 36l9 9M125 36l-9 9M135 36l9 9M144 36l-9 9' : 'M124 40l4 4M128 40l-4 4M132 40l4 4M136 40l-4 4'); st.style.setProperty('--drop', f ? '7px' : '17px');
   b.classList.toggle('none', !f); b.setAttribute('aria-label', f ? `Κρεμάμε: ${f.name}. Πάτα για αλλαγή` : 'Ποιον κρεμάμε; Βάλε πρόσωπο από φωτογραφία');
   $('#whoF').style.backgroundImage = f ? `url(${f.img})` : ''; $('#whoF').innerHTML = f ? '' : ICON_ADD;
   $('#whoN').textContent = f ? f.name : 'Ποιον κρεμάμε;';
@@ -225,8 +237,9 @@ function render() {
   document.querySelectorAll('.seg button').forEach(b => b.classList.toggle('on', b.dataset.m === mode));
   const wordEl = $('#word'); wordEl.textContent = '';
   const stage = $('#stage');
-  document.querySelectorAll('.stage .man').forEach((m, i) => m.classList.toggle('on', i < s.wrong));
-  stage.classList.toggle('dead', s.wrong >= MAXW);
+  const saved = s.phase === 'done' && s.wrong < MAXW;       // γλίτωσε: πέφτει όρθιος στο έδαφος
+  document.querySelectorAll('.stage .man').forEach((m, i) => m.classList.toggle('on', i < s.wrong || saved));
+  stage.classList.toggle('dead', s.wrong >= MAXW); stage.classList.toggle('saved', saved);
   if (s.phase === 'set') {
     $('#status').textContent = `${nm[s.setter]}: γράψε κρυφή λέξη. ${Hub.say.the(nm[guesser()])} δεν κοιτάει!`;
     if (!s.typing) { const h = document.createElement('div'); h.className = 'hintTxt'; h.textContent = `Από ${MINL} έως ${MAXL} γράμματα, μετά πάτα ΟΚ`; wordEl.appendChild(h); }

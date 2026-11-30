@@ -20,7 +20,7 @@
 .tn .inp{height:46px;font-size:16px}
 .tcard{margin-top:10px;padding:18px 14px 16px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
   background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
-.tcard.in{animation:pop .22s ease-out}
+.tcard.in{animation:flip2 .24s ease-out}
 .tcard small{display:block;font-weight:800;font-size:13px;color:#7a4420;min-height:16px}
 .tcard b{display:block;font-size:clamp(26px,9.5vw,44px);line-height:1.1;font-weight:900;color:#4a230b;text-shadow:0 2px 0 rgba(255,235,200,.6);overflow-wrap:anywhere;margin:4px 0 2px}
 .tcard.hid b{filter:none;color:transparent;text-shadow:none;background:repeating-linear-gradient(45deg,rgba(90,44,14,.35) 0 8px,rgba(90,44,14,.18) 8px 16px);border-radius:10px}
@@ -199,7 +199,7 @@ function paintSum() {
   $('#sumT').textContent = `${g.teams[g.turn]} · γύρος ${g.round}`; $('#sumP').textContent = (p > 0 ? '+' : '') + p;
   const L = $('#sumL'); L.textContent = '';
   if (!g.log.length) L.appendChild(el('p', 'hint', 'Δεν πρόλαβε καμία κάρτα.'));
-  g.log.forEach(([i, r]) => { const d = el('div', 'lg'); d.appendChild(el('i', r, r === 'ok' ? '+1' : r === 'tabu' ? '−1' : 'πάσο')); d.appendChild(el('span', '', ALL[i].w)); L.appendChild(d); });
+  g.log.forEach(([i, r]) => { const d = el('div', 'lg'); d.appendChild(el('i', r === 'pass' ? 'skip' : r, r === 'ok' ? '+1' : r === 'tabu' ? '−1' : 'πάσο')); d.appendChild(el('span', '', ALL[i].w)); L.appendChild(d); });
   ranks($('#sumS'), 'now');
   const last = g.turn === g.teams.length - 1, top = Math.max(...g.scores), win = last && top >= g.target && g.scores.filter(s => s === top).length === 1;
   $('#sumNext').textContent = win ? 'Αποτέλεσμα' : last ? 'Επόμενος γύρος' : 'Επόμενη ομάδα';

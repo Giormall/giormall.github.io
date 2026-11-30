@@ -19,6 +19,8 @@
 .top h1{font-size:clamp(18px,6.1vw,30px);white-space:nowrap}
 .scard{min-height:190px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:18px 14px;border:6px solid;border-color:var(--bvT) var(--bvR) var(--bvB) var(--bvL);border-radius:22px;text-align:center;
   background:linear-gradient(180deg,rgba(255,240,210,.25),rgba(255,240,210,0) 50%),var(--wblock) center/cover,var(--face);background-clip:padding-box;box-shadow:0 8px 0 rgba(60,25,5,.35),0 18px 26px rgba(40,15,0,.3)}
+.scard.flip{animation:flip2 .22s ease-out}
+.scard .med{margin-bottom:6px}
 .scard small{font-weight:800;font-size:15px;color:#7a4420}
 .scard b{font-size:clamp(26px,9vw,40px);line-height:1.1;font-weight:900;color:#4a230b;text-shadow:0 2px 0 rgba(255,235,200,.6);overflow-wrap:anywhere}
 .scard.spy b{color:#a3261a}
@@ -48,7 +50,7 @@
 
   <section id="sCard" hidden>
     <div class="rnd" id="cT"></div>
-    <div class="scard shut" id="scard"><small id="cS"></small><b id="cB">• • •</b><small id="cX"></small></div>
+    <div class="scard shut" id="scard"><div class="med" id="cM" hidden></div><small id="cS"></small><b id="cB">• • •</b><small id="cX"></small></div>
     <button class="btn big" id="peek" type="button" style="margin-top:14px">Κράτα πατημένο για να δεις</button>
     <button class="btn sec big" id="cardOk" type="button" disabled>Το είδα, πάμε στον επόμενο</button>
   </section>
@@ -63,7 +65,7 @@
 
   <section id="sRev" hidden>
     <div class="panel"><h3 id="rH"></h3><div id="rA" style="display:flex;justify-content:center;gap:12px"></div><div class="who2 gold" id="rW"></div></div>
-    <div class="panel"><h3>Η τοποθεσία ήταν</h3><div class="who2 gold" id="rL"></div></div>
+    <div class="panel"><h3>Η τοποθεσία ήταν</h3><div class="med" id="rM"></div><div class="who2 gold" id="rL"></div></div>
     <div class="rnd">Ποιος κέρδισε;</div>
     <div class="row"><button class="btn" id="winP" type="button">Οι παίκτες</button><button class="btn" id="winS" type="button">Ο κατάσκοπος</button></div>
     <p class="hint" id="rHint" style="text-align:center"></p>
@@ -89,6 +91,8 @@ const { store, sfx, toast, el } = Hub;
 const $ = s => document.querySelector(s), $$ = s => [...document.querySelectorAll(s)];
 $('#back').innerHTML = Hub.ICON.back; $('#new').innerHTML = Hub.ICON.again;
 const KEY = 'hub.spy', LOCS = ((window.CARDS || {}).spy || '').split(','), MINP = 3, MAXP = 12, TIMES = [0, 300, 480, 600], TWO = 6;
+const PIC = { 'Παραλία': '🏖️', 'Νοσοκομείο': '🏥', 'Σχολείο': '🏫', 'Γήπεδο': '🏟️', 'Ταβέρνα': '🍽️', 'Σούπερ μάρκετ': '🛒', 'Αεροπλάνο': '✈️', 'Καράβι': '⛴️', 'Γάμος': '💒', 'Πανηγύρι': '🎉', 'Καφενείο': '☕', 'Στρατόπεδο': '🎖️', 'Τράπεζα': '🏦', 'Σινεμά': '🎬', 'Θέατρο': '🎭', 'Κομμωτήριο': '💇', 'Γυμναστήριο': '🏋️', 'Ξενοδοχείο': '🏨', 'Μουσείο': '🏛️', 'Εκκλησία': '⛪', 'Αστυνομικό τμήμα': '🚓', 'Τσίρκο': '🎪',
+  'Ζωολογικός κήπος': '🦁', 'Πανεπιστήμιο': '🎓', 'Φούρνος': '🥖', 'Λαϊκή αγορά': '🍅', 'Βενζινάδικο': '⛽', 'Μετρό': '🚇', 'Κάμπινγκ': '⛺', 'Χιονοδρομικό κέντρο': '⛷️', 'Καζίνο': '🎰', 'Διαστημικός σταθμός': '🚀', 'Πειρατικό καράβι': '🏴‍☠️', 'Υποβρύχιο': '🤿', 'Κλαμπ': '💃', 'Συναυλία': '🎤', 'Βιβλιοθήκη': '📚', 'Οδοντιατρείο': '🦷', 'Φυλακή': '⛓️', 'Λούνα παρκ': '🎡', 'Πιτσαρία': '🍕', 'Αεροδρόμιο': '🛫', 'Τρένο': '🚂', 'Μπουζούκια': '🎶' };
 const sv = store.get(KEY, {}) || {}, sc = sv.cfg || {};
 const cfg = { spies: sc.spies === 2 ? 2 : 1, time: TIMES.includes(sc.time) ? sc.time : 480 };
 let used = (Array.isArray(sv.used) ? sv.used : []).filter(i => Number.isInteger(i) && i >= 0 && i < LOCS.length);
@@ -134,10 +138,11 @@ function deal() {
     $('#cardOk').disabled = true; $('#cardOk').textContent = g.k === g.players.length - 1 ? 'Το είδα, ξεκινάμε' : 'Το είδα, πάμε στον επόμενο';
   });
 }
-function shut() { const c = $('#scard'); c.className = 'scard shut'; $('#cS').textContent = 'Η κάρτα σου'; $('#cB').textContent = '• • •'; $('#cX').textContent = ''; }
+function shut() { const c = $('#scard'); c.className = 'scard shut'; $('#cM').hidden = true; $('#cS').textContent = 'Η κάρτα σου'; $('#cB').textContent = '• • •'; $('#cX').textContent = ''; }
 Hub.hold($('#peek'), () => {
   if (!g || g.phase !== 'deal') return;
-  const c = $('#scard'), spy = isSpy(g.k); c.className = 'scard' + (spy ? ' spy' : '');
+  const c = $('#scard'), spy = isSpy(g.k); c.className = 'scard flip' + (spy ? ' spy' : '');
+  { const m = $('#cM'); m.hidden = false; m.className = 'med' + (spy ? ' dark' : ''); m.textContent = spy ? '🕵️' : (PIC[LOCS[g.loc]] || '📍'); }
   $('#cS').textContent = spy ? 'Είσαι' : 'Η τοποθεσία είναι'; $('#cB').textContent = spy ? 'Ο ΚΑΤΑΣΚΟΠΟΣ' : LOCS[g.loc];
   $('#cX').textContent = spy ? 'Δεν ξέρεις πού είστε. Μπλόφαρε και βρες το.' : 'Μην το πεις φανερά: ο κατάσκοπος ακούει.';
   seen = true; $('#cardOk').disabled = false;
@@ -165,7 +170,7 @@ function paintRev() {
   show('sRev'); const two = g.spies.length > 1;
   $('#rH').textContent = two ? 'Κατάσκοποι ήταν' : 'Κατάσκοπος ήταν'; $('#rW').textContent = g.spies.map(i => g.players[i]).join(' και ');
   { const box = $('#rA'); box.textContent = ''; g.spies.forEach(i => { const a = Hub.faces.av(g.players[i], 'big'); if (a) box.appendChild(a); }); }
-  $('#rL').textContent = LOCS[g.loc]; $('#winS').textContent = two ? 'Οι κατάσκοποι' : 'Ο κατάσκοπος';
+  $('#rL').textContent = LOCS[g.loc]; $('#rM').textContent = PIC[LOCS[g.loc]] || '📍'; $('#winS').textContent = two ? 'Οι κατάσκοποι' : 'Ο κατάσκοπος';
   $('#rHint').textContent = (two ? 'Οι κατάσκοποι κερδίζουν' : 'Ο κατάσκοπος κερδίζει') + ' αν δεν τον βρήκατε, αν κατηγορήσατε λάθος άνθρωπο ή αν μάντεψε σωστά την τοποθεσία.';
 }
 function score(who) {
@@ -205,7 +210,7 @@ $('#new').addEventListener('click', async () => {
 document.addEventListener('visibilitychange', () => { if (document.hidden) persist(); });
 paintSetup();
 if (g) { if (g.phase === 'deal') deal(); else if (g.phase === 'play') paintPlay(); else if (g.phase === 'rev') paintRev(); else paintScore(); } else show('sSetup');
-if (location.hash === '#test') window.__s = { get: () => JSON.parse(JSON.stringify({ g, cfg, used })), LOCS };
+if (location.hash === '#test') window.__s = { get: () => JSON.parse(JSON.stringify({ g, cfg, used })), LOCS, PIC };
 Hub.info([
   { h: 'Σκοπός', p: ['Όλοι βρίσκεστε στην ίδια τοποθεσία, εκτός από τον κατάσκοπο που δεν ξέρει πού είστε. Οι παίκτες ψάχνουν τον κατάσκοπο και εκείνος ψάχνει την τοποθεσία.'] },
   { h: 'Πώς παίζεται', l: ['Το κινητό περνάει από όλους. Ο καθένας κρατάει πατημένο το κουμπί για να δει την κάρτα του: την τοποθεσία, ή ότι είναι ο κατάσκοπος.', 'Όποιος βγάλει το κινητό ξεκινάει: ρωτάει όποιον θέλει κάτι για το μέρος, π.χ. «Έρχεσαι συχνά εδώ;». Όποιος απαντήσει κάνει την επόμενη ερώτηση.', 'Δεν ρωτάς πίσω αυτόν που μόλις σε ρώτησε.', 'Απαντήστε έτσι ώστε να φαίνεται ότι ξέρετε, χωρίς να προδώσετε το μέρος στον κατάσκοπο.'] },
