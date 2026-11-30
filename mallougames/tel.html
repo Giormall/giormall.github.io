@@ -354,7 +354,8 @@ const layPad = () => { fitPad($('#pad'), $('#padw')); pad.redraw(); };
 /* ---------- Σύνδεση: δημόσιος μεσίτης μηνυμάτων (MQTT πάνω από WebSocket), με κρυπτογράφηση από άκρη σε άκρη ----------
    Ο μεσίτης απλώς μεταφέρει. Το κλειδί είναι μέσα στον σύνδεσμο του δωματίου και δεν φεύγει ποτέ προς τον μεσίτη,
    άρα ούτε εκείνος ούτε κάποιος τρίτος μπορεί να διαβάσει ονόματα, προτάσεις ή ζωγραφιές. */
-const BROKERS = Array.isArray(window.TEL_BROKERS) ? window.TEL_BROKERS : ['wss://broker.emqx.io:8084/mqtt', 'wss://broker.hivemq.com:8884/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
+// Δοκιμασμένοι από πραγματικό περιηγητή (30/11/2026): σύνδεση και μήνυμα 70KB. Ο τρίτος γνωστός δημόσιος μεσίτης (HiveMQ) δεν πέρασε το μεγάλο μήνυμα, γι' αυτό λείπει.
+const BROKERS = Array.isArray(window.TEL_BROKERS) ? window.TEL_BROKERS : ['wss://broker.emqx.io:8084/mqtt', 'wss://test.mosquitto.org:8081/mqtt'];
 const te = new TextEncoder(), td = new TextDecoder();
 function mqtt(url, onUp, onDown) {
   let ws = null, buf = new Uint8Array(0), up = false, dead = false, ping = 0, retry = 0, pid = 1, first = true;
