@@ -95,7 +95,7 @@ function L_(L) {                                    // t = συνηθισμέν�
 const int = (v, lo, hi, d) => Number.isInteger(v) && v >= lo && v <= hi ? v : d;
 let cfg = store.get('hub.lexi.cfg', {}) || {};
 cfg = { L: cfg.L === 6 ? 6 : 5, max: int(cfg.max, 5, 10, 6), rare: !!cfg.rare };
-let used = store.get('hub.lexi.used', {}) || {};
+let used = store.get('hub.lexi.used', {}); if (!used || typeof used !== 'object' || Array.isArray(used)) used = {}; Object.keys(used).forEach(k => { if (!Array.isArray(used[k])) delete used[k]; });
 for (const L of [5, 6]) used[L] = Array.isArray(used[L]) ? used[L].filter(Number.isInteger) : [];
 let stats = store.get('hub.lexi.stats', {}) || {};
 stats = { played: int(stats.played, 0, 1e9, 0), wins: int(stats.wins, 0, 1e9, 0), streak: int(stats.streak, 0, 1e9, 0), best: int(stats.best, 0, 1e9, 0) };

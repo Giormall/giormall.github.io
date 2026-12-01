@@ -2,6 +2,38 @@
 // και το «πλαίσιο» ενός παιχνιδιού με σειρά (παίκτες, σκορ, νίκες, αντίπαλος-κινητό).
 (() => {
 'use strict';
+
+// Όταν γυρνάς πίσω με σύρσιμο, το iPhone δείχνει τη σελίδα όπως την είχε «παγώσει»: παλιά σκορ, παλιά ονόματα, κομμένη σύνδεση.
+// Τη φορτώνουμε ξανά, αφού ό,τι χρειάζεται είναι αποθηκευμένο.
+window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+let touched = false; ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { touched = true; }, { capture: true, passive: true }));
+// Δίχτυ ασφαλείας: αν μια σελίδα σκάσει την ώρα που ανοίγει, σχεδόν πάντα φταίει κάτι αποθηκευμένο από παλιότερη έκδοση.
+// Πρώτα πετάμε μόνο την παρτίδα που είχε μείνει στη μέση (οι ρυθμίσεις και τα σετ μένουν) και ξαναφορτώνουμε.
+// Αν σκάσει ξανά, σβήνουμε ό,τι έχει αποθηκεύσει αυτό το παιχνίδι. Ονόματα, σκορ και πρόσωπα δεν τα αγγίζουμε ποτέ.
+(() => {
+  const t0 = Date.now(), page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '') || 'index', FLAG = 'hub.heal.' + page;
+  const mine = k => page === 'index' ? (k === 'hub.menu' || k === 'hub.dice') : (k === 'hub.' + page || k.startsWith('hub.' + page + '.'));
+  const heal = () => {
+    try {
+      if (Date.now() - t0 > 3000 || touched) return; const n = +(sessionStorage.getItem(FLAG) || 0); if (n >= 2) return;
+      const keys = Object.keys(localStorage).filter(mine); if (!keys.length) return;
+      keys.forEach(k => {
+        let v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {}
+        if (n === 0 && v && typeof v === 'object' && !Array.isArray(v) && ['g', 's', 'hg', 'me'].some(x => x in v)) { ['g', 's', 'hg', 'me'].forEach(x => { delete v[x]; }); localStorage.setItem(k, JSON.stringify(v)); }
+        else localStorage.removeItem(k);
+      });
+      sessionStorage.setItem(FLAG, String(n + 1)); window.__healing = true; location.reload();
+    } catch (e) {}
+  };
+  window.addEventListener('error', e => { if (!e || !e.filename || e.filename.indexOf(location.origin) === 0) heal(); });
+  setTimeout(() => { try { if (!window.__healing) sessionStorage.removeItem(FLAG); } catch (e) {} }, 6000);
+})();
+// Στο iPhone, όταν κλείνει το πληκτρολόγιο η σελίδα μένει μερικές φορές σπρωγμένη προς τα πάνω και τα κουμπιά δεν πατιούνται εκεί που φαίνονται
+document.addEventListener('focusout', e => {
+  if (!e.target || !/^(INPUT|TEXTAREA)$/.test(e.target.tagName) || !document.body.classList.contains('game')) return;
+  setTimeout(() => { const a = document.activeElement; if (!a || !/^(INPUT|TEXTAREA)$/.test(a.tagName)) window.scrollTo(0, 0); }, 80);
+});
+
 const root = document.documentElement;
 
 /* ---------- Ξύλο (φτιάχνεται στον κώδικα, καμία εικόνα) ---------- */
@@ -65,7 +97,7 @@ function ac() {
       if (!C) return null;
       AC = new C();
     }
-    if (AC.state === 'suspended') AC.resume();
+    if (AC.state !== 'running') { const r = AC.resume(); if (r && r.catch) r.catch(() => {}); }   // το iPhone το αφήνει «interrupted» μετά από κλήση ή όταν γυρνάς στην εφαρμογή
   } catch (e) { return null; }
   return AC;
 }
@@ -474,6 +506,7 @@ const awake = (() => {
 function countdown(box, secs, o = {}) {
   box.classList.add('cd'); box.textContent = '';
   const bar = el('i'), num = el('b'); box.appendChild(bar); box.appendChild(num);
+  if (box.__cd) box.__cd.stop();                     // ένα ρολόι τη φορά σε κάθε θέση
   const end = Date.now() + secs * 1000; let t = 0, dead = false, last = -1; awake.on();
   const left = () => Math.max(0, Math.ceil((end - Date.now()) / 1000));
   const fmt = s => s >= 60 ? Math.floor(s / 60) + ':' + String(s % 60).padStart(2, '0') : String(s);
@@ -487,7 +520,7 @@ function countdown(box, secs, o = {}) {
     t = setTimeout(tick, 200);
   }
   tick();
-  return { stop() { if (!dead) awake.off(); dead = true; clearTimeout(t); }, left };
+  return (box.__cd = { stop() { if (!dead) awake.off(); dead = true; clearTimeout(t); }, left });
 }
 
 /* ---------- Πλαίσιο παιχνιδιού για δύο ----------
@@ -667,11 +700,15 @@ function registerSW() {
     // Αυτόματη ενημέρωση: έλεγχος για νέα έκδοση σε κάθε άνοιγμα/επιστροφή στην εφαρμογή και, μόλις κατέβει, επαναφόρτωση.
     window.addEventListener('load', () => {
       const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
-      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+      // Νέα έκδοση: στο μενού ή πριν αγγίξεις κάτι φορτώνει αμέσως. Μέσα σε παιχνίδι που ήδη παίζεις δεν σε κόβει: τη βλέπεις στην επόμενη σελίδα που θα ανοίξεις
+      sw.addEventListener('controllerchange', () => {
+        if (!had || done) return; done = true;
+        if (!touched || !document.body.classList.contains('game')) location.reload();
+      });
       sw.register('sw.js').then(reg => {
         const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-        window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+
       }).catch(() => {});
     });
   }
