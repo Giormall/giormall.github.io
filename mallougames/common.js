@@ -6,6 +6,29 @@
 // Όταν γυρνάς πίσω με σύρσιμο, το iPhone δείχνει τη σελίδα όπως την είχε «παγώσει»: παλιά σκορ, παλιά ονόματα, κομμένη σύνδεση.
 // Τη φορτώνουμε ξανά, αφού ό,τι χρειάζεται είναι αποθηκευμένο.
 window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });
+// Android: σε μερικά κινητά η σελίδα παίρνει όλο το ύψος της οθόνης, ενώ από πάνω κάθεται η μπάρα με το ρολόι.
+// Τότε το κάτω μέρος (πληκτρολόγιο, κουμπιά) πέφτει έξω από την οθόνη. Αν το δούμε, μαζεύουμε τη σελίδα.
+(() => {
+  if (!/Android/i.test(navigator.userAgent)) return;
+  const R = document.documentElement; let last = -1;
+  const fit = () => {
+    let cut = 0;
+    try {
+      const full = !!document.fullscreenElement || matchMedia('(display-mode: fullscreen)').matches, ih = window.innerHeight, a = document.activeElement;
+      const typing = a && /^(INPUT|TEXTAREA)$/.test(a.tagName);
+      if (!full && screen.height > 300 && ih >= screen.height - 1) cut = 56;
+      const vv = window.visualViewport;
+      if (vv && !typing && Math.abs(vv.scale - 1) < 0.01 && ih - vv.height > 8 && ih - vv.height < 130) cut = Math.max(cut, Math.ceil(ih - vv.height));
+      if (cut === last) return; last = cut;
+      if (cut) { R.style.setProperty('--appB', cut + 'px'); R.style.setProperty('--appH', (ih - cut) + 'px'); } else { R.style.removeProperty('--appB'); R.style.removeProperty('--appH'); }
+    } catch (e) {}
+  };
+  fit(); ['resize', 'orientationchange', 'pageshow'].forEach(t => window.addEventListener(t, () => { last = -1; fit(); }));
+  if (window.visualViewport) window.visualViewport.addEventListener('resize', fit);
+  document.addEventListener('focusout', () => setTimeout(fit, 300));
+  window.__fit = fit;
+})();
+document.addEventListener('DOMContentLoaded', () => { if (document.body.classList.contains('game')) document.documentElement.classList.add('ingame'); });
 let touched = false; ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { touched = true; }, { capture: true, passive: true }));
 // Δίχτυ ασφαλείας: αν μια σελίδα σκάσει την ώρα που ανοίγει, σχεδόν πάντα φταίει κάτι αποθηκευμένο από παλιότερη έκδοση.
 // Πρώτα πετάμε μόνο την παρτίδα που είχε μείνει στη μέση (οι ρυθμίσεις και τα σετ μένουν) και ξαναφορτώνουμε.

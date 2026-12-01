@@ -2,7 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/* Στο iPhone η σελίδα απλώνεται κάτω από την εγκοπή (viewport-fit=cover). Στο Android το ίδιο κάνει μερικά κινητά να κόβουν το κάτω μέρος, οπότε εκεί δεν το ζητάμε. */
+(function(){var a=/Android/i.test(navigator.userAgent);if(a)document.documentElement.className+=' droid';document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(a?'':', viewport-fit=cover')+'">');})();</script>
+<noscript><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"></noscript>
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">

@@ -12,7 +12,7 @@
   --font:ui-rounded,"SF Pro Rounded",-apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif;
 }
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%}
+html{height:100%;-webkit-text-size-adjust:100%;text-size-adjust:100%;color-scheme:only light}
 html,body{margin:0;background:var(--bgc)}
 body{min-height:100vh}
 body{
@@ -20,7 +20,9 @@ body{
   background:radial-gradient(140% 90% at 50% 40%,transparent 55%,rgba(60,25,5,.35) 100%),var(--wbg) 0 0/320px 640px,var(--bgc);
   background-attachment:fixed;
 }
-body.game{position:fixed;inset:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+body.game{position:fixed;inset:0;bottom:var(--appB,0px);min-height:0;overflow:hidden;overscroll-behavior:none;touch-action:manipulation}
+html:has(body.game),html.ingame{overscroll-behavior:none}
+body:not(.game){border-bottom:var(--appB,0px) solid transparent}
 button,a{font:inherit;touch-action:manipulation}
 [hidden]{display:none!important}
 
@@ -82,10 +84,10 @@ button,a{font:inherit;touch-action:manipulation}
 .wn{font-weight:700;font-size:12px;color:#f3cf9c;opacity:.9}
 .pts{font-size:28px;padding:2px 3px}
 .status{min-height:26px;text-align:center;font-weight:800;font-size:17px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2),0 2px 6px rgba(40,15,0,.4)}
-.gboard{position:relative;flex:none;margin:auto 0;width:min(calc(100vw - 28px),calc((100vh - 318px) * var(--ratio,1)),520px);aspect-ratio:var(--ratio,1);
+.gboard{position:relative;flex:none;margin:auto 0;width:min(calc(100vw - 28px),calc((var(--appH,100vh) - 318px) * var(--ratio,1)),520px);aspect-ratio:var(--ratio,1);
   border:6px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:9px;background:var(--wdark) center/cover,#2f170a;
   box-shadow:0 0 0 1px #6f3d19,0 12px 26px rgba(50,20,0,.45),inset 0 0 0 1px rgba(0,0,0,.5),inset 0 4px 10px rgba(0,0,0,.55)}
-@supports (height:100dvh){.gboard{width:min(calc(100vw - 28px),calc((100dvh - 318px) * var(--ratio,1)),520px)}}
+@supports (height:100dvh){.gboard{width:min(calc(100vw - 28px),calc((var(--appH,100dvh) - 318px) * var(--ratio,1)),520px)}}
 .gboard button{border:0;padding:0;margin:0;background:none;cursor:pointer;display:block}
 .gboard button:disabled{cursor:default}
 /* Τα παιχνίδια με σταθερό ταμπλό είναι φτιαγμένα για όρθιο κινητό. Αν γυρίσει πλάγια, το λέμε καθαρά αντί να φαίνονται μισά. */
@@ -183,8 +185,8 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
   background:radial-gradient(circle at 50% 38%,#fbe2b4,#d89a5e);box-shadow:0 0 0 2px #6d3c19,0 2px 5px rgba(40,15,0,.45),inset 0 1px 0 rgba(255,245,220,.7)}
 .ib::after{content:"";position:absolute;inset:-9px}
 .ib:active{transform:scale(.92)}
-.infoc{width:min(100%,430px);padding:22px 16px 18px;display:flex;flex-direction:column;max-height:calc(100vh - 44px);text-align:left}
-@supports (height:100dvh){.infoc{max-height:calc(100dvh - 44px)}}
+.infoc{width:min(100%,430px);padding:22px 16px 18px;display:flex;flex-direction:column;max-height:calc(var(--appH,100vh) - 44px);text-align:left}
+@supports (height:100dvh){.infoc{max-height:calc(var(--appH,100dvh) - 44px)}}
 .infoc>h2{text-align:center;flex:none}
 .infoc>.row{flex:none}
 .infol{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:12px;padding:0 6px 2px 2px}
@@ -205,8 +207,8 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
 .pd.face{background-size:cover!important;background-position:center!important}
 .pd.d0.face{box-shadow:0 0 0 3px var(--p0),0 2px 3px rgba(0,0,0,.4)}
 .pd.d1.face{box-shadow:0 0 0 3px var(--p1),0 2px 3px rgba(0,0,0,.4)}
-.facec{max-height:calc(100vh - 30px);overflow-y:auto;padding:20px 16px 16px}
-@supports (height:100dvh){.facec{max-height:calc(100dvh - 30px)}}
+.facec{max-height:calc(var(--appH,100vh) - 30px);overflow-y:auto;padding:20px 16px 16px}
+@supports (height:100dvh){.facec{max-height:calc(var(--appH,100dvh) - 30px)}}
 #cropCv{display:block;margin:12px auto 0;width:min(260px,66vw,36vh);aspect-ratio:1;border-radius:14px;background:#2f170a;touch-action:none;cursor:grab}
 #cropZ{display:block;width:100%;margin:10px 0 8px;accent-color:#ffd256;height:36px}
 #cropFriends{margin-top:8px;justify-content:center}

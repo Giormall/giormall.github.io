@@ -2,7 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/* Στο iPhone η σελίδα απλώνεται κάτω από την εγκοπή (viewport-fit=cover). Στο Android το ίδιο κάνει μερικά κινητά να κόβουν το κάτω μέρος, οπότε εκεί δεν το ζητάμε. */
+(function(){var a=/Android/i.test(navigator.userAgent);if(a)document.documentElement.className+=' droid';document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(a?'':', viewport-fit=cover')+'">');})();</script>
+<noscript><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"></noscript>
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -71,8 +74,8 @@ body.land #app{
 .rb svg{width:25px;height:25px;fill:none;stroke:#4a230b;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round;filter:drop-shadow(0 1px 0 rgba(255,210,160,.35))}
 .rb:disabled{opacity:.4;filter:saturate(.4);cursor:default}
 @media (max-width:359px){.tools{gap:7px} #gear,.rb{width:40px;height:40px} .best{font-size:21px;gap:5px} .best svg{width:27px;height:22px}}
-.card.infoc{width:min(100%,430px);padding:22px 16px 18px;display:flex;flex-direction:column;max-height:calc(100vh - 44px);text-align:left}
-@supports (height:100dvh){.card.infoc{max-height:calc(100dvh - 44px)}}
+.card.infoc{width:min(100%,430px);padding:22px 16px 18px;display:flex;flex-direction:column;max-height:calc(var(--appH,100vh) - 44px);text-align:left}
+@supports (height:100dvh){.card.infoc{max-height:calc(var(--appH,100dvh) - 44px)}}
 .card.infoc>h2{text-align:center;flex:none}
 .card.infoc>.row{flex:none;margin-top:14px}
 .infol{flex:1 1 auto;min-height:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain;margin-top:8px;padding:0 6px 2px 2px}
@@ -1373,11 +1376,13 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
     // Αυτόματη ενημέρωση: έλεγχος για νέα έκδοση σε κάθε άνοιγμα/επιστροφή στην εφαρμογή και, μόλις κατέβει, επαναφόρτωση.
     window.addEventListener('load', () => {
       const sw = navigator.serviceWorker, had = !!sw.controller; let done = false;
-      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; location.reload(); } });
+      // Αν παίζεις ήδη, η νέα έκδοση δεν σε κόβει στη μέση: τη βλέπεις στο επόμενο άνοιγμα
+      let touched = false; ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { touched = true; }, { capture: true, passive: true }));
+      sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; if (!touched) location.reload(); } });
       sw.register('sw.js').then(reg => {
         const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
-        window.addEventListener('pageshow', e => { if (e.persisted) check(); });
+        window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // παγωμένη σελίδα μετά από «πίσω»: φόρτωσέ τη ξανά
       }).catch(() => {});
     });
 }

@@ -2,7 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/* Στο iPhone η σελίδα απλώνεται κάτω από την εγκοπή (viewport-fit=cover). Στο Android το ίδιο κάνει μερικά κινητά να κόβουν το κάτω μέρος, οπότε εκεί δεν το ζητάμε. */
+(function(){var a=/Android/i.test(navigator.userAgent);if(a)document.documentElement.className+=' droid';document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(a?'':', viewport-fit=cover')+'">');})();</script>
+<noscript><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"></noscript>
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -21,9 +24,9 @@
 .lex .top{width:100%;max-width:520px;flex:none}
 .info{flex:none;min-height:22px;font-weight:800;font-size:15px;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 .gw{flex:1;min-height:0;display:flex;align-items:center;justify-content:center}
-.grid{--t:min(calc((100vw - 40px - (var(--L) - 1) * 5px) / var(--L)),calc((100vh - 292px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--R) - 1) * 5px) / var(--R)),62px);
+.grid{--t:min(calc((100vw - 40px - (var(--L) - 1) * 5px) / var(--L)),calc((var(--appH,100vh) - 292px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--R) - 1) * 5px) / var(--R)),62px);
   display:grid;grid-template-columns:repeat(var(--L),var(--t));grid-auto-rows:var(--t);gap:5px}
-@supports (height:100dvh){.grid{--t:min(calc((100vw - 40px - (var(--L) - 1) * 5px) / var(--L)),calc((100dvh - 292px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--R) - 1) * 5px) / var(--R)),62px)}}
+@supports (height:100dvh){.grid{--t:min(calc((100vw - 40px - (var(--L) - 1) * 5px) / var(--L)),calc((var(--appH,100dvh) - 292px - env(safe-area-inset-top) - env(safe-area-inset-bottom) - (var(--R) - 1) * 5px) / var(--R)),62px)}}
 .tl{display:grid;place-items:center;border-radius:7px;font-weight:900;font-size:calc(var(--t) * .56);color:#fff6dc;
   background:rgba(40,16,4,.55);box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 0 0 1.5px rgba(255,214,160,.14)}
 .tl.fill{box-shadow:inset 0 2px 5px rgba(0,0,0,.5),inset 0 0 0 2px rgba(255,214,160,.6);animation:pop .12s ease-out}

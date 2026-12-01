@@ -2,7 +2,10 @@
 <html lang="el">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<script>/* Στο iPhone η σελίδα απλώνεται κάτω από την εγκοπή (viewport-fit=cover). Στο Android το ίδιο κάνει μερικά κινητά να κόβουν το κάτω μέρος, οπότε εκεί δεν το ζητάμε. */
+(function(){var a=/Android/i.test(navigator.userAgent);if(a)document.documentElement.className+=' droid';document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(a?'':', viewport-fit=cover')+'">');})();</script>
+<noscript><meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover"></noscript>
+<meta name="color-scheme" content="only light">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
@@ -23,8 +26,8 @@
   border:5px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:9px;
   background:linear-gradient(180deg,rgba(30,84,140,.62),rgba(10,44,92,.68)),var(--wdark) center/cover,#12233f;
   box-shadow:0 0 0 1px #6f3d19,0 10px 22px rgba(50,20,0,.4),inset 0 4px 10px rgba(0,0,0,.5)}
-.sea.big{width:min(calc(100vw - 28px),calc(100vh - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}
-@supports (height:100dvh){.sea.big{width:min(calc(100vw - 28px),calc(100dvh - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}}
+.sea.big{width:min(calc(100vw - 28px),calc(var(--appH,100vh) - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}
+@supports (height:100dvh){.sea.big{width:min(calc(100vw - 28px),calc(var(--appH,100dvh) - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}}
 .sea.small{width:132px;border-width:4px}
 .sea .c{position:relative;border:0;padding:0;margin:0;background:none;box-shadow:inset -1px -1px 0 rgba(4,12,30,.55),inset 1px 1px 0 rgba(170,205,255,.07)}
 .sea.aim .c:not(:disabled){cursor:crosshair}

@@ -1,0 +1,57 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<script>
+(function(){var q=location.search,a=/Android/i.test(navigator.userAgent),c=/cover=1/.test(q)?true:/cover=0/.test(q)?false:!a;window.__cover=c;document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(c?', viewport-fit=cover':'')+'">');})();
+</script>
+<meta name="robots" content="noindex, nofollow">
+<meta name="theme-color" content="#8f5532">
+<link rel="manifest" href="manifest.webmanifest">
+<title>MallouGames: έλεγχος οθόνης</title>
+<style>
+*{box-sizing:border-box}html,body{margin:0;height:100%}
+body{position:fixed;inset:0;background:#2b1a10;color:#fff;font:14px/1.35 system-ui,sans-serif;overflow:hidden}
+#top{position:absolute;top:0;left:0;right:0;height:14px;background:repeating-linear-gradient(90deg,#3ddc84 0 10px,#0a5 10px 20px)}
+#bot{position:absolute;left:0;right:0;bottom:0}
+#bot i{display:block;height:10px;font:700 9px/10px system-ui;text-align:center;color:#000}
+#box{position:absolute;inset:18px 8px 76px;overflow:auto;-webkit-overflow-scrolling:touch}
+pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.4 ui-monospace,Menlo,monospace}
+a,button{color:#ffd256;font:inherit;background:none;border:1px solid #ffd256;border-radius:8px;padding:6px 10px;margin:6px 6px 0 0;display:inline-block;text-decoration:none}
+.p{position:absolute;left:-9999px;top:0;width:1px}
+#sa{position:absolute;left:-9999px;top:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+</style>
+</head>
+<body>
+<div id="top"></div>
+<div id="box"><b>Έλεγχος οθόνης</b><br>Βγάλε ένα στιγμιότυπο αυτής της σελίδας. Κάτω πρέπει να φαίνονται 7 λωρίδες, με το κόκκινο 7 τελευταίο.<br>
+<a href="?cover=0">Χωρίς cover</a><a href="?cover=1">Με cover</a><button id="cp" type="button">Αντιγραφή</button><a href="./">Μενού</a>
+<pre id="o"></pre></div>
+<div id="bot"><i style="background:#fff">1</i><i style="background:#ffd256">2</i><i style="background:#fff">3</i><i style="background:#ffd256">4</i><i style="background:#fff">5</i><i style="background:#ffd256">6</i><i style="background:#f33;color:#fff">7 ΤΕΛΟΣ</i></div>
+<div class="p" id="vh" style="height:100vh"></div><div class="p" id="dvh" style="height:100dvh"></div><div class="p" id="svh" style="height:100svh"></div><div class="p" id="lvh" style="height:100lvh"></div><div id="sa"></div>
+<script>
+(function(){
+  var $=function(i){return document.getElementById(i)},o=$('o');
+  function h(i){return Math.round($(i).getBoundingClientRect().height*10)/10}
+  function show(){
+    var vv=window.visualViewport,cs=getComputedStyle($('sa')),b=document.body.getBoundingClientRect(),m=document.querySelector('meta[name=viewport]');
+    var dm=['fullscreen','standalone','minimal-ui','browser'].filter(function(x){return matchMedia('(display-mode: '+x+')').matches}).join(',');
+    var L=['cover: '+window.__cover+'   display-mode: '+dm+(navigator.standalone?' (iOS standalone)':''),
+      'inner: '+innerWidth+' x '+innerHeight+'   outer: '+outerWidth+' x '+outerHeight,
+      'screen: '+screen.width+' x '+screen.height+'   avail: '+screen.availWidth+' x '+screen.availHeight+'   dpr: '+devicePixelRatio,
+      'visualViewport: '+(vv?Math.round(vv.width)+' x '+Math.round(vv.height)+' top '+Math.round(vv.offsetTop)+' scale '+vv.scale:'-'),
+      'html client: '+document.documentElement.clientWidth+' x '+document.documentElement.clientHeight,
+      'fixed body: '+Math.round(b.width)+' x '+Math.round(b.height)+' top '+Math.round(b.top),
+      'vh '+h('vh')+'  dvh '+h('dvh')+'  svh '+h('svh')+'  lvh '+h('lvh'),
+      'safe-area: top '+cs.paddingTop+' right '+cs.paddingRight+' bottom '+cs.paddingBottom+' left '+cs.paddingLeft,
+      'orientation: '+(screen.orientation?screen.orientation.type:'-')+'   touch: '+navigator.maxTouchPoints,
+      'meta: '+(m?m.content:'-'),
+      'ua: '+navigator.userAgent];
+    o.textContent=L.join('\n');
+  }
+  show();['resize','orientationchange','pageshow'].forEach(function(t){addEventListener(t,show)});if(window.visualViewport)visualViewport.addEventListener('resize',show);setInterval(show,1500);
+  $('cp').addEventListener('click',function(){var t=o.textContent;if(navigator.clipboard)navigator.clipboard.writeText(t).then(function(){$('cp').textContent='Αντιγράφηκε'},function(){});});
+})();
+</script>
+</body>
+</html>
