@@ -198,9 +198,6 @@ img,video,canvas{display:block}
 /* a phone-sized screen for site footage */
 .screen{position:absolute;top:calc(var(--vh) * 7);left:50%;width:min(54vw,calc(var(--vh) * 26));aspect-ratio:560/1212;margin-left:calc(min(54vw,calc(var(--vh) * 26)) / -2);border-radius:clamp(14px,3.4vw,26px);overflow:hidden;box-shadow:0 0 0 1px rgba(239,233,220,.22),0 40px 90px rgba(0,0,0,.8);background:#0c0b0a}
 .screen video{width:100%;height:100%;object-fit:cover}
-.screen img{display:block;width:100%;height:auto}
-.live .shot--games.is-on .screen img{animation:pan 30s 1.8s ease-in-out infinite alternate}
-@keyframes pan{to{transform:translateY(-55.7%)}}
 .live .screen{transform:perspective(1100px) rotateY(-30deg) rotateX(11deg) translateY(9vh);transition:transform 2.4s .15s cubic-bezier(.2,.7,.2,1)}
 .live .shot.is-on .screen{transform:perspective(1100px) rotateY(-10deg) rotateX(3deg) translateY(0)}
 .shot--reserva .shot__shade,.shot--games .shot__shade{background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.86) 30%,rgba(0,0,0,0) 62%)}
@@ -385,7 +382,7 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
 
   <section class="shot shot--games" data-in="slit" aria-label="MallouGames">
     <div class="shot__pin">
-      <div class="screen"><img src="assets/mallougames.jpg" width="560" height="2738" alt="Το μενού του MallouGames σε κινητό: ξύλινα πλακίδια με παιχνίδια για έναν, για δύο και για παρέα." loading="lazy"></div>
+      <div class="screen"><video src="assets/mallougames.mp4" poster="assets/mallougames.jpg" muted loop playsinline preload="none" aria-label="Το MallouGames σε κινητό: κύλιση στο μενού με τα ξύλινα πλακίδια και μια παρτίδα στη «Λέξη»."></video></div>
       <div class="shot__shade"></div>
       <div class="shot__copy">
         <h2>MallouGames</h2>
