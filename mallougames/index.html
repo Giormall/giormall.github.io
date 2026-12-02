@@ -154,6 +154,7 @@ h2.sec{margin:18px 2px 10px;font-size:16px;font-weight:800;color:#ffe27a;text-sh
       <span class="tx"><b>Παλέρμο</b><small>Δολοφόνοι και πολίτες, με κρυφούς ρόλους</small></span>
     </a>
   </div>
+  <button class="btn sec" id="shareApp" type="button" style="width:100%;min-height:52px;margin-top:18px;font-size:16px">Στείλε το σε φίλο</button>
 </main>
 <div class="ov" id="diceOv" role="dialog" aria-modal="true"><div class="card">
   <div class="seg" role="group" aria-label="Από ποια παιχνίδια"><button data-g="two" type="button">Για δύο</button><button data-g="party" type="button">Για παρέα</button></div>
@@ -265,6 +266,12 @@ $('#help').addEventListener('click', () => { sfx.tap(); Hub.infoShow([
 ], 'Οδηγίες'); });
 applyMenu();
 if (location.hash === '#test') window.__m = { menu: () => JSON.parse(JSON.stringify(menu)), pool, DEF, last: () => lastPick };
+// Στέλνει το ίδιο το μενού (όχι τη σελίδα που έτυχε να είναι ανοιχτή) με ένα έτοιμο μήνυμα
+document.querySelector('#shareApp').addEventListener('click', async () => {
+  sfx.tap(); const url = new URL('./', location.href).href.split('#')[0].split('?')[0], text = 'Παιχνίδια για παρέα στο κινητό, χωρίς διαφημίσεις και χωρίς λογαριασμό. Άνοιξέ το και βάλ’ το στην αρχική οθόνη:';
+  try { if (navigator.share) { await navigator.share({ title: 'MallouGames', text, url }); return; } } catch (e) { if (e && e.name === 'AbortError') return; }
+  try { await navigator.clipboard.writeText(text + ' ' + url); Hub.toast('Το μήνυμα αντιγράφηκε. Κάνε επικόλληση όπου θέλεις.', 2600); } catch (e) { Hub.toast(url, 6000); }
+});
 Hub.registerSW();
 }
 </script>

@@ -36,9 +36,10 @@ let touched = false; ['pointerdown', 'keydown'].forEach(t => window.addEventList
 (() => {
   const t0 = Date.now(), page = (location.pathname.split('/').pop() || '').replace(/\.html$/, '') || 'index', FLAG = 'hub.heal.' + page;
   const mine = k => page === 'index' ? (k === 'hub.menu' || k === 'hub.dice') : (k === 'hub.' + page || k.startsWith('hub.' + page + '.'));
+  let booted = false; window.addEventListener('load', () => setTimeout(() => { booted = true; }, 0));   // μόνο λάθη την ώρα που στήνεται η σελίδα, όχι ό,τι τύχει αργότερα
   const heal = () => {
     try {
-      if (Date.now() - t0 > 3000 || touched) return; const n = +(sessionStorage.getItem(FLAG) || 0); if (n >= 2) return;
+      if (booted || Date.now() - t0 > 3000 || touched) return; const n = +(sessionStorage.getItem(FLAG) || 0); if (n >= 2) return;
       const keys = Object.keys(localStorage).filter(mine); if (!keys.length) return;
       keys.forEach(k => {
         let v = null; try { v = JSON.parse(localStorage.getItem(k)); } catch (e) {}
@@ -729,7 +730,8 @@ function registerSW() {
         if (!touched || !document.body.classList.contains('game')) location.reload();
       });
       sw.register('sw.js').then(reg => {
-        const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
+        if (!reg || !reg.update) return;
+            const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
 
       }).catch(() => {});

@@ -1380,6 +1380,7 @@ if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.
       let touched = false; ['pointerdown', 'keydown'].forEach(t => window.addEventListener(t, () => { touched = true; }, { capture: true, passive: true }));
       sw.addEventListener('controllerchange', () => { if (had && !done) { done = true; if (!touched) location.reload(); } });
       sw.register('sw.js').then(reg => {
+        if (!reg || !reg.update) return;
         const check = () => { if (navigator.onLine !== false) reg.update().catch(() => {}); };
         document.addEventListener('visibilitychange', () => { if (!document.hidden) check(); });
         window.addEventListener('pageshow', e => { if (e.persisted) location.reload(); });   // παγωμένη σελίδα μετά από «πίσω»: φόρτωσέ τη ξανά
