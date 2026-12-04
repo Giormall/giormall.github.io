@@ -18,7 +18,7 @@
 <meta property="og:image:height" content="630">
 <meta name="twitter:card" content="summary_large_image">
 <link rel="preload" as="font" type="font/woff2" href="assets/gfs-didot-greek-400-normal.woff2" crossorigin>
-<link rel="preload" as="image" href="assets/opening-poster.jpg">
+<link rel="preload" as="image" href="assets/opening.jpg">
 <style>
 /* Fonts: GFS Didot for titles (the classic Greek book face), Commissioner for text and subtitles */
 @font-face{font-family:"GFS Didot";src:url("assets/gfs-didot-greek-400-normal.woff2") format("woff2");font-weight:400;font-display:swap;unicode-range:U+0370-03FF,U+1F00-1FFF}
@@ -112,16 +112,16 @@ img,video,canvas{display:block}
 .ready .hint{animation:ambient 1s 3.8s ease-out backwards}
 .ready .hint::after{animation:drop 1.8s 4s ease-in-out infinite}
 .open__area{position:absolute;inset:0;container-type:size}
-.open__photo{--w:max(100cqw,177.78cqh);--h:max(100cqh,56.25cqw);position:absolute;width:var(--w);height:var(--h);left:calc((100cqw - var(--w)) * var(--px,.46));top:calc((100cqh - var(--h)) * var(--py,.5))}
-.open__zoom{position:absolute;inset:0;transform-origin:44% 44%}
+.open__photo{--w:max(100cqw,177.78cqh);--h:max(100cqh,56.25cqw);position:absolute;width:var(--w);height:var(--h);left:calc((100cqw - var(--w)) * var(--px,.92));top:calc((100cqh - var(--h)) * var(--py,.5))}
+.open__zoom{position:absolute;inset:0;transform-origin:50% 44%}
 .live .open__photo{transform:scale(1.035) translate(calc(var(--mx,0) * -1.1%),calc(var(--my,0) * -.9%))}
 .live .open__zoom{transition:transform 2s cubic-bezier(.5,0,.15,1)}
 .live .open.is-deep .open__zoom{transform:scale(2.1)}
 .live .flare{translate:calc(var(--mx,0) * -1.4cqw) calc(var(--my,0) * -1cqw)}
 .live .open__title h1,.live .open__title p{translate:calc(var(--mx,0) * .5vw) calc(var(--my,0) * .35vw)}
-.open__zoom video{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
+.open__zoom img{position:absolute;inset:0;width:100%;height:100%;object-fit:cover}
 /* Darkness in five layers. Each one has a hole for every lamp already lit; they go out one after another. */
-.dark{display:none;position:absolute;inset:-2px;background:#000;--l1:radial-gradient(ellipse 27% 96% at 5.4% 44%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);--l2:radial-gradient(ellipse 27% 96% at 34.4% 45%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);--l3:radial-gradient(ellipse 27% 96% at 46.6% 46%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);--l4:radial-gradient(ellipse 29% 96% at 69% 47%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);-webkit-mask-composite:source-in;mask-composite:intersect}
+.dark{display:none;position:absolute;inset:-2px;background:#000;--l1:radial-gradient(ellipse 27% 96% at 10.2% 50%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);--l2:radial-gradient(ellipse 27% 96% at 34.8% 50%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);--l3:radial-gradient(ellipse 27% 96% at 56.4% 50%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);--l4:radial-gradient(ellipse 29% 96% at 83.2% 50%,transparent 0%,transparent 10%,rgba(0,0,0,.55) 48%,#000 92%);-webkit-mask-composite:source-in;mask-composite:intersect}
 .live .dark{display:block}
 .dark:nth-of-type(2){-webkit-mask-image:var(--l2);mask-image:var(--l2)}
 .dark:nth-of-type(3){-webkit-mask-image:var(--l2),var(--l3);mask-image:var(--l2),var(--l3)}
@@ -140,10 +140,10 @@ img,video,canvas{display:block}
 .flare{position:absolute;left:var(--x);top:var(--y);width:22%;aspect-ratio:1;transform:translate(-50%,-50%);mix-blend-mode:screen;pointer-events:none;background:radial-gradient(circle,rgba(255,248,238,.5) 0%,rgba(255,238,214,.2) 8%,rgba(255,226,206,.07) 24%,rgba(255,226,206,0) 46%)}
 .flare::after{content:"";position:absolute;left:-55%;right:-55%;top:calc(50% - 1%);height:2%;background:radial-gradient(ellipse 50% 50% at 50% 50%,rgba(214,228,255,.4),rgba(214,228,255,0) 70%)}
 @keyframes breathe{0%,100%{scale:1}50%{scale:1.06}}
-.flare:nth-of-type(1){--x:34.4%;--y:6.2%;--d:.35s}
-.flare:nth-of-type(2){--x:46.6%;--y:7.4%;--d:.85s}
-.flare:nth-of-type(3){--x:5.4%;--y:5%;--d:1.3s}
-.flare:nth-of-type(4){--x:69%;--y:8.6%;--d:1.7s}
+.flare:nth-of-type(1){--x:34.8%;--y:34.1%;--d:.35s}
+.flare:nth-of-type(2){--x:56.4%;--y:38.0%;--d:.85s}
+.flare:nth-of-type(3){--x:10.2%;--y:30.5%;--d:1.3s}
+.flare:nth-of-type(4){--x:83.2%;--y:32.4%;--d:1.7s}
 .open__shade{position:absolute;inset:0;background:
   linear-gradient(to top,rgba(0,0,0,.9) 0%,rgba(0,0,0,.66) 20%,rgba(0,0,0,.16) 46%,rgba(0,0,0,0) 60%),
   linear-gradient(to bottom,rgba(0,0,0,.42) 0%,rgba(0,0,0,0) 20%)}
@@ -178,11 +178,14 @@ img,video,canvas{display:block}
 .shot--alexis{--fs:clamp(84px,27vw,360px)}
 .shot--reserva{--fs:clamp(74px,23vw,330px)}
 .shot--games{--fs:clamp(44px,14.4vw,190px)}
+.shot--wvms{--fs:clamp(84px,27vw,360px)}
+.shot--clip{--fs:clamp(56px,18vw,250px)}
 @media (min-aspect-ratio:1/1){
   .shot--aegis{--fs:clamp(92px,min(22vw,calc(var(--vh) * 44)),400px)}
   .shot--nhs,.shot--reels{--fs:clamp(50px,min(9.4vw,calc(var(--vh) * 20)),190px)}
   .shot--games{--fs:clamp(50px,min(8.4vw,calc(var(--vh) * 20)),170px)}
-  .shot--alexis,.shot--reserva{--fs:clamp(84px,min(17vw,calc(var(--vh) * 36)),330px)}
+  .shot--alexis,.shot--reserva,.shot--wvms{--fs:clamp(84px,min(17vw,calc(var(--vh) * 36)),330px)}
+  .shot--clip{--fs:clamp(56px,min(11vw,calc(var(--vh) * 24)),230px)}
 }
 
 /* the reels counter */
@@ -195,14 +198,16 @@ img,video,canvas{display:block}
 .screen video{width:100%;height:100%;object-fit:cover}
 .live .screen{transform:perspective(1100px) rotateY(-30deg) rotateX(11deg) translateY(9vh);transition:transform 2.4s .15s cubic-bezier(.2,.7,.2,1)}
 .live .shot.is-on .screen{transform:perspective(1100px) rotateY(-10deg) rotateX(3deg) translateY(0)}
-.shot--reserva .shot__shade,.shot--games .shot__shade{background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.86) 30%,rgba(0,0,0,0) 62%)}
+.shot--reserva .shot__shade,.shot--games .shot__shade,.shot--wvms .shot__shade,.shot--clip .shot__shade{background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.86) 30%,rgba(0,0,0,0) 62%)}
 .shot--reserva .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#1d1708 0%,#000 62%)}
 .shot--games .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#2b1507 0%,#000 62%)}
+.shot--wvms .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#0a1630 0%,#000 62%)}
+.shot--clip .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#2a0b0b 0%,#000 62%)}
 @media (min-aspect-ratio:1/1){
   .screen{left:auto;right:calc(var(--gutter) + 6vw);margin-left:0;width:min(26vw,calc(var(--vh) * 39));top:calc(var(--vh) * 8)}
-  .shot--reserva .shot__shade,.shot--games .shot__shade{background:linear-gradient(to right,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 55%)}
+  .shot--reserva .shot__shade,.shot--games .shot__shade,.shot--wvms .shot__shade,.shot--clip .shot__shade{background:linear-gradient(to right,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 55%)}
   .count{font-size:min(46vw,calc(var(--vh) * 84));top:calc(var(--vh) * 4)}
-  .shot--reserva .shot__copy,.shot--games .shot__copy{padding-right:calc(var(--gutter) + 9vw + min(26vw,calc(var(--vh) * 39)))}
+  .shot--reserva .shot__copy,.shot--games .shot__copy,.shot--wvms .shot__copy,.shot--clip .shot__copy{padding-right:calc(var(--gutter) + 9vw + min(26vw,calc(var(--vh) * 39)))}
 }
 
 /* ---------- subtitles ---------- */
@@ -253,12 +258,12 @@ html:not(.live) .open__area{inset:0 0 auto 0;height:calc(var(--vh) * 100)}
 html:not(.live) .open__shade{inset:0 0 auto 0;height:calc(var(--vh) * 100)}
 html:not(.live) .open__title{bottom:auto;top:calc(var(--vh) * 60)}
 html:not(.live) .screen{position:relative;left:auto;right:auto;top:auto;margin:calc(var(--vh) * 8) auto 0}
-html:not(.live) .shot--reserva .shot__copy,html:not(.live) .shot--games .shot__copy{padding-top:calc(var(--vh) * 5)}
-html:not(.live) .shot--reserva .shot__shade,html:not(.live) .shot--games .shot__shade{display:none}
+html:not(.live) .shot--reserva .shot__copy,html:not(.live) .shot--games .shot__copy,html:not(.live) .shot--wvms .shot__copy,html:not(.live) .shot--clip .shot__copy{padding-top:calc(var(--vh) * 5)}
+html:not(.live) .shot--reserva .shot__shade,html:not(.live) .shot--games .shot__shade,html:not(.live) .shot--wvms .shot__shade,html:not(.live) .shot--clip .shot__shade{display:none}
 html:not(.live) .count{opacity:.92}
 html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
 @media (max-height:480px){
-  .shot--aegis,.shot--nhs,.shot--reels,.shot--alexis,.shot--reserva,.shot--games{--fs:clamp(34px,calc(var(--vh) * 19),84px)}
+  .shot--aegis,.shot--nhs,.shot--reels,.shot--alexis,.shot--reserva,.shot--games,.shot--wvms,.shot--clip{--fs:clamp(34px,calc(var(--vh) * 19),84px)}
   .shot__copy .what{font-size:15px;margin-top:8px;max-width:44em}
   .shot__copy .with,.shot__copy .go{margin-top:.4em;font-size:13px}
   .laurels{font-size:15px;margin-top:6px}
@@ -282,7 +287,7 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
       <div class="open__area">
         <div class="open__photo">
           <div class="open__zoom">
-            <video src="assets/opening.mp4" poster="assets/opening-poster.jpg" muted loop playsinline preload="auto" aria-label="Το περίπτερο της North Hellas Security στη Serrexpo 2026, νύχτα, με ομίχλη να περνάει πάνω από το γρασίδι."></video>
+            <img src="assets/opening.jpg" alt="Ο Γιώργος Μαλλούσης μπροστά στο περίπτερο της North Hellas Security στη Serrexpo 2026, νύχτα." decoding="async" fetchpriority="high">
             <div class="dark"></div><div class="dark"></div><div class="dark"></div><div class="dark"></div><div class="dark"></div>
             <span class="flare"></span><span class="flare"></span><span class="flare"></span><span class="flare"></span>
           </div>
@@ -355,6 +360,32 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
     </div>
   </section>
 
+  <section class="shot shot--wvms" data-in="iris" style="--ox:50%;--oy:38%" aria-label="WVMS">
+    <div class="shot__pin">
+      <div class="screen"><video src="assets/wvms.mp4" poster="assets/wvms.jpg" muted loop playsinline preload="none" aria-label="Το WVMS σε κινητό, με δοκιμαστικά δεδομένα: αρχική, λίστα με serial numbers, προσφορές και ραντεβού."></video></div>
+      <div class="shot__shade"></div>
+      <div class="shot__copy">
+        <h2>WVMS</h2>
+        <p class="what">Η εφαρμογή που τρέχει την αποθήκη και τα συνεργεία μιας εταιρείας που πουλάει και εγκαθιστά εξοπλισμό. Κάθε κομμάτι παρακολουθείται με το serial number του, από την αποθήκη ως τον πελάτη. Προσφορές, ραντεβού, σκανάρισμα barcode με την κάμερα του κινητού, και δουλεύει και χωρίς σήμα.</p>
+        <p class="with">FastAPI, React, PostgreSQL. Σε καθημερινή χρήση. Τα δεδομένα στο βίντεο είναι δοκιμαστικά.</p>
+      </div>
+      <p class="sub" lang="en"><span>The app that runs the warehouse and the field teams of a company that sells and installs equipment.</span><span>Every unit is tracked by its serial number, from the shelf to the customer.</span><span>Quotes, visits, barcode scanning with the phone camera, and it keeps working without signal.</span><span>In daily use. The data in the video is made up.</span></p>
+    </div>
+  </section>
+
+  <section class="shot shot--clip" data-in="slit" aria-label="ClipBot">
+    <div class="shot__pin">
+      <div class="screen"><video src="assets/clipbot.mp4" poster="assets/clipbot.jpg" muted loop playsinline preload="none" aria-label="Το ClipBot σε κινητό, με δοκιμαστικά δεδομένα: τα clips για έλεγχο, ένα clip ανοιχτό για έγκριση και τα βήματα της επεξεργασίας."></video></div>
+      <div class="shot__shade"></div>
+      <div class="shot__copy">
+        <h2>ClipBot</h2>
+        <p class="what">Βλέπει ένα stream, βρίσκει τις καλύτερες στιγμές και τις κόβει σε κάθετα clips με υπότιτλους. Τα ελέγχω και τα εγκρίνω από το κινητό, και τίποτα δεν ανεβαίνει χωρίς να το πω εγώ.</p>
+        <p class="with">Python, ffmpeg, Whisper, τοπικό AI. Τα clips στο βίντεο είναι δοκιμαστικά.</p>
+      </div>
+      <p class="sub" lang="en"><span>It watches a stream, finds the best moments and cuts them into vertical clips with captions.</span><span>I review and approve them from my phone, and nothing goes up without my say.</span><span>The clips in the video are test clips.</span></p>
+    </div>
+  </section>
+
   <section class="shot shot--reserva" data-in="iris" style="--ox:50%;--oy:38%" aria-label="Reserva">
     <div class="shot__pin">
       <div class="screen"><video src="assets/reserva.mp4" poster="assets/reserva.jpg" muted loop playsinline preload="none" aria-label="Κύλιση στην αρχική σελίδα του reserva.gr σε κινητό."></video></div>
@@ -405,7 +436,10 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
         <dd>JavaScript</dd>
         <dd>PHP</dd>
         <dd>HTML και CSS</dd>
+        <dd>FastAPI</dd>
+        <dd>React</dd>
         <dd>Django</dd>
+        <dd>PostgreSQL</dd>
         <dd>SQLite</dd>
         <dd>Claude API</dd>
         <dd>ffmpeg</dd>
@@ -455,7 +489,7 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
         return { step: parseInt(g.getAttribute('data-step') || '0', 10), cues: Array.prototype.slice.call(g.querySelectorAll('span')).map(function (x) { return x.textContent; }) };
       }), pauseTimer: 0 };
   });
-  // a step is one swipe: the opening has two (the title, then the statement), every other scene has one
+  // a step is one swipe: one per scene
   var steps = [];
   shots.forEach(function (s) { s.first = steps.length; for (var k = 0; k < s.n; k++) steps.push({ shot: s, k: k }); });
   var active = -1, ticking = false, cueTimer = 0, countTimer = 0, voiceOn = false, reel = null;
@@ -464,16 +498,15 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
   root.classList.add(calm ? 'calm' : 'live');
 
   // The lamps come on only when someone is actually looking: the page has to be on screen
-  // (not loading in a background tab or a hidden panel) and the opening clip has to have arrived.
-  // If the clip is slow, they start three seconds after the page is first seen.
-  var photo = document.querySelector('.open__zoom video');
-  var lit = false, loaded = photo.readyState >= 2, inView = !('IntersectionObserver' in window), seenAt = 0;
+  // (not loading in a background tab or a hidden panel) and the opening photo has to have arrived.
+  // If the photo is slow, they start three seconds after the page is first seen.
+  var photo = document.querySelector('.open__zoom img');
+  var lit = false, loaded = photo.complete && photo.naturalWidth > 0, inView = !('IntersectionObserver' in window), seenAt = 0;
   function light() {
     if (lit || !seenAt) return;
     if (!loaded && performance.now() - seenAt < 3000) return;
     lit = true;
     root.classList.add('ready');
-    var pr = photo.play(); if (pr && pr.catch) pr.catch(function () {});
   }
   function seen() {
     if (seenAt || document.visibilityState !== 'visible' || !inView) return;
@@ -484,7 +517,7 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
   function relight() { lit = false; root.classList.remove('ready'); void root.offsetWidth; setTimeout(light, 450); }
   if (calm) { lit = true; root.classList.add('ready'); }
   else {
-    photo.addEventListener('loadeddata', function () { loaded = true; light(); });
+    photo.addEventListener('load', function () { loaded = true; light(); });
     photo.addEventListener('error', function () { loaded = true; light(); });
     document.addEventListener('visibilitychange', seen);
     if ('IntersectionObserver' in window) new IntersectionObserver(function (es) { inView = es[es.length - 1].isIntersecting; seen(); }).observe(document.body);
