@@ -9,7 +9,7 @@
 <title>Σήματα Β</title>
 <style>@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-condensed-greek-600-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/fira-sans-condensed-greek-800-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/fira-sans-condensed-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fira-sans-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fira-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="app-icon-180.png?v=3">
+<link rel="apple-touch-icon" href="app-icon-180.png?v=4">
 <meta name="apple-mobile-web-app-title" content="Σήματα Β">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -92,6 +92,11 @@ main{padding-block:18px calc(110px + env(safe-area-inset-bottom,0px))}
 
 <style>
 .qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
+.star{display:grid;place-items:center;color:var(--mut);padding:0}
+.star svg{width:22px;height:22px}.star path{fill:none;stroke:currentColor;stroke-width:1.8;stroke-linejoin:round}
+.star[aria-pressed=true]{color:var(--amb)}.star[aria-pressed=true] path{fill:currentColor}
+.star.mini{border:0;background:none;width:38px;height:38px;margin:-9px -8px -9px auto;flex:none}
+.rv .who,.bq .who{display:flex;align-items:center;gap:6px}
 .qhead .t{flex:1;font-size:14px;color:var(--mut)}
 .x{border:1px solid var(--rule);background:transparent;width:44px;height:44px;font-size:20px;flex:none}
 .prog{height:4px;background:var(--line);overflow:hidden;margin-bottom:14px}
@@ -536,10 +541,17 @@ try { const raw = localStorage.getItem(KEY); if (raw) ST = Object.assign(ST, JSO
 const hot = window.claude && window.claude.hot;
 if (hot && hot.data && hot.data.s) ST = hot.data;
 if (hot && hot.snapshot) try { hot.snapshot(() => ST); } catch (e) {}
+if (!ST.st || typeof ST.st !== "object" || Array.isArray(ST.st)) ST.st = {};
 const save = () => { try { localStorage.setItem(KEY, JSON.stringify(ST)); } catch (e) {} };
 function mark(id, ok) { const r = ST.s[id] || [0, 0, 0]; r[0]++; if (ok) r[1]++; r[2] = ok ? 1 : 0; ST.s[id] = r; save(); }
 const done = id => ST.s[id] && ST.s[id][2] === 1;
 const wrongIds = () => ALL.filter(q => ST.s[q.id] && ST.s[q.id][2] === 0).map(q => q.id);
+/* stars: questions you mark to come back to */
+const starred = id => !!ST.st[id];
+const starIds = () => ALL.filter(q => ST.st[q.id]).map(q => q.id);
+const STAR_SVG = '<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2.8l2.8 5.9 6.4.8-4.7 4.4 1.2 6.4L12 17.2l-5.7 3.1 1.2-6.4-4.7-4.4 6.4-.8z"/></svg>';
+const starBtn = (id, mini) => `<button class="${mini ? "star mini" : "x star"}" data-star="${esc(id)}" aria-pressed="${starred(id)}" aria-label="Αστεράκι: κράτα την ερώτηση για επανάληψη">${STAR_SVG}</button>`;
+function bindStars(root) { root.querySelectorAll("[data-star]").forEach(b => b.onclick = e => { e.stopPropagation(); const id = b.dataset.star; if (ST.st[id]) delete ST.st[id]; else ST.st[id] = Date.now(); save(); root.querySelectorAll("[data-star]").forEach(x => { if (x.dataset.star === id) x.setAttribute("aria-pressed", starred(id)); }); }); }
 
 const app = document.getElementById("app");
 let timerH = null;
@@ -550,7 +562,7 @@ function stopTimer() { if (timerH) { clearInterval(timerH); timerH = null; } }
 /* ---------- home ---------- */
 function home() {
   stopTimer(); setNav("home"); dock(null);
-  const answered = ALL.filter(q => ST.s[q.id]).length, ok = ALL.filter(q => done(q.id)).length, wr = wrongIds().length;
+  const answered = ALL.filter(q => ST.s[q.id]).length, ok = ALL.filter(q => done(q.id)).length, wr = wrongIds().length, sn = starIds().length;
   const last = ST.ex.slice(-3).reverse();
   app.innerHTML = `
   <section class="hero"><div><h2>Προσομοίωση εξέτασης</h2><p>30 τυχαίες ερωτήσεις, 35 λεπτά. Περνάς με 29 σωστές.</p>
@@ -564,6 +576,7 @@ function home() {
   <div class="row"><button class="lead-btn" id="go-rules">Διάβασε πρώτα τους κανόνες σε μία σελίδα</button></div>
   <div class="row">
    <button class="ghost" id="go-wrong" ${wr ? "" : "disabled"}>Τα λάθη μου (${wr})</button>
+   <button class="ghost" id="go-star" ${sn ? "" : "disabled"}>Με αστεράκι (${sn})</button>
    <button class="ghost" id="go-new">Μόνο όσες δεν έχω δει (${ALL.length - answered})</button>
    <button class="ghost" id="go-mix">Γρήγορο δεκάρι</button>
   </div>
@@ -575,6 +588,7 @@ function home() {
   app.querySelector("#go-exam").onclick = exam;
   app.querySelector("#go-rules").onclick = rules;
   app.querySelector("#go-wrong").onclick = () => practice("Τα λάθη μου", shuf(wrongIds()));
+  app.querySelector("#go-star").onclick = () => practice("Με αστεράκι", shuf(starIds()));
   app.querySelector("#go-new").onclick = () => practice("Όσες δεν έχεις δει", shuf(ALL.filter(q => !ST.s[q.id]).map(q => q.id)).slice(0, 40));
   app.querySelector("#go-mix").onclick = () => practice("Γρήγορο δεκάρι", shuf(ALL.map(q => q.id)).slice(0, 10));
   app.querySelectorAll(".ch").forEach(b => b.onclick = () => chapter(b.dataset.ch));
@@ -583,11 +597,11 @@ function home() {
 }
 function askReset() {
   const s = document.createElement("div"); s.className = "sheet";
-  s.innerHTML = '<div><h3>Μηδενισμός προόδου;</h3><p>Θα σβηστούν όλες οι απαντήσεις και τα αποτελέσματα προσομοιώσεων από αυτή τη συσκευή.</p><div class="row"><button class="ghost" id="no">Άκυρο</button><button class="big" id="yes">Μηδενισμός</button></div></div>';
+  s.innerHTML = '<div><h3>Μηδενισμός προόδου;</h3><p>Θα σβηστούν όλες οι απαντήσεις και τα αποτελέσματα προσομοιώσεων από αυτή τη συσκευή. Τα αστεράκια μένουν.</p><div class="row"><button class="ghost" id="no">Άκυρο</button><button class="big" id="yes">Μηδενισμός</button></div></div>';
   document.body.appendChild(s);
   s.querySelector("#no").onclick = () => s.remove();
   s.onclick = e => { if (e.target === s) s.remove(); };
-  s.querySelector("#yes").onclick = () => { ST = {s: {}, ex: []}; save(); s.remove(); home(); };
+  s.querySelector("#yes").onclick = () => { ST = {s: {}, ex: [], st: ST.st}; save(); s.remove(); home(); };
 }
 function chapter(k) {
   const ids = ALL.filter(q => q.c === k).map(q => q.id);
@@ -606,10 +620,11 @@ function practice(title, ids) {
   const show = () => {
     cur = build(BYID[ids[i]]); answered = false;
     const again = wrong.has(cur.id);
-    app.innerHTML = `<div class="qhead"><button class="x" id="close" aria-label="Κλείσιμο">✕</button><div class="t">${esc(title)} · ${i + 1} από ${ids.length} · σωστές ${right}</div></div>
+    app.innerHTML = `<div class="qhead"><button class="x" id="close" aria-label="Κλείσιμο">✕</button><div class="t">${esc(title)} · ${i + 1} από ${ids.length} · σωστές ${right}</div>${starBtn(cur.id)}</div>
     <div class="prog"><i style="width:${(100 * i / ids.length).toFixed(1)}%"></i></div>
     <div class="card">${again ? `<p class="again-tag">Ξανά: αυτή την είχες λάθος</p>` : ""}${qHtml(cur)}<div id="fb"></div></div>`;
     app.querySelector("#close").onclick = home;
+    bindStars(app);
     app.querySelectorAll(".op").forEach(b => b.onclick = () => pick(+b.dataset.i));
     dock('<button class="ghost" id="skip">Παράλειψη</button>');
     document.getElementById("skip").onclick = next;
@@ -661,10 +676,11 @@ function exam() {
   const fmt = ms => { const s = Math.max(0, Math.round(ms / 1000)); return Math.floor(s / 60) + ":" + String(s % 60).padStart(2, "0"); };
   const show = () => {
     const c = qs[i];
-    app.innerHTML = `<div class="qhead"><button class="x" id="close" aria-label="Κλείσιμο">✕</button><div class="t">Προσομοίωση · ${i + 1} από 30${ans.filter(a => a < 0).length ? " · κενές " + ans.filter(a => a < 0).length : ""}</div><span class="timer" id="tm">${fmt(end - Date.now())}</span></div>
+    app.innerHTML = `<div class="qhead"><button class="x" id="close" aria-label="Κλείσιμο">✕</button><div class="t">Προσομοίωση · ${i + 1} από 30${ans.filter(a => a < 0).length ? " · κενές " + ans.filter(a => a < 0).length : ""}</div><span class="timer" id="tm">${fmt(end - Date.now())}</span>${starBtn(c.id)}</div>
     <div class="dots">${qs.map((_, j) => `<button class="${ans[j] >= 0 ? "a" : ""}${j === i ? " cur" : ""}" data-j="${j}" aria-label="Ερώτηση ${j + 1}">${j + 1}</button>`).join("")}</div>
     <div class="card">${qHtml(c, ans[i])}</div>`;
     app.querySelector("#close").onclick = () => confirmLeave();
+    bindStars(app);
     app.querySelectorAll(".dots button").forEach(b => b.onclick = () => { i = +b.dataset.j; show(); });
     app.querySelectorAll(".op").forEach(b => b.onclick = () => { ans[i] = +b.dataset.i; if (i < 29) { i++; } show(); });
     dock(`<button class="ghost" id="prev" ${i ? "" : "disabled"}>Προηγούμενη</button><button class="big" id="fin">Παράδοση</button>`);
@@ -686,10 +702,11 @@ function exam() {
     app.innerHTML = `<div class="res ${sc >= 29 ? "pass" : "fail"}"><b>${sc}/30</b><p>${sc >= 29 ? "Θα περνούσες" : "Θα κοβόσουν: χρειάζονται 29 σωστές"}</p></div>
     <div class="row"><button class="ghost" id="back">Αρχική</button><button class="big" id="again">Νέα προσομοίωση</button></div>
     ${wrong.length ? `<h2 class="sec">Τα λάθη (${wrong.length})</h2>` : ""}
-    ${wrong.map(([c, a]) => { const sh = o => c.kind === "img" ? o.code + ": " + SIGN[o.code].n : o.txt; return `<div class="rv">${c.sign ? `<img src="${img(c.sign)}" alt="">` : ""}<div class="who">${esc(CHN[c.c])}</div><p><b>${esc(c.q)}</b></p>
+    ${wrong.map(([c, a]) => { const sh = o => c.kind === "img" ? o.code + ": " + SIGN[o.code].n : o.txt; return `<div class="rv">${c.sign ? `<img src="${img(c.sign)}" alt="">` : ""}<div class="who">${esc(CHN[c.c])}${starBtn(c.id, true)}</div><p><b>${esc(c.q)}</b></p>
       <p class="y">Εσύ: ${a >= 0 ? esc(sh(c.ops[a])) : "χωρίς απάντηση"}</p><p class="r">Σωστό: ${esc(sh(c.ops[c.ans]))}</p><p>${esc(c.e)}</p></div>`; }).join("")}`;
     app.querySelector("#back").onclick = home;
     app.querySelector("#again").onclick = exam;
+    bindStars(app);
     window.scrollTo(0, 0);
   };
   timerH = setInterval(() => { const t = document.getElementById("tm"); const l = end - Date.now(); if (t) { t.textContent = fmt(l); t.classList.toggle("low", l < 5 * 60000); } if (l <= 0) finish(); }, 1000);
@@ -724,14 +741,16 @@ let bCh = "*", bQ = "";
 function bank() {
   stopTimer(); setNav("bank"); dock(null);
   app.innerHTML = `<div class="tools"><input class="search" id="bq" type="search" placeholder="Αναζήτηση σε ερωτήσεις και απαντήσεις" value="${esc(bQ)}" autocomplete="off"></div>
-  <div class="chips"><button class="chip" data-k="*" aria-pressed="${bCh === "*"}">Όλα</button>${CH.map(([k, n]) => `<button class="chip" data-k="${k}" aria-pressed="${bCh === k}">${n}</button>`).join("")}</div>
+  <div class="chips"><button class="chip" data-k="*" aria-pressed="${bCh === "*"}">Όλα</button><button class="chip" data-k="star" aria-pressed="${bCh === "star"}">Με αστεράκι</button>${CH.map(([k, n]) => `<button class="chip" data-k="${k}" aria-pressed="${bCh === k}">${n}</button>`).join("")}</div>
   <p class="cnt" id="bc"></p><div id="bl"></div>`;
   const draw = () => {
     const q = bQ.trim().toLowerCase();
-    const list = HQ.filter(x => (bCh === "*" || x.c === bCh) && (!q || (x.q + " " + x.a.join(" ") + " " + x.e).toLowerCase().includes(q)));
-    app.querySelector("#bc").textContent = list.length + " ερωτήσεις με τη σωστή απάντηση" + (bCh === "*" || bCh === "signs" ? ". Οι " + D.signs.length + " πινακίδες είναι στην καρτέλα Πινακίδες." : "");
-    app.querySelector("#bl").innerHTML = list.map(x => `<div class="bq">${x.s ? `<img src="${img(x.s)}" alt="" loading="lazy">` : ""}<div class="who">${esc(CHN[x.c])}${ST.s[x.id] ? (done(x.id) ? " · σωστή" : " · λάθος την τελευταία φορά") : ""}</div><p>${esc(x.q)}</p><div class="r">${esc(x.a[0])}</div>
+    const list = HQ.filter(x => (bCh === "*" || (bCh === "star" ? starred(x.id) : x.c === bCh)) && (!q || (x.q + " " + x.a.join(" ") + " " + x.e).toLowerCase().includes(q)));
+    const ss = bCh === "star" ? starIds().filter(id => BYID[id] && !HQ.includes(BYID[id])).length : 0;
+    app.querySelector("#bc").textContent = (list.length === 1 ? "1 ερώτηση" : list.length + " ερωτήσεις") + " με τη σωστή απάντηση" + (bCh === "*" || bCh === "signs" ? ". Οι " + D.signs.length + " πινακίδες είναι στην καρτέλα Πινακίδες." : "") + (ss ? ". Έχεις και " + (ss === 1 ? "1 ερώτηση πινακίδας" : ss + " ερωτήσεις πινακίδων") + " με αστεράκι: τις βρίσκεις στο «Με αστεράκι» στην αρχική." : "");
+    app.querySelector("#bl").innerHTML = list.map(x => `<div class="bq">${x.s ? `<img src="${img(x.s)}" alt="" loading="lazy">` : ""}<div class="who">${esc(CHN[x.c])}${ST.s[x.id] ? (done(x.id) ? " · σωστή" : " · λάθος την τελευταία φορά") : ""}${starBtn(x.id, true)}</div><p>${esc(x.q)}</p><div class="r">${esc(x.a[0])}</div>
       <details><summary>Εξήγηση και λάθος επιλογές</summary><p>${esc(x.e)}</p><ul>${x.a.slice(1).map(w => "<li>" + esc(w) + "</li>").join("")}</ul></details></div>`).join("");
+    bindStars(app.querySelector("#bl"));
   };
   app.querySelector("#bq").oninput = e => { bQ = e.target.value; draw(); };
   app.querySelectorAll(".chip").forEach(b => b.onclick = () => { bCh = b.dataset.k; app.querySelectorAll(".chip").forEach(x => x.setAttribute("aria-pressed", x === b)); draw(); });
