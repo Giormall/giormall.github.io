@@ -1,7 +1,7 @@
 // Σήματα Β: κρατά την εφαρμογή στο κινητό για να ανοίγει και χωρίς ίντερνετ.
 // Ανοίγει αμέσως από την cache και, αν υπάρχει ίντερνετ, φέρνει στο παρασκήνιο τη νεότερη έκδοση
 // (φαίνεται στο επόμενο άνοιγμα). Σε κάθε αλλαγή αρχείων ανέβασε το CACHE.
-const CACHE = 'simata-1';
+const CACHE = 'simata-2';
 const ASSETS = ["./", "manifest.webmanifest", "app-icon-180.png", "app-icon-192.png", "app-icon-512.png", "fonts/fira-sans-condensed-greek-600-normal.woff2", "fonts/fira-sans-condensed-latin-600-normal.woff2", "fonts/fira-sans-condensed-greek-800-normal.woff2", "fonts/fira-sans-condensed-latin-800-normal.woff2", "fonts/fira-sans-greek-400-normal.woff2", "fonts/fira-sans-latin-400-normal.woff2", "fonts/fira-sans-greek-500-normal.woff2", "fonts/fira-sans-latin-500-normal.woff2", "fonts/fira-sans-greek-700-normal.woff2", "fonts/fira-sans-latin-700-normal.woff2"];
 
 // Το Safari δεν δέχεται redirected responses σε navigation, οπότε τα "καθαρίζουμε".
@@ -38,6 +38,26 @@ self.addEventListener('fetch', e => {
   if (!url.pathname.startsWith(scope)) return;
   const path = url.pathname === scope + 'index.html' ? scope : url.pathname;
   const key = url.origin + path;
+  // Η σελίδα της εφαρμογής: πρώτα το δίκτυο (για να έρχεται πάντα η νεότερη έκδοση),
+  // και αν δεν υπάρχει ίντερνετ ή αργεί πάνω από 3,5 δευτερόλεπτα, από την cache.
+  if (req.mode === 'navigate' || path === scope) {
+    e.respondWith((async () => {
+      const c = await caches.open(CACHE);
+      const net = fetch(url.href, { cache: 'no-cache', credentials: 'same-origin' }).then(async res => {
+        if (!res || !res.ok) return null;
+        const fresh = await clean(res);
+        await c.put(scope, fresh.clone());
+        return fresh;
+      }).catch(() => null);
+      e.waitUntil(net);
+      const slow = new Promise(r => setTimeout(() => r(null), 3500));
+      const res = await Promise.race([net, slow]);
+      if (res) return res;
+      const cached = await c.match(scope) || await c.match(url.origin + scope);
+      return cached || (await net) || new Response('Offline', { status: 503 });
+    })());
+    return;
+  }
   e.respondWith((async () => {
     const c = await caches.open(CACHE);
     const cached = await c.match(key);
