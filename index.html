@@ -178,12 +178,14 @@ img,video,canvas{display:block}
 .shot--alexis{--fs:clamp(84px,27vw,360px)}
 .shot--reserva{--fs:clamp(74px,23vw,330px)}
 .shot--games{--fs:clamp(44px,14.4vw,190px)}
+.shot--simata{--fs:clamp(50px,17vw,240px)}
 .shot--wvms{--fs:clamp(84px,27vw,360px)}
 .shot--clip{--fs:clamp(56px,18vw,250px)}
 @media (min-aspect-ratio:1/1){
   .shot--aegis{--fs:clamp(92px,min(22vw,calc(var(--vh) * 44)),400px)}
   .shot--nhs,.shot--reels{--fs:clamp(50px,min(9.4vw,calc(var(--vh) * 20)),190px)}
   .shot--games{--fs:clamp(50px,min(8.4vw,calc(var(--vh) * 20)),170px)}
+  .shot--simata{--fs:clamp(60px,min(11.5vw,calc(var(--vh) * 25)),230px)}
   .shot--alexis,.shot--reserva,.shot--wvms{--fs:clamp(84px,min(17vw,calc(var(--vh) * 36)),330px)}
   .shot--clip{--fs:clamp(56px,min(11vw,calc(var(--vh) * 24)),230px)}
 }
@@ -198,16 +200,17 @@ img,video,canvas{display:block}
 .screen video{width:100%;height:100%;object-fit:cover}
 .live .screen{transform:perspective(1100px) rotateY(-30deg) rotateX(11deg) translateY(9vh);transition:transform 2.4s .15s cubic-bezier(.2,.7,.2,1)}
 .live .shot.is-on .screen{transform:perspective(1100px) rotateY(-10deg) rotateX(3deg) translateY(0)}
-.shot--reserva .shot__shade,.shot--games .shot__shade,.shot--wvms .shot__shade,.shot--clip .shot__shade{background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.86) 30%,rgba(0,0,0,0) 62%)}
+.shot--reserva .shot__shade,.shot--games .shot__shade,.shot--simata .shot__shade,.shot--wvms .shot__shade,.shot--clip .shot__shade{background:linear-gradient(to top,rgba(0,0,0,.96) 0%,rgba(0,0,0,.86) 30%,rgba(0,0,0,0) 62%)}
 .shot--reserva .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#1d1708 0%,#000 62%)}
 .shot--games .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#2b1507 0%,#000 62%)}
+.shot--simata .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#16181c 0%,#000 62%)}
 .shot--wvms .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#0a1630 0%,#000 62%)}
 .shot--clip .shot__pin{background:radial-gradient(120% 80% at 50% 20%,#2a0b0b 0%,#000 62%)}
 @media (min-aspect-ratio:1/1){
   .screen{left:auto;right:calc(var(--gutter) + 6vw);margin-left:0;width:min(26vw,calc(var(--vh) * 39));top:calc(var(--vh) * 8)}
-  .shot--reserva .shot__shade,.shot--games .shot__shade,.shot--wvms .shot__shade,.shot--clip .shot__shade{background:linear-gradient(to right,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 55%)}
+  .shot--reserva .shot__shade,.shot--games .shot__shade,.shot--simata .shot__shade,.shot--wvms .shot__shade,.shot--clip .shot__shade{background:linear-gradient(to right,rgba(0,0,0,.7) 0%,rgba(0,0,0,0) 55%)}
   .count{font-size:min(46vw,calc(var(--vh) * 84));top:calc(var(--vh) * 4)}
-  .shot--reserva .shot__copy,.shot--games .shot__copy,.shot--wvms .shot__copy,.shot--clip .shot__copy{padding-right:calc(var(--gutter) + 9vw + min(26vw,calc(var(--vh) * 39)))}
+  .shot--reserva .shot__copy,.shot--games .shot__copy,.shot--simata .shot__copy,.shot--wvms .shot__copy,.shot--clip .shot__copy{padding-right:calc(var(--gutter) + 9vw + min(26vw,calc(var(--vh) * 39)))}
 }
 
 /* ---------- subtitles ---------- */
@@ -258,12 +261,12 @@ html:not(.live) .open__area{inset:0 0 auto 0;height:calc(var(--vh) * 100)}
 html:not(.live) .open__shade{inset:0 0 auto 0;height:calc(var(--vh) * 100)}
 html:not(.live) .open__title{bottom:auto;top:calc(var(--vh) * 60)}
 html:not(.live) .screen{position:relative;left:auto;right:auto;top:auto;margin:calc(var(--vh) * 8) auto 0}
-html:not(.live) .shot--reserva .shot__copy,html:not(.live) .shot--games .shot__copy,html:not(.live) .shot--wvms .shot__copy,html:not(.live) .shot--clip .shot__copy{padding-top:calc(var(--vh) * 5)}
-html:not(.live) .shot--reserva .shot__shade,html:not(.live) .shot--games .shot__shade,html:not(.live) .shot--wvms .shot__shade,html:not(.live) .shot--clip .shot__shade{display:none}
+html:not(.live) .shot--reserva .shot__copy,html:not(.live) .shot--games .shot__copy,html:not(.live) .shot--simata .shot__copy,html:not(.live) .shot--wvms .shot__copy,html:not(.live) .shot--clip .shot__copy{padding-top:calc(var(--vh) * 5)}
+html:not(.live) .shot--reserva .shot__shade,html:not(.live) .shot--games .shot__shade,html:not(.live) .shot--simata .shot__shade,html:not(.live) .shot--wvms .shot__shade,html:not(.live) .shot--clip .shot__shade{display:none}
 html:not(.live) .count{opacity:.92}
 html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
 @media (max-height:480px){
-  .shot--aegis,.shot--nhs,.shot--reels,.shot--alexis,.shot--reserva,.shot--games,.shot--wvms,.shot--clip{--fs:clamp(34px,calc(var(--vh) * 19),84px)}
+  .shot--aegis,.shot--nhs,.shot--reels,.shot--alexis,.shot--reserva,.shot--games,.shot--simata,.shot--wvms,.shot--clip{--fs:clamp(34px,calc(var(--vh) * 19),84px)}
   .shot__copy .what{font-size:15px;margin-top:8px;max-width:44em}
   .shot__copy .with,.shot__copy .go{margin-top:.4em;font-size:13px}
   .laurels{font-size:15px;margin-top:6px}
@@ -409,6 +412,19 @@ html:not(.live).subs-on .sub{padding:0 var(--gutter) 28px;position:relative}
         <p class="go"><a href="mallougames/">Παίξε στο MallouGames</a></p>
       </div>
       <p class="sub" lang="en"><span>Games for the phone. No ads, no account.</span><span>More than fifteen of them in one app that sits on the home screen and works offline.</span><span>From block puzzles and battleships to party games for a whole table.</span></p>
+    </div>
+  </section>
+
+  <section class="shot shot--simata" data-in="iris" style="--ox:50%;--oy:38%" aria-label="Σήματα Β">
+    <div class="shot__pin">
+      <div class="screen"><video src="assets/simata.mp4" poster="assets/simata.jpg" muted loop playsinline preload="none" aria-label="Τα Σήματα Β σε κινητό: η αρχική, ο κατάλογος με τις πινακίδες, δύο ερωτήσεις με πινακίδα, οι κανόνες και η προσομοίωση εξέτασης."></video></div>
+      <div class="shot__shade"></div>
+      <div class="shot__copy">
+        <h2>Σήματα&nbsp;Β</h2>
+        <p class="what">Η εφαρμογή με την οποία διαβάζω τη θεωρία για το δίπλωμα αυτοκινήτου, με τον νέο ΚΟΚ. Πάνω από 700 ερωτήσεις, όλες οι πινακίδες με την εικόνα τους, προσομοίωση εξέτασης με χρονόμετρο και οι κανόνες σε μία σελίδα. Μπαίνει στην αρχική οθόνη και δουλεύει και χωρίς ίντερνετ.</p>
+        <p class="go"><a href="simata/">Κάνε ένα τεστ στα Σήματα Β</a></p>
+      </div>
+      <p class="sub" lang="en"><span>The app I study with for the car driving theory test, under Greece's new traffic code.</span><span>Over 700 questions, every road sign with its picture, a timed mock exam and the rules on one page.</span><span>It sits on the home screen and works offline.</span></p>
     </div>
   </section>
 
