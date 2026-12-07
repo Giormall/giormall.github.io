@@ -9,7 +9,7 @@
 <title>Σήματα Β</title>
 <style>@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-condensed-greek-600-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/fira-sans-condensed-greek-800-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/fira-sans-condensed-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fira-sans-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fira-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="app-icon-180.png?v=5">
+<link rel="apple-touch-icon" href="app-icon-180.png?v=6">
 <meta name="apple-mobile-web-app-title" content="Σήματα Β">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -119,6 +119,7 @@ main{padding-block:18px calc(110px + env(safe-area-inset-bottom,0px))}
 .fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
 .fb b{display:block;font-size:16px;margin-bottom:3px}
 .fb .requeue{display:block;margin-top:8px;font-weight:600}
+.pic{margin:0 0 14px}.pic img{display:block;width:100%;max-width:440px;height:auto;margin:0 auto;border:1px solid var(--line)}
 .card.flash{display:flex;flex-direction:column;align-items:center;gap:14px;width:100%;min-height:52vh;justify-content:center;text-align:center;font:inherit;color:inherit;cursor:pointer}
 .flash img{width:min(240px,62vw);height:min(220px,56vw);object-fit:contain}
 .flash .hint{color:var(--mut);font-size:15px;max-width:22em}
@@ -509,7 +510,98 @@ const hashId = s => { let h = 5381; for (const ch of s) h = (h * 33 + ch.codePoi
 const HQ = D.questions.map(q => ({id: hashId(q.q), c: q.c, q: q.q, a: q.a, e: q.e, s: q.s || null}));
 const SQ = [];
 D.signs.forEach(([code]) => { SQ.push({id: "A:" + code, c: "signs", t: "A", code}); SQ.push({id: "B:" + code, c: "signs", t: "B", code}); });
-const ALL = HQ.concat(SQ);
+/* traffic officer drawings: what you see from the car, and junctions from above */
+const OFF = {navy: "#22304d", vest: "#cfe31c", skin: "#e2b48f", glove: "#f5f5f5"};
+function officerSvg(o) {
+  const night = !!o.night, n = OFF.navy, back = o.view === "back";
+  const p = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 240">`,
+    `<rect width="320" height="240" fill="${night ? "#101318" : "#d6dadf"}"/>`,
+    `<rect y="176" width="320" height="64" fill="${night ? "#24272c" : "#6a6f77"}"/>`,
+    `<rect x="70" y="200" width="180" height="5" fill="${night ? "#55595f" : "#f2f2f2"}"/>`];
+  if (o.light) p.push(`<rect x="292" y="40" width="6" height="140" fill="#2a2d33"/><rect x="282" y="8" width="26" height="64" rx="4" fill="#1b1d21"/>`,
+    `<circle cx="295" cy="20" r="7" fill="${o.light === "r" ? "#ff3b30" : "#4a2222"}"/><circle cx="295" cy="40" r="7" fill="#4a3b16"/><circle cx="295" cy="60" r="7" fill="${o.light === "g" ? "#30d158" : "#1f3a26"}"/>`);
+  // legs, torso, vest
+  p.push(`<rect x="143" y="170" width="14" height="52" fill="${n}"/><rect x="163" y="170" width="14" height="52" fill="${n}"/>`,
+    `<rect x="140" y="218" width="18" height="8" rx="3" fill="#111"/><rect x="162" y="218" width="18" height="8" rx="3" fill="#111"/>`,
+    `<rect x="134" y="96" width="52" height="80" rx="8" fill="${n}"/>`,
+    `<rect x="137" y="100" width="46" height="62" rx="5" fill="${OFF.vest}"/>`,
+    `<rect x="137" y="128" width="46" height="6" fill="#eceff2"/><rect x="137" y="144" width="46" height="6" fill="#eceff2"/>`);
+  if (back) p.push(`<text x="160" y="119" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="9.5" fill="${n}">ΤΡΟΧΑΙΑ</text>`);
+  else p.push(`<rect x="159" y="100" width="2" height="62" fill="#9aa823"/><rect x="164" y="106" width="9" height="11" rx="1" fill="#c9cdd2"/>`);
+  // neck, head, cap
+  p.push(`<rect x="154" y="84" width="12" height="14" fill="${OFF.skin}"/>`);
+  if (back) p.push(`<circle cx="145" cy="76" r="3.5" fill="${OFF.skin}"/><circle cx="175" cy="76" r="3.5" fill="${OFF.skin}"/><circle cx="160" cy="74" r="15" fill="#3a2b22"/>`);
+  else p.push(`<circle cx="160" cy="74" r="15" fill="${OFF.skin}"/><circle cx="154.5" cy="76" r="1.7" fill="#2a1d16"/><circle cx="165.5" cy="76" r="1.7" fill="#2a1d16"/><path d="M155 83.5h10" stroke="#8a5a40" stroke-width="1.6"/>`);
+  p.push(`<rect x="142" y="53" width="36" height="13" rx="4" fill="#f5f5f5"/><rect x="142" y="63" width="36" height="3" fill="${n}"/>`);
+  if (!back) p.push(`<rect x="143" y="65" width="34" height="4" rx="1.5" fill="#1b1b1b"/>`);
+  // arms
+  const arm = (x, y, w, h) => `<rect x="${x}" y="${y}" width="${w}" height="${h}" rx="7" fill="${n}"/>`;
+  const glove = (x, y, r = 9) => `<circle cx="${x}" cy="${y}" r="${r}" fill="${OFF.glove}" stroke="#b9bec4" stroke-width="1"/>`;
+  const leftDown = arm(122, 100, 14, 68) + glove(129, 172, 8), rightDown = arm(184, 100, 14, 68) + glove(191, 172, 8);
+  if (o.arms === "h") p.push(arm(56, 100, 82, 14), glove(54, 107), arm(182, 100, 82, 14), glove(266, 107));
+  else if (o.arms === "down") p.push(leftDown, rightDown);
+  else if (o.arms === "v") p.push(leftDown, arm(184, 22, 14, 84), glove(191, 20));
+  else if (o.arms === "dir") p.push(leftDown, `<rect x="184" y="98" width="80" height="14" rx="7" fill="${n}" transform="rotate(24 184 105)"/>`, glove(257, 138),
+    `<path d="M196 76 Q240 58 280 80" fill="none" stroke="#f2c230" stroke-width="5" stroke-linecap="round"/><path d="M270 66 L286 84 L264 88 Z" fill="#f2c230"/>`);
+  else if (o.arms === "torch") p.push(leftDown, `<rect x="184" y="98" width="62" height="14" rx="7" fill="${n}" transform="rotate(-18 184 105)"/>`,
+    `<circle cx="246" cy="84" r="24" fill="#ff3b30" opacity=".18"/><circle cx="246" cy="84" r="11" fill="#ff3b30"/>`,
+    `<path d="M222 52 Q246 40 270 52" fill="none" stroke="#ff3b30" stroke-width="3" opacity=".7"/><path d="M222 116 Q246 128 270 116" fill="none" stroke="#ff3b30" stroke-width="3" opacity=".7"/>`);
+  p.push(`</svg>`);
+  return p.join("");
+}
+const DIRS = {N: 0, E: 90, S: 180, W: 270}, OPP = {N: "S", S: "N", E: "W", W: "E"};
+function junctionSvg(s) {
+  const p = [`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 320 320">`, `<rect width="320" height="320" fill="#2a2e34"/>`,
+    `<rect x="120" width="80" height="320" fill="#4a4f57"/><rect y="120" width="320" height="80" fill="#4a4f57"/>`,
+    `<g stroke="#e8e8e8" stroke-width="2" stroke-dasharray="10 8"><path d="M160 0V112M160 208V320M0 160H112M208 160H320"/></g>`,
+    `<g stroke="#f2f2f2" stroke-width="3"><path d="M120 112H160M208 120V160M160 208H200M112 160V200"/></g>`];
+  const pos = {N: [140, 62, 180], S: [180, 258, 0], E: [258, 140, 270], W: [62, 180, 90]};
+  s.cars.forEach(([d, l]) => { const [x, y, r] = pos[d];
+    p.push(`<g transform="translate(${x} ${y}) rotate(${r})"><rect x="-11" y="-19" width="22" height="38" rx="4" fill="#f2f2f2"/><rect x="-8" y="-12" width="16" height="7" rx="1" fill="#2a2e34"/><rect x="-8" y="9" width="16" height="5" rx="1" fill="#2a2e34"/></g>`,
+      `<circle cx="${x}" cy="${y}" r="10" fill="#f2c230"/><text x="${x}" y="${y + 4.5}" text-anchor="middle" font-family="Arial,Helvetica,sans-serif" font-weight="700" font-size="13" fill="#17181a">${l}</text>`); });
+  p.push(`<g transform="translate(160 160) rotate(${DIRS[s.face]}) scale(1.45)">`,
+    `<path d="M0 -12V-30" stroke="#f2c230" stroke-width="4"/><path d="M-7 -28L0 -40L7 -28Z" fill="#f2c230"/>`);
+  if (s.sig === "h") p.push(`<rect x="-46" y="-4" width="32" height="8" rx="4" fill="${OFF.navy}"/><rect x="14" y="-4" width="32" height="8" rx="4" fill="${OFF.navy}"/><circle cx="-47" cy="0" r="5" fill="${OFF.glove}"/><circle cx="47" cy="0" r="5" fill="${OFF.glove}"/>`);
+  p.push(`<ellipse rx="16" ry="8" fill="${OFF.navy}"/><ellipse rx="12" ry="5.5" fill="${OFF.vest}"/><circle r="7" fill="#f5f5f5"/><rect x="-5" y="-9" width="10" height="3" rx="1.5" fill="#1b1b1b"/>`);
+  if (s.sig === "v") p.push(`<circle cx="9" cy="-3" r="6" fill="${OFF.glove}" stroke="#17181a" stroke-width="1.5"/>`);
+  p.push(`</g></svg>`);
+  return p.join("");
+}
+const VIEW_TXT = {chest: "βλέπει το στήθος του, άρα σταματά", back: "βλέπει την πλάτη του, άρα σταματά", side: "έρχεται από το πλάι του, εκεί που δείχνουν τα χέρια του, άρα περνάει"};
+const T_FRONT = "Όσοι βλέπουν το στήθος ή την πλάτη του τροχονόμου με τα χέρια τεντωμένα οριζόντια σταματούν. Περνούν μόνο όσοι έρχονται από τα πλάγια του, προς την κατεύθυνση που δείχνουν τα χέρια του.";
+const T_DRAW = [
+  {k: "d1", o: {view: "front", arms: "h"}, a: ["Σταματάς", "Περνάς, αφού δεν σου κάνει νόημα με το χέρι", "Περνάς αν δεν έρχεται κανείς", "Στρίβεις δεξιά χωρίς να σταματήσεις"], e: T_FRONT},
+  {k: "d2", o: {view: "back", arms: "h"}, a: ["Σταματάς", "Περνάς, αφού σου γυρίζει την πλάτη", "Περνάς με χαμηλή ταχύτητα", "Κορνάρεις για να σε δει"], e: T_FRONT},
+  {k: "d3", o: {view: "front", arms: "v"}, a: ["Σταματάς, εκτός αν δεν μπορείς να σταματήσεις με ασφάλεια", "Περνάς γρήγορα πριν κατεβάσει το χέρι", "Σταματάς μόνο αν έρχεσαι από δεξιά του", "Επιταχύνεις για να αδειάσει η διασταύρωση"], e: "Το χέρι υψωμένο κατακόρυφα σημαίνει προσοχή και διακοπή πορείας για όλους, από όλες τις κατευθύνσεις. Εξαίρεση: όποιος είναι τόσο κοντά που δεν μπορεί να σταματήσει με ασφάλεια, και όποιος είναι ήδη μέσα στη διασταύρωση."},
+  {k: "d4", o: {view: "back", arms: "v"}, a: ["Σταματάς, ακόμη κι αν σου γυρίζει την πλάτη", "Περνάς, αφού δεν σε κοιτάει", "Περνάς αν πας να στρίψεις δεξιά", "Σταματάς μόνο αν σφυρίξει"], e: "Το υψωμένο χέρι ισχύει για όλες τις κατευθύνσεις, όχι μόνο για όσους βλέπει ο τροχονόμος."},
+  {k: "d5", q: "Πριν από λίγο ο τροχονόμος είχε τα χέρια τεντωμένα οριζόντια. Τώρα τα κατέβασε, χωρίς να γυρίσει, και τον βλέπεις όπως στο σχέδιο. Τι κάνεις;", o: {view: "front", arms: "down"}, a: ["Μένεις σταματημένος", "Ξεκινάς, αφού κατέβασε τα χέρια", "Ξεκινάς μόνο αν δεν έρχεται κανείς", "Ανάβεις φλας και περνάς"], e: "Όταν ο τροχονόμος κατεβάσει τα χέρια χωρίς να γυρίσει, το σήμα συνεχίζει να ισχύει: όσοι βλέπουν το στήθος ή την πλάτη του μένουν σταματημένοι."},
+  {k: "d6", q: "Είναι νύχτα και ο τροχονόμος κουνάει ένα κόκκινο φως προς το μέρος σου, όπως στο σχέδιο. Τι κάνεις;", o: {view: "front", arms: "torch", night: true}, a: ["Σταματάς", "Περνάς, το κόκκινο φως είναι για τους πεζούς", "Περνάς με χαμηλή ταχύτητα", "Ανάβεις τα μεγάλα για να σε δει"], e: "Το κόκκινο φως που κινείται σημαίνει διακοπή πορείας για όσους κατευθύνεται."},
+  {k: "d7", q: "Το φανάρι είναι πράσινο, αλλά τον τροχονόμο τον βλέπεις όπως στο σχέδιο. Τι κάνεις;", o: {view: "front", arms: "h", light: "g"}, a: ["Σταματάς, ο τροχονόμος μετράει πιο πολύ από το φανάρι", "Περνάς, γιατί έχεις πράσινο", "Περνάς αν δεν έρχεται κανείς από δεξιά", "Σταματάς μόνο αν σφυρίξει"], e: "Οι υποδείξεις του τροχονόμου υπερισχύουν από φανάρια, πινακίδες και διαγραμμίσεις. Εδώ σε κοιτάει με τα χέρια οριζόντια, άρα σταματάς."},
+  {k: "d8", q: "Ο τροχονόμος σού κάνει την κίνηση που δείχνει το κίτρινο βέλος. Τι σημαίνει;", o: {view: "front", arms: "dir"}, a: ["Να κινηθείς προς την κατεύθυνση που δείχνει", "Να σταματήσεις αμέσως", "Να κόψεις ταχύτητα και να περιμένεις", "Ότι η διασταύρωση είναι κλειστή"], e: "Η κίνηση του χεριού προς μια κατεύθυνση σημαίνει ότι τα οχήματα κινούνται προς την κατεύθυνση που δείχνει."}
+];
+const T_JUNC = [
+  {k: "j1", face: "N", sig: "h", cars: [["S", "Α"], ["E", "Β"]], a: ["Μόνο το Β", "Μόνο το Α", "Και τα δύο", "Κανένα"]},
+  {k: "j2", face: "S", sig: "h", cars: [["N", "Α"], ["W", "Β"], ["S", "Γ"]], a: ["Μόνο το Β", "Το Α και το Γ", "Όλα", "Κανένα"]},
+  {k: "j3", face: "E", sig: "h", cars: [["N", "Α"], ["E", "Β"], ["W", "Γ"]], a: ["Μόνο το Α", "Το Β και το Γ", "Μόνο το Β", "Όλα"]},
+  {k: "j4", face: "W", sig: "h", cars: [["E", "Α"], ["S", "Β"]], a: ["Μόνο το Β", "Μόνο το Α", "Και τα δύο", "Κανένα"]},
+  {k: "j5", face: "N", sig: "h", cars: [["E", "Α"], ["W", "Β"]], a: ["Και τα δύο", "Μόνο το Α", "Μόνο το Β", "Κανένα"]},
+  {k: "j6", face: "E", sig: "h", cars: [["N", "Α"], ["S", "Β"], ["E", "Γ"]], a: ["Το Α και το Β", "Μόνο το Γ", "Όλα", "Κανένα"]},
+  {k: "j7", face: "N", sig: "v", cars: [["N", "Α"], ["E", "Β"]], a: ["Κανένα", "Μόνο το Α", "Μόνο το Β", "Και τα δύο"]},
+  {k: "j8", face: "S", sig: "h", cars: [["N", "Α"], ["S", "Β"], ["E", "Γ"]], a: ["Μόνο το Γ", "Το Α και το Β", "Μόνο το Α", "Όλα"]}
+];
+const viewOf = (face, d) => d === face ? "chest" : d === OPP[face] ? "back" : "side";
+const TQ = T_DRAW.map(d => ({id: "T:" + d.k, c: "lights", t: "T", q: d.q || "Βλέπεις τον τροχονόμο όπως στο σχέδιο. Τι κάνεις;", a: d.a, e: d.e, pic: () => officerSvg(d.o)}))
+  .concat(T_JUNC.map(s => ({id: "T:" + s.k, c: "lights", t: "T",
+    q: s.sig === "v" ? "Από ψηλά: ο τροχονόμος έχει υψωμένο το χέρι κατακόρυφα (το γάντι πάνω από το κεφάλι του). Όλα τα αυτοκίνητα μπορούν να σταματήσουν με ασφάλεια. Ποια μπορούν να προχωρήσουν;" : "Από ψηλά: ο τροχονόμος έχει τα χέρια τεντωμένα οριζόντια και το κίτρινο βελάκι δείχνει προς τα πού κοιτάει. Ποια αυτοκίνητα μπορούν να προχωρήσουν;",
+    a: s.a, pic: () => junctionSvg(s),
+    e: s.sig === "v" ? "Με το χέρι υψωμένο κατακόρυφα σταματούν όλοι, από όλες τις κατευθύνσεις." : s.cars.map(([d, l]) => "Το " + l + " " + VIEW_TXT[viewOf(s.face, d)] + ".").join(" ")})));
+// sanity: the stored answer must match the rule
+T_JUNC.forEach(s => { const go = s.cars.filter(([d]) => s.sig === "h" && viewOf(s.face, d) === "side").map(([, l]) => l);
+  const want = !go.length ? "Κανένα" : go.length === s.cars.length ? (s.cars.length === 2 ? "Και τα δύο" : "Όλα") : go.length === 1 ? "Μόνο το " + go[0] : "Το " + go[0] + " και το " + go[1];
+  if (want !== s.a[0]) console.error("officer scene mismatch", s.k, want, s.a[0]); });
+const pics = {};
+const picUrl = q => pics[q.id] || (pics[q.id] = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(q.pic()));
+const ALL = HQ.concat(SQ, TQ);
 const BYID = Object.fromEntries(ALL.map(q => [q.id, q]));
 /* quick modes: number questions and look-alike sign groups */
 const NUMSET = new Set(D.nums || []);
@@ -551,7 +643,7 @@ function build(q, pool) {
     return {id: q.id, c: "signs", kind: "img", q: "Ποια πινακίδα σημαίνει: «" + s.n + "»;", sign: null, ops, ans: ops.findIndex(x => x.code === q.code), e: expl(s) + (pool ? likeNote(q.code) : "")};
   }
   const ops = shuf(q.a.map((t, i) => ({txt: t, ok: i === 0})));
-  return {id: q.id, c: q.c, kind: "txt", q: q.q, sign: q.s, ops, ans: ops.findIndex(x => x.ok), e: q.e};
+  return {id: q.id, c: q.c, kind: "txt", q: q.q, sign: q.s || null, pic: q.pic ? picUrl(q) : null, ops, ans: ops.findIndex(x => x.ok), e: q.e};
 }
 function expl(s) { return s.c + ": " + s.n + ". " + CAT[s.k] + (D.notes[s.c] ? " " + D.notes[s.c] : ""); }
 
@@ -606,6 +698,7 @@ function home() {
    <button class="ghost" id="go-num">Μόνο τα νούμερα (${NUMQ.length})</button>
    <button class="ghost" id="go-like">Πινακίδες που μοιάζουν</button>
    <button class="ghost" id="go-cards">Κάρτες πινακίδων</button>
+   <button class="ghost" id="go-cop">Τροχονόμος με σχέδια (${TQ.length})</button>
    <button class="ghost" id="go-blitz">Αστραπή 60 δλ.${ST.blitz ? " · ρεκόρ " + ST.blitz : ""}</button>
   </div>
   <h2 class="sec">Εξάσκηση ανά κεφάλαιο</h2>
@@ -621,6 +714,7 @@ function home() {
   app.querySelector("#go-like").onclick = likeQuiz;
   app.querySelector("#go-cards").onclick = () => cards("Κάρτες πινακίδων", shuf(prio(D.signs.map(s => "A:" + s[0])).slice(0, 20)).map(id => id.slice(2)));
   app.querySelector("#go-blitz").onclick = blitz;
+  app.querySelector("#go-cop").onclick = () => practice("Τροχονόμος με σχέδια", shuf(TQ.map(q => q.id)));
   app.querySelector("#go-new").onclick = () => practice("Όσες δεν έχεις δει", shuf(ALL.filter(q => !ST.s[q.id]).map(q => q.id)).slice(0, 40));
   app.querySelector("#go-mix").onclick = () => practice("Γρήγορο δεκάρι", shuf(ALL.map(q => q.id)).slice(0, 10));
   app.querySelectorAll(".ch").forEach(b => b.onclick = () => chapter(b.dataset.ch));
@@ -779,7 +873,7 @@ function blitz() {
 }
 
 function qHtml(c, sel) {
-  const signImg = c.sign ? `<div class="sign"><img src="${img(c.sign)}" alt="Πινακίδα"></div>` : "";
+  const signImg = c.pic ? `<div class="pic"><img src="${c.pic}" alt="Σχέδιο"></div>` : c.sign ? `<div class="sign"><img src="${img(c.sign)}" alt="Πινακίδα"></div>` : "";
   const letters = "ΑΒΓΔ";
   const ops = c.kind === "img"
     ? `<div class="ops img">${c.ops.map((o, j) => `<button class="op${sel === j ? " sel" : ""}" data-i="${j}"><img src="${img(o.code)}" alt="Επιλογή ${letters[j]}"><span class="c"></span></button>`).join("")}</div>`
