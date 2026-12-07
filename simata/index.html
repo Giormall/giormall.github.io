@@ -9,7 +9,7 @@
 <title>Σήματα Β</title>
 <style>@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-condensed-greek-600-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:600;font-display:swap;src:url(fonts/fira-sans-condensed-latin-600-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/fira-sans-condensed-greek-800-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans Condensed";font-style:normal;font-weight:800;font-display:swap;src:url(fonts/fira-sans-condensed-latin-800-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-greek-400-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:400;font-display:swap;src:url(fonts/fira-sans-latin-400-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fira-sans-greek-500-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:500;font-display:swap;src:url(fonts/fira-sans-latin-500-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-greek-700-normal.woff2) format("woff2");unicode-range:U+0370-0377,U+037A-037F,U+0384-038A,U+038C,U+038E-03A1,U+03A3-03FF}@font-face{font-family:"Fira Sans";font-style:normal;font-weight:700;font-display:swap;src:url(fonts/fira-sans-latin-700-normal.woff2) format("woff2");unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}</style>
 <link rel="manifest" href="manifest.webmanifest">
-<link rel="apple-touch-icon" href="app-icon-180.png?v=2">
+<link rel="apple-touch-icon" href="app-icon-180.png?v=3">
 <meta name="apple-mobile-web-app-title" content="Σήματα Β">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
 <meta name="mobile-web-app-capable" content="yes">
@@ -113,6 +113,8 @@ main{padding-block:18px calc(110px + env(safe-area-inset-bottom,0px))}
 .fb{margin-top:14px;padding:13px 14px;font-size:15px;line-height:1.5}
 .fb.ok{background:var(--okbg)}.fb.no{background:var(--nobg)}
 .fb b{display:block;font-size:16px;margin-bottom:3px}
+.fb .requeue{display:block;margin-top:8px;font-weight:600}
+.again-tag{display:inline-block;margin:0 0 12px;padding:3px 9px;border:1px solid var(--red);color:var(--red);font-size:13px;font-weight:600}
 .dock{position:fixed;left:0;right:0;bottom:0;background:var(--bg);border-top:1px solid var(--line);padding:10px 0 max(10px,env(safe-area-inset-bottom,0px))}
 .dock .wrap{display:flex;gap:10px}
 .dock button{flex:1}
@@ -596,12 +598,17 @@ function chapter(k) {
 /* ---------- practice: instant feedback ---------- */
 function practice(title, ids) {
   if (!ids.length) { home(); return; }
-  stopTimer(); setNav(""); let i = 0, right = 0, cur = null, answered = false;
+  stopTimer(); setNav("");
+  // Wrong answers go back to the end of the queue (with the options reshuffled) until answered right.
+  const base = ids.slice(), n0 = base.length; ids = base.slice();
+  const tried = new Set(), wrong = new Set(), fixed = new Set();
+  let i = 0, right = 0, cur = null, answered = false;
   const show = () => {
     cur = build(BYID[ids[i]]); answered = false;
+    const again = wrong.has(cur.id);
     app.innerHTML = `<div class="qhead"><button class="x" id="close" aria-label="Κλείσιμο">✕</button><div class="t">${esc(title)} · ${i + 1} από ${ids.length} · σωστές ${right}</div></div>
     <div class="prog"><i style="width:${(100 * i / ids.length).toFixed(1)}%"></i></div>
-    <div class="card">${qHtml(cur)}<div id="fb"></div></div>`;
+    <div class="card">${again ? `<p class="again-tag">Ξανά: αυτή την είχες λάθος</p>` : ""}${qHtml(cur)}<div id="fb"></div></div>`;
     app.querySelector("#close").onclick = home;
     app.querySelectorAll(".op").forEach(b => b.onclick = () => pick(+b.dataset.i));
     dock('<button class="ghost" id="skip">Παράλειψη</button>');
@@ -610,10 +617,15 @@ function practice(title, ids) {
   };
   const pick = n => {
     if (answered) return; answered = true;
-    const ok = n === cur.ans; if (ok) right++;
+    const ok = n === cur.ans, first = !tried.has(cur.id);
+    tried.add(cur.id);
+    if (ok && first) right++;
+    if (ok && wrong.has(cur.id)) fixed.add(cur.id);
+    if (!ok) { wrong.add(cur.id); fixed.delete(cur.id); ids.push(cur.id); }
     mark(cur.id, ok);
+    app.querySelector(".qhead .t").textContent = `${title} · ${i + 1} από ${ids.length} · σωστές ${right}`;
     app.querySelectorAll(".op").forEach((b, j) => { b.disabled = true; if (j === cur.ans) b.classList.add("good"); else if (j === n) b.classList.add("bad"); if (cur.kind === "img") b.querySelector(".c").textContent = cur.ops[j].code; });
-    app.querySelector("#fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><b>${ok ? "Σωστό" : "Λάθος"}</b>${esc(cur.e)}</div>`;
+    app.querySelector("#fb").innerHTML = `<div class="fb ${ok ? "ok" : "no"}"><b>${ok ? "Σωστό" : "Λάθος"}</b>${esc(cur.e)}${ok ? "" : `<span class="requeue">Θα σου την ξαναβάλω στο τέλος.</span>`}</div>`;
     dock(`<button class="big" id="next">${i + 1 < ids.length ? "Επόμενη" : "Τέλος"}</button>`);
     document.getElementById("next").onclick = next;
     app.querySelector("#fb").scrollIntoView({block: "center", behavior: "smooth"});
@@ -622,9 +634,10 @@ function practice(title, ids) {
     i++;
     if (i < ids.length) return show();
     dock(null);
-    app.innerHTML = `<div class="res ${right >= ids.length * 0.9 ? "pass" : "fail"}"><b>${right}/${ids.length}</b><p>${esc(title)}</p></div>
+    const extra = wrong.size ? `<p>Λάθος με την πρώτη: ${wrong.size}. Τις διόρθωσες στο τέλος: ${fixed.size} από ${wrong.size}.</p>` : `<p>Όλες σωστές με την πρώτη.</p>`;
+    app.innerHTML = `<div class="res ${right >= n0 * 0.9 ? "pass" : "fail"}"><b>${right}/${n0}</b><p>${esc(title)}: σωστές με την πρώτη</p>${extra}</div>
     <div class="row"><button class="ghost" id="again">Ξανά</button><button class="big" id="back">Αρχική</button></div>`;
-    app.querySelector("#again").onclick = () => practice(title, shuf(ids));
+    app.querySelector("#again").onclick = () => practice(title, shuf(base));
     app.querySelector("#back").onclick = home;
   };
   show();
