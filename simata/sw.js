@@ -1,7 +1,7 @@
 // Σήματα Β: κρατά την εφαρμογή στο κινητό για να ανοίγει και χωρίς ίντερνετ.
 // Ανοίγει αμέσως από την cache και, αν υπάρχει ίντερνετ, φέρνει στο παρασκήνιο τη νεότερη έκδοση
 // (φαίνεται στο επόμενο άνοιγμα). Σε κάθε αλλαγή αρχείων ανέβασε το CACHE.
-const CACHE = 'simata-6';
+const CACHE = 'simata-7';
 const ASSETS = ["./", "manifest.webmanifest", "app-icon-180.png", "app-icon-192.png", "app-icon-512.png", "fonts/fira-sans-condensed-greek-600-normal.woff2", "fonts/fira-sans-condensed-latin-600-normal.woff2", "fonts/fira-sans-condensed-greek-800-normal.woff2", "fonts/fira-sans-condensed-latin-800-normal.woff2", "fonts/fira-sans-greek-400-normal.woff2", "fonts/fira-sans-latin-400-normal.woff2", "fonts/fira-sans-greek-500-normal.woff2", "fonts/fira-sans-latin-500-normal.woff2", "fonts/fira-sans-greek-700-normal.woff2", "fonts/fira-sans-latin-700-normal.woff2"];
 
 // Το Safari δεν δέχεται redirected responses σε navigation, οπότε τα "καθαρίζουμε".
