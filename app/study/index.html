@@ -394,6 +394,7 @@ function courses(){
   app.innerHTML=h;
   app.querySelectorAll(".toc button").forEach(b=>b.onclick=()=>course(+b.dataset.i));
   $("bk").onclick=()=>{location.href="../"};
+  if(window.self!==window.top)$("bk").parentElement.remove(); /* μέσα στο Mallou υπάρχει η μπάρα εφαρμογών */
   const rs=$("rst");
   rs.onclick=()=>{ if(rs.dataset.sure){save={xp:0,L:{}};persist();courses()} else {rs.dataset.sure=1;rs.textContent="Σίγουρα; Πάτα ξανά"} };
   window.scrollTo(0,0);

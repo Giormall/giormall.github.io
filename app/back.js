@@ -2,7 +2,7 @@
    (στο εικονίδιο της οθόνης Αφετηρίας δεν φαίνεται ο browser). Αυτό το κουμπί εμφανίζεται μόνο τότε. */
 (function () {
   var pos = (document.currentScript && document.currentScript.getAttribute('data-pos')) || 'bottom';
-  try { if (sessionStorage.getItem('mallou.hub') !== '1') return; } catch (e) { return; }
+  try { if (window.self !== window.top) return; if (sessionStorage.getItem('mallou.hub') !== '1') return; } catch (e) { return; }
   var v = pos === 'top' ? 'top:calc(12px + env(safe-area-inset-top,0px))' : 'bottom:calc(14px + env(safe-area-inset-bottom,0px))';
   var css = '.mallou-back{position:fixed;z-index:9999;right:calc(12px + env(safe-area-inset-right,0px));' + v + ';'
     + 'font:600 14px/1 -apple-system,system-ui,sans-serif;color:#EDEDEF;background:rgba(9,9,11,.92);border:1px solid #3a3a42;padding:11px 13px;text-decoration:none;'

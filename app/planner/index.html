@@ -11,6 +11,9 @@
 <meta name="apple-mobile-web-app-title" content="Mallou">
 <title>Το πρόγραμμά μου</title>
 <link rel="manifest" href="../manifest.webmanifest">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<script>/* μέσα στο Mallou (στη μπάρα εφαρμογών) παίρνει την ίδια εμφάνιση με την αρχική */
+if (window.self !== window.top) document.documentElement.classList.add('in-mallou');</script>
 <style>
 :root{
   --bg:#0B0E17; --surface:#141926; --raised:#1B2233; --line:#29314A; --line2:#1E2536;
@@ -220,6 +223,24 @@ nav button{flex:1;touch-action:manipulation;padding:11px 4px 13px;font-size:11.5
 nav button .ic{width:20px;height:20px;display:block}
 nav button.on{color:var(--me)}
 nav button.on .ic{filter:drop-shadow(0 0 6px rgba(52,182,240,.5))}
+
+/* ---------- μέσα στο Mallou: μαύρο, τετράγωνο, χρώματα της αρχικής, οι καρτέλες πάνω ---------- */
+html.in-mallou{--bg:#0B0B0D;--surface:#141417;--raised:#1A1A1E;--line:#2A2A30;--line2:#1F1F24;
+  --ink:#F2F2F3;--dim:#8D8D96;--faint:#5D5D66;--shift:#F5A524;--uni:#8E9AAF;--exam:#FF4D4F;--me:#F2F2F3;--study:#4C8DFF;--out:#A1A1AA}
+html.in-mallou body{background:var(--bg);font-family:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;padding:46px 0 28px}
+html.in-mallou *{border-radius:0!important}
+html.in-mallou .ev{background:var(--surface)!important;box-shadow:inset 3px 0 0 var(--evc,var(--line))!important}
+html.in-mallou .ev.k-shift{--evc:var(--shift)} html.in-mallou .ev.k-exam{--evc:var(--exam)}
+html.in-mallou .ev.k-class{--evc:var(--uni)} html.in-mallou .ev.k-study{--evc:var(--study)}
+html.in-mallou .ev.k-custom{--evc:#A1A1AA} html.in-mallou .ev.k-out{--evc:#A1A1AA}
+html.in-mallou .rail>.now{border-top-color:#FF4D4F}
+html.in-mallou .rail>.now::before{background:#FF4D4F;box-shadow:none}
+html.in-mallou .hrow.on .tr i{background:var(--shift)}
+html.in-mallou nav{top:0;bottom:auto;border-top:0;border-bottom:1px solid var(--line2);background:var(--bg);backdrop-filter:none;-webkit-backdrop-filter:none;padding-bottom:0}
+html.in-mallou nav button{flex-direction:row;justify-content:center;padding:13px 4px 12px;font-size:13.5px;font-weight:500;color:var(--dim)}
+html.in-mallou nav button .ic{display:none}
+html.in-mallou nav button.on{color:var(--ink);box-shadow:inset 0 -2px 0 var(--ink)}
+html.in-mallou nav button[data-v="home"]{display:none}
 
 /* ---------- sheet ---------- */
 .sheet{position:fixed;inset:0;background:rgba(5,7,12,.75);display:flex;align-items:flex-end;
@@ -726,7 +747,7 @@ function renderDay() {
       if (h > 90) e._roomy = true;
       blocks += `<div class="ev k-${e.kind}${short ? ' short' : ''}${e.editable ? ' tap' : ''}"
         ${e.editable ? `data-ed="${e.editable}" data-id="${esc(String(e.id))}"` : ''}
-        style="top:${top}px;height:${h}px;left:${left}%;width:calc(${w}% - ${N > 1 ? 5 : 0}px)">
+        style="top:${top}px;height:${h}px;left:${left}%;width:calc(${w}% - ${N > 1 ? 5 : 0}px)${e.color ? ';--evc:' + e.color : ''}">
         <div class="t">${esc(e.title)}</div>
         <div class="m">${time}${e.meta ? ' · ' + esc(e.meta) : ''}</div></div>`;
     }
@@ -1573,12 +1594,19 @@ function viewEvents(key) {
   if (!d || !d.blocks.length) return evs;
   const lab = id => { for (const c of PLAN_IDX.courses) { const l = c.lecs.find(x => x.id === id); if (l) return `${c.unit || 'Διάλεξη'} ${l.n}`; } return ''; };
   const SHORT = { dik: 'Δίκτυα', sim: 'Σήματα & Συστήματα', ari: 'Αριθμητική', psi: 'Ψηφιακά', les: 'Λειτουργικά ΙΙ', alg: 'Αλγόριθμοι' };
-  return evs.concat(d.blocks.map(b => ({ kind: 'study', title: (SHORT[b.cid] || b.title) + (b.review ? ' · επανάληψη' : ''),
+  // ίδια χρώματα μαθημάτων με την αρχική του Mallou
+  const COLOR = { dik: '#4C8DFF', sim: '#A78BFA', ari: '#22D3EE', psi: '#4ADE80', les: '#F472B6', alg: '#A3E635' };
+  return evs.concat(d.blocks.map(b => ({ kind: 'study', color: COLOR[b.cid] || '#94A3B8', title: (SHORT[b.cid] || b.title) + (b.review ? ' · επανάληψη' : ''),
     meta: [...new Set(b.items.map(i => i.lec ? lab(i.lec) : 'δικό σου υλικό'))].join(', '), start: b.start, end: b.end, plan: true })))
     .sort((a, b) => mins(a.start) - mins(b.start) || mins(a.end) - mins(b.end));
 }
 const renderBase = render;
 render = function () { planNow(); renderBase(); };
+// μέσα στο Mallou η κάτω μπάρα έχει ήδη «Σήμερα»: εδώ λέγεται «Μέρα» για να μη μπερδεύονται
+if (document.documentElement.classList.contains('in-mallou')) {
+  const dayBtn = document.querySelector('nav button[data-v="day"]');
+  if (dayBtn && dayBtn.lastChild) dayBtn.lastChild.textContent = 'Μέρα';
+}
 
 if (!S.imported.shifts && !S.imported.exams && !S.imported.timetable) view = 'set';
 render();
