@@ -4,6 +4,43 @@ let S = null;
 
 (function () {
   'use strict';
+  /* ---------- ύψος εφαρμογής (iPhone και Android) ----------
+     Ως εφαρμογή στην οθόνη Αφετηρίας, το iOS 26 δίνει στη σελίδα μικρότερο ύψος από την οθόνη (κενό κάτω, σαν φάντασμα
+     της μπάρας του Safari). Εδώ μετράμε το πραγματικό ύψος και το βάζουμε στο --appH, ώστε η μπάρα εφαρμογών να κάθεται
+     πάντα στο κάτω άκρο. Στον browser δεν πειράζουμε τίποτα: εκεί μετράει το ύψος της σελίδας. */
+  const isStandalone = () => !!((window.matchMedia && matchMedia('(display-mode: standalone)').matches) || navigator.standalone);
+  const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === 'MacIntel' && navigator.maxTouchPoints > 1);
+  let vhProbe = null;
+  function fitHeight() {
+    const root = document.documentElement;
+    if (!isStandalone()) { root.style.removeProperty('--appH'); return; }
+    if (!vhProbe) {
+      vhProbe = document.createElement('div');
+      vhProbe.style.cssText = 'position:absolute;top:0;left:0;width:0;height:100vh;visibility:hidden;pointer-events:none';
+      document.body.appendChild(vhProbe);
+    }
+    let h = Math.max(window.innerHeight || 0, root.clientHeight || 0, vhProbe.offsetHeight || 0);
+    if (isIOS && window.screen) {
+      // σε πλήρη οθόνη (όχι split view στο iPad) το σωστό ύψος είναι το ύψος της οθόνης
+      const portrait = window.innerHeight >= window.innerWidth;
+      const sw = Math.min(screen.width, screen.height), sh = Math.max(screen.width, screen.height);
+      const fullW = portrait ? sw : sh, fullH = portrait ? sh : sw;
+      if (Math.abs(window.innerWidth - fullW) <= 2) h = Math.max(h, fullH);
+    }
+    root.style.setProperty('--appH', Math.round(h) + 'px');
+  }
+  let fitRaf = 0;
+  const fitSoon = () => { cancelAnimationFrame(fitRaf); fitRaf = requestAnimationFrame(fitHeight); };
+  fitHeight();
+  addEventListener('resize', fitSoon);
+  addEventListener('orientationchange', () => setTimeout(fitHeight, 300));
+  addEventListener('pageshow', fitSoon);
+  if (window.visualViewport) visualViewport.addEventListener('resize', fitSoon);
+  // αν το iOS μετακινήσει τη σελίδα (π.χ. μετά το πληκτρολόγιο), γύρνα τη στη θέση της
+  const typing = () => { const a = document.activeElement; return !!(a && /^(INPUT|TEXTAREA|SELECT)$/.test(a.tagName)); };
+  addEventListener('scroll', () => { if (window.scrollY && !typing()) window.scrollTo(0, 0); }, { passive: true });
+  document.addEventListener('focusout', () => setTimeout(() => { if (!typing()) { if (window.scrollY) window.scrollTo(0, 0); fitHeight(); } }, 120));
+
   const KEY_PLAN = 'plan_v1', KEY_STUDY = 'diktya-d1-v1', KEY_CFG = 'mallou.plan';
   const $ = id => document.getElementById(id);
   const esc = s => String(s == null ? '' : s).replace(/[&<>"]/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;' }[c]));

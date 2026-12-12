@@ -22,7 +22,13 @@
   --ui:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace;
   --tabH:calc(58px + env(safe-area-inset-bottom,0px));--safeT:env(safe-area-inset-top,0px);--safeL:env(safe-area-inset-left,0px);--safeR:env(safe-area-inset-right,0px)}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
-html,body{margin:0;height:100%;background:var(--bg);overflow:hidden}
+/* Ύψος εφαρμογής: στον browser όσο η σελίδα· ως εφαρμογή (οθόνη Αφετηρίας) όλη η οθόνη.
+   Το iOS 26 στις εφαρμογές της οθόνης Αφετηρίας κρατά κενό κάτω σαν να υπήρχε η μπάρα του Safari,
+   γι' αυτό τίποτα δεν κρέμεται από το «κάτω μέρος της οθόνης» (position:fixed; bottom:0)·
+   όλα μετριούνται από πάνω, μέσα σε ένα body με ύψος που το βάζει το hub.js (--appH). */
+html{height:var(--appH,100%);margin:0;background:var(--bg);overflow:hidden}
+@media (display-mode:standalone){html{height:var(--appH,100vh)}}
+body{margin:0;height:100%;background:var(--bg);overflow:hidden;position:relative}
 body{color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.45;-webkit-text-size-adjust:100%}
 button,input,select,textarea{font:inherit;color:inherit}
 button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
@@ -32,13 +38,13 @@ p,h1,h2,h3{margin:0}
 .hide{display:none!important}
 
 /* ---------- κέλυφος: οθόνες και μπάρα ---------- */
-#views{position:fixed;left:0;right:0;top:0;bottom:var(--tabH)}
+#views{position:absolute;left:0;right:0;top:0;bottom:var(--tabH)}
 .view{position:absolute;top:0;right:0;bottom:0;left:0;display:none}
 .view.on{display:block}
 #v-today{overflow-y:auto;overflow-x:hidden;-webkit-overflow-scrolling:touch;overscroll-behavior-y:contain}
 .fv{padding:var(--safeT) var(--safeR) 0 var(--safeL);background:var(--bg)}
 .fv iframe{display:block;width:100%;height:100%;border:0;background:transparent}
-#tabs{position:fixed;left:0;right:0;bottom:0;height:var(--tabH);padding:0 var(--safeR) env(safe-area-inset-bottom,0px) var(--safeL);
+#tabs{position:absolute;left:0;right:0;bottom:0;height:var(--tabH);padding:0 var(--safeR) env(safe-area-inset-bottom,0px) var(--safeL);
   display:grid;grid-template-columns:repeat(5,minmax(0,1fr));background:#0E0E11;border-top:1px solid var(--hair);z-index:10}
 @media (min-width:700px){#tabs{grid-template-columns:repeat(5,minmax(0,120px));justify-content:center}}
 #tabs button{display:flex;flex-direction:column;align-items:center;justify-content:center;gap:3px;color:#74747D;font-size:11px;font-weight:500;text-align:center}
@@ -134,7 +140,7 @@ p,h1,h2,h3{margin:0}
 .install{margin-top:14px;font-size:13px;color:var(--faint);text-align:center}
 
 /* ---------- φύλλα ---------- */
-.sheet{position:fixed;top:0;right:0;bottom:0;left:0;background:var(--bg);z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch}
+.sheet{position:absolute;top:0;right:0;bottom:0;left:0;background:var(--bg);z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch}
 .sheet .w{padding-bottom:calc(30px + env(safe-area-inset-bottom,0px))}
 .sheet .back{font-size:15px;color:var(--mute);padding:10px 0}
 .sheet h1{font-size:28px;font-weight:600;letter-spacing:-.02em;margin-top:4px}
@@ -167,7 +173,7 @@ input[type=date]{min-height:46px}
 .cl .auto{font:500 13px var(--mono);color:var(--exam);text-align:right}
 .cl .tg{grid-column:1/-1}
 .btn{display:block;width:100%;padding:14px 12px;text-align:center;border:1px solid var(--hair2);background:var(--panel);font-weight:600;font-size:15px}
-.toast{position:fixed;left:50%;bottom:calc(var(--tabH) + 14px);transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);
+.toast{position:absolute;left:50%;bottom:calc(var(--tabH) + 14px);transform:translateX(-50%);z-index:30;background:var(--ink);color:var(--bg);
   font-size:14px;font-weight:600;padding:10px 14px;white-space:nowrap;transition:opacity .3s}
 .ver{font:500 12px var(--mono);color:var(--faint);text-align:center;margin-top:16px}
 /* μικρές οθόνες (iPhone SE): χωρίς το XP στην κεφαλίδα, πιο σφιχτή εβδομάδα */
