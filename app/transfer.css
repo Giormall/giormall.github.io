@@ -1,0 +1,14 @@
+/* Το πάνελ της μεταφοράς δεδομένων (transfer.js): στο Mallou και στις σελίδες μεταφοράς του MallouGames και του Σήματα Β. */
+.xf{--x-ink:#EDEDEF;--x-paper:#09090B;--x-panel:#111114;--x-mute:#8B8B94;--x-hair:#26262B;--x-pen:#6E9BFF;--x-bad:#F2555A}
+.xf-k{font:500 12px/1.4 "IBM Plex Mono",ui-monospace,Menlo,monospace;letter-spacing:.05em;text-transform:uppercase;color:var(--x-mute);margin-top:14px}
+.xf-v{margin:4px 0 12px}
+.xf-btn{display:block;width:100%;padding:14px 12px;text-align:center;background:var(--x-ink);color:var(--x-paper);font-weight:600;border:1px solid var(--x-ink);cursor:pointer}
+.xf-btn.ghost{background:var(--x-panel);color:var(--x-ink);border-color:var(--x-hair);margin-top:10px}
+.xf-btn:disabled{opacity:.4}
+.xf-note{font-size:13px;color:var(--x-mute);margin-top:7px}
+.xf-code{margin-top:16px}
+.xf-code summary{cursor:pointer;color:var(--x-pen);padding:6px 0}
+.xf-code textarea{margin-top:8px;font:13px "IBM Plex Mono",ui-monospace,Menlo,monospace}
+.xf-st{margin-top:14px;font-size:14px;min-height:1.5em}
+.xf-st.ok{color:var(--x-pen)}.xf-st.bad{color:var(--x-bad)}
+.xf textarea{width:100%;background:var(--x-panel);border:1px solid var(--x-hair);color:var(--x-ink);padding:11px 12px;border-radius:0;-webkit-appearance:none;appearance:none}

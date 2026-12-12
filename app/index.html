@@ -1,0 +1,216 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="theme-color" content="#09090B">
+<meta name="color-scheme" content="dark">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mallou">
+<title>Mallou</title>
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="apple-touch-icon" href="icon-180.png">
+<link rel="icon" href="icon-192.png">
+<link rel="stylesheet" href="fonts/fonts.css">
+<link rel="stylesheet" href="transfer.css">
+<style>
+/* Ίδια γλώσσα με το Διάβασμα: μαύρο, λευκό, γκρι και ένα μπλε. Τετράγωνες γωνίες παντού. */
+:root{color-scheme:dark;--paper:#09090B;--panel:#111114;--panel2:#17171B;--ink:#EDEDEF;--mute:#8B8B94;--faint:#5C5C66;--hair:#26262B;
+  --pen:#6E9BFF;--penbg:#10182B;--bad:#F2555A;--badbg:#2A1215;
+  --ui:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;background:var(--paper)}
+body{color:var(--ink);font-family:var(--ui);font-size:16px;line-height:1.5;-webkit-text-size-adjust:100%;overflow-x:hidden;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+button,input,select,textarea{font:inherit;color:inherit}
+button{background:none;border:0;padding:0;cursor:pointer;text-align:left}
+a{color:inherit;text-decoration:none}
+button:focus-visible,a:focus-visible,input:focus-visible,select:focus-visible,summary:focus-visible{outline:2px solid var(--pen);outline-offset:2px}
+p,h1,h2,h3{margin:0}
+.w{max-width:560px;margin:0 auto;padding:14px 18px 40px}
+.k{font:500 12px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute)}
+.k b{color:var(--ink);font-weight:500}
+h1{font:600 34px/1.08 var(--ui);letter-spacing:-.02em;margin-top:6px}
+h2.sec{font:500 12px/1.4 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--mute);margin:34px 0 10px;display:flex;justify-content:space-between;align-items:baseline;gap:10px}
+h2.sec button{font:inherit;color:var(--pen);text-transform:none;letter-spacing:0}
+.top{display:flex;align-items:flex-end;justify-content:space-between;gap:12px;padding-top:8px}
+.icon-btn{width:44px;height:44px;display:grid;place-items:center;border:1px solid var(--hair);color:var(--mute)}
+.icon-btn svg{width:20px;height:20px}
+.mute{color:var(--mute)}
+.hide{display:none!important}
+
+/* σήμερα */
+.tl{margin-top:16px;border-top:1px solid var(--hair)}
+.ev{display:grid;grid-template-columns:92px minmax(0,1fr) auto;gap:2px 12px;align-items:start;padding:12px 0;border-bottom:1px solid var(--hair)}
+.ev .t{font:500 13px/1.5 var(--mono);color:var(--mute);padding-top:2px;white-space:nowrap}
+.ev .b{min-width:0}
+.ev .b b{font-weight:600;display:block}
+.ev .b span{display:block;color:var(--mute);font-size:14px}
+.ev .tag{font:500 11px/1 var(--mono);letter-spacing:.05em;text-transform:uppercase;color:var(--faint);padding-top:5px}
+.ev.study{border-left:3px solid var(--pen);padding-left:10px;margin-left:-13px;background:linear-gradient(90deg,var(--penbg),transparent 70%)}
+.ev.study .t{color:var(--pen)}
+.ev.exam .tag,.ev.exam .t{color:var(--bad)}
+.ev.past{opacity:.42}
+.ev.all{grid-template-columns:minmax(0,1fr) auto}
+.go{display:inline-flex;align-items:center;gap:6px;padding:8px 12px;background:var(--ink);color:var(--paper);font-weight:600;font-size:14px;white-space:nowrap}
+.go svg{width:12px;height:12px}
+.empty{padding:16px 0;color:var(--mute);border-bottom:1px solid var(--hair)}
+.empty a,.note a{color:var(--pen)}
+
+/* εφαρμογές */
+.apps{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--hair);border:1px solid var(--hair);margin-top:10px}
+.app{background:var(--panel);padding:14px 14px 16px;min-height:118px;display:flex;flex-direction:column;justify-content:space-between;gap:12px}
+.app:active{background:var(--panel2)}
+.app svg{width:26px;height:26px;color:var(--ink)}
+.app b{display:block;font-weight:600;font-size:17px;line-height:1.2}
+.app small{display:block;color:var(--mute);font-size:13px;line-height:1.35;margin-top:3px}
+
+/* πλάνο */
+.banner{border:1px solid var(--hair);background:var(--panel);padding:12px 14px;font-size:14.5px;color:var(--mute)}
+.banner b{color:var(--ink);font-weight:600}
+.crs{padding:13px 0;border-bottom:1px solid var(--hair)}
+.crs .r1{display:flex;justify-content:space-between;gap:10px;align-items:baseline}
+.crs .r1 b{font-weight:600;min-width:0}
+.crs .r1 em{font:500 12px/1.4 var(--mono);font-style:normal;color:var(--mute);white-space:nowrap;text-transform:uppercase;letter-spacing:.03em}
+.crs .r1 em.ex{color:var(--bad)}
+.bar{height:3px;background:var(--hair);margin:9px 0 7px;position:relative}
+.bar i{position:absolute;left:0;top:0;bottom:0;background:var(--pen)}
+.crs .r2{font-size:13.5px;color:var(--mute)}
+.crs .r2 .bad{color:var(--bad)}
+.warn{margin-top:12px;border-left:3px solid var(--bad);background:var(--badbg);padding:10px 12px;font-size:14px}
+.warn+.warn{margin-top:6px}
+.note{margin-top:12px;font-size:14px;color:var(--mute)}
+
+/* επόμενες μέρες */
+.day{border-bottom:1px solid var(--hair)}
+.day>button{width:100%;display:grid;grid-template-columns:86px minmax(0,1fr) 16px;gap:10px;padding:12px 0;align-items:center}
+.day .d{font:500 13px/1.3 var(--mono);color:var(--mute);text-transform:uppercase}
+.day .s{font-size:14.5px;min-width:0}
+.day .s i{font-style:normal;color:var(--mute)}
+.day .s .chip{display:inline-block;margin-right:10px;white-space:nowrap}
+.day .s .chip u{text-decoration:none;color:var(--mute);font-family:var(--mono);font-size:12.5px;margin-left:4px}
+.day .ch{color:var(--faint);transition:transform .15s}
+.day.open .ch{transform:rotate(90deg)}
+.day .det{padding:0 0 10px 96px;display:none}
+.day.open .det{display:block}
+.det .ln{padding:5px 0;font-size:14px}
+.det .ln b{font-family:var(--mono);font-weight:500;font-size:12.5px;color:var(--pen);margin-right:8px}
+.det .ln span{color:var(--mute)}
+
+/* κουμπιά κάτω */
+.row2{display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-top:30px}
+.btn{display:block;width:100%;padding:14px 12px;text-align:center;border:1px solid var(--hair);background:var(--panel);font-weight:600;font-size:15px}
+.btn.pri{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.install{margin-top:22px;font-size:13.5px;color:var(--mute);border-top:1px solid var(--hair);padding-top:14px}
+
+/* φύλλα (ρυθμίσεις, μεταφορά) */
+.sheet{position:fixed;inset:0;background:var(--paper);z-index:20;overflow-y:auto;-webkit-overflow-scrolling:touch;
+  padding:env(safe-area-inset-top,0) env(safe-area-inset-right,0) env(safe-area-inset-bottom,0) env(safe-area-inset-left,0)}
+.sheet .hd{display:flex;align-items:center;gap:12px;padding:8px 0 4px}
+.sheet .hd button{font:500 13px var(--mono);color:var(--mute);padding:10px 0}
+.fld{padding:16px 0;border-bottom:1px solid var(--hair)}
+.fld>label,.fld>.lb{display:block;font-weight:600;margin-bottom:4px}
+.fld .hint{font-size:13.5px;color:var(--mute);margin-bottom:10px}
+.step{display:flex;align-items:center;gap:0;border:1px solid var(--hair);width:max-content}
+.step button{width:52px;height:46px;display:grid;place-items:center;font-size:22px;color:var(--ink)}
+.step output{min-width:96px;text-align:center;font:500 16px var(--mono);border-left:1px solid var(--hair);border-right:1px solid var(--hair);line-height:46px}
+.wk{display:grid;grid-template-columns:repeat(7,1fr);gap:6px}
+.wk label{position:relative}
+.wk input{position:absolute;opacity:0;inset:0;margin:0}
+.wk span{display:block;text-align:center;padding:11px 0;border:1px solid var(--hair);font:500 13px var(--mono)}
+.wk input:checked+span{background:var(--ink);color:var(--paper);border-color:var(--ink)}
+.wk input:focus-visible+span{outline:2px solid var(--pen);outline-offset:2px}
+.tg{display:flex;align-items:center;justify-content:space-between;gap:14px;cursor:pointer}
+.tg input{appearance:none;-webkit-appearance:none;width:50px;height:28px;border:1px solid var(--hair);background:var(--panel2);position:relative;flex:none;margin:0;cursor:pointer}
+.tg input::after{content:"";position:absolute;top:3px;left:3px;width:20px;height:20px;background:var(--mute);transition:transform .15s}
+.tg input:checked{background:var(--pen);border-color:var(--pen)}
+.tg input:checked::after{transform:translateX(22px);background:var(--paper)}
+.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+input[type=time],input[type=date],input[type=number],select,textarea{width:100%;min-width:0;background:var(--panel);border:1px solid var(--hair);padding:11px 12px;border-radius:0;-webkit-appearance:none;appearance:none}
+input[type=date]{min-height:46px}
+.fld>label.tg{display:flex;font-weight:400}
+.cl{display:grid;grid-template-columns:minmax(0,1fr) 170px;gap:10px 12px;align-items:center;padding:14px 0;border-top:1px solid var(--hair)}
+.cl .nm{min-width:0;font-weight:600}
+.cl .nm small{display:block;color:var(--mute);font-size:12.5px;font-weight:400}
+.cl .ex{font-size:14px;color:var(--mute)}
+.cl .auto{font:500 13px var(--mono);color:var(--bad);text-align:right}
+.cl .tg{grid-column:1/-1}
+
+@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+</style>
+</head>
+<body>
+<div class="w" id="home">
+  <div class="top">
+    <div>
+      <p class="k" id="date">Mallou</p>
+      <h1>Σήμερα</h1>
+    </div>
+    <button class="icon-btn" id="openSet" aria-label="Ρυθμίσεις πλάνου">
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6" stroke-linecap="square"><path d="M4 7h9M17 7h3M4 17h3M11 17h9"/><rect x="13" y="5" width="4" height="4"/><rect x="7" y="15" width="4" height="4"/></svg>
+    </button>
+  </div>
+  <div class="tl" id="today" aria-live="polite"><p class="empty">Φορτώνει…</p></div>
+
+  <h2 class="sec">Εφαρμογές</h2>
+  <nav class="apps" aria-label="Εφαρμογές">
+    <a class="app" href="planner/" data-app>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><rect x="3.5" y="5" width="17" height="15.5"/><path d="M3.5 10h17M8 3v4M16 3v4M7.5 14h3M7.5 17h6"/></svg>
+      <span><b>Πρόγραμμα</b><small id="subPlan">Βάρδιες, σχολή, εξετάσεις</small></span>
+    </a>
+    <a class="app" href="study/" data-app>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linecap="square"><path d="M4 5.5h6.5c1 0 1.5.6 1.5 1.5v13c0-1-.6-1.5-1.5-1.5H4zM20 5.5h-6.5c-1 0-1.5.6-1.5 1.5v13c0-1 .6-1.5 1.5-1.5H20z"/></svg>
+      <span><b>Διάβασμα</b><small id="subStudy">Γ εξάμηνο</small></span>
+    </a>
+    <a class="app" href="../simata/" data-app>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" stroke-linejoin="miter"><path d="M12 3.2 21 19.5H3z"/><path d="M12 9.5v5M12 16.6v.9"/></svg>
+      <span><b>Σήματα Β</b><small>Θεωρία διπλώματος</small></span>
+    </a>
+    <a class="app" href="../mallougames/" data-app>
+      <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3.5" y="3.5" width="7" height="7"/><rect x="13.5" y="3.5" width="7" height="7"/><rect x="3.5" y="13.5" width="7" height="7"/><rect x="13.5" y="13.5" width="7" height="7" fill="currentColor"/></svg>
+      <span><b>MallouGames</b><small>Παιχνίδια με φίλους</small></span>
+    </a>
+  </nav>
+
+  <h2 class="sec"><span>Πλάνο διαβάσματος</span><button id="openSet2">Ρυθμίσεις</button></h2>
+  <div id="planHead"></div>
+  <div id="courses"></div>
+  <div id="warns"></div>
+
+  <h2 class="sec">Επόμενες μέρες</h2>
+  <div id="days"></div>
+
+  <div class="row2">
+    <button class="btn" id="openXfer">Μεταφορά δεδομένων</button>
+    <a class="btn" href="planner/">Άνοιξε το Πρόγραμμα</a>
+  </div>
+  <p class="install hide" id="install">Για ένα εικονίδιο στο iPhone: πάτα <b>Κοινοποίηση</b> και μετά <b>Προσθήκη στην οθόνη Αφετηρίας</b>. Θα δουλεύει και χωρίς ίντερνετ.</p>
+</div>
+
+<section class="sheet hide" id="set" role="dialog" aria-modal="true" aria-labelledby="setT">
+  <div class="w">
+    <div class="hd"><button id="closeSet">← Πίσω</button></div>
+    <h1 id="setT" style="font-size:28px">Ρυθμίσεις πλάνου</h1>
+    <p class="mute" style="margin-top:6px;font-size:14.5px">Αλλάζουν αμέσως το πλάνο. Μένουν μόνο σε αυτό το κινητό.</p>
+    <div id="setBody"></div>
+  </div>
+</section>
+
+<section class="sheet hide" id="xfer" role="dialog" aria-modal="true" aria-labelledby="xferT">
+  <div class="w">
+    <div class="hd"><button id="closeXfer">← Πίσω</button></div>
+    <h1 id="xferT" style="font-size:28px">Μεταφορά δεδομένων</h1>
+    <p class="mute" style="margin-top:6px;font-size:14.5px">Στο iPhone κάθε εικονίδιο κρατά τα δικά του δεδομένα. Για να έρθουν εδώ οι φίλοι του MallouGames ή η πρόοδος από τα παλιά εικονίδια, άνοιξε το παλιό, πάτα «Μεταφορά δεδομένων» κάτω κάτω, βγάλε αρχείο και φέρ' το από εδώ. Για το παλιό Πρόγραμμα: Ρυθμίσεις → Αντίγραφο.</p>
+    <div id="xferBody"></div>
+  </div>
+</section>
+
+<script src="planner/core.js"></script>
+<script src="plan.js"></script>
+<script src="transfer.js"></script>
+<script src="hub.js"></script>
+</body>
+</html>

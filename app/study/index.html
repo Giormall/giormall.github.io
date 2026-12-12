@@ -1,0 +1,438 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="theme-color" content="#09090B">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mallou">
+<title>Διάβασμα · Mallou</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<link rel="apple-touch-icon" href="../icon-180.png">
+<link rel="stylesheet" href="../fonts/fonts.css">
+<style>
+/* Σκούρο και λιτό: μαύρο, λευκό, γκρι και ένα μπλε. Το κόκκινο εμφανίζεται μόνο στη ζημιά. */
+:root{color-scheme:dark;--paper:#09090B;--panel:#131316;--ink:#EDEDEF;--mute:#8B8B94;--hair:#26262B;--pen:#6E9BFF;--cy:#6E9BFF;--ok:#6E9BFF;--bad:#F2555A;--okbg:#10182B;--badbg:#2A1215;--hbg:#09090B;--hfg:#EDEDEF;--hac:#6E9BFF;
+--ui:"IBM Plex Sans",-apple-system,"Segoe UI",sans-serif;--mono:"IBM Plex Mono",ui-monospace,Menlo,monospace}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+*{box-sizing:border-box}
+html,body{margin:0}
+body{background:var(--paper);color:var(--ink);font-family:var(--ui);font-size:17px;line-height:1.55;-webkit-text-size-adjust:100%;overflow-x:hidden}
+#app{max-width:560px;margin:0 auto;padding:calc(16px + env(safe-area-inset-top,0px)) 18px calc(56px + env(safe-area-inset-bottom,0px))}
+#app.shake{animation:shake .3s}
+@keyframes shake{25%{transform:translateX(-7px)}50%{transform:translateX(6px)}75%{transform:translateX(-3px)}}
+#fx{position:fixed;inset:0;pointer-events:none;opacity:0;z-index:9}
+#fx.ok{background:var(--pen);animation:fl .4s ease-out}
+#fx.bad{background:var(--bad);animation:fl .5s ease-out}
+@keyframes fl{from{opacity:.28}to{opacity:0}}
+#cv{position:fixed;inset:0;width:100%;height:100%;pointer-events:none;z-index:10}
+p{margin:0}
+button{font:inherit;color:inherit;cursor:pointer;border:0;background:none;padding:0;-webkit-tap-highlight-color:transparent;text-align:left}
+button:focus-visible,input:focus-visible{outline:2px solid var(--pen);outline-offset:3px}
+.k{font:500 12px/1.4 var(--mono);letter-spacing:.04em;text-transform:uppercase;color:var(--mute)}
+.k b{color:var(--ink);font-weight:500}
+h1{font:600 32px/1.12 var(--ui);letter-spacing:-.02em;margin:10px 0 0;text-wrap:balance}
+h1 span{color:var(--pen)}
+h2{font:600 25px/1.2 var(--ui);letter-spacing:-.015em;margin:8px 0 0;text-wrap:balance}
+h2.q{font-size:20px;line-height:1.35;letter-spacing:-.005em}
+.mute{color:var(--mute);font-size:15px}
+.mute b{color:var(--ink)!important;font-weight:500}
+.rule{margin-top:18px;animation:rise .2s ease both}
+@keyframes rise{from{opacity:0;transform:translateY(8px)}}
+.prose{display:flex;flex-direction:column;gap:12px;margin-top:14px}
+.prose ul{margin:0;padding:0;list-style:none;display:flex;flex-direction:column;gap:9px}
+.prose li{padding-left:14px;border-left:1px solid var(--hair)}
+.prose b{font-weight:600;color:#fff}
+.prose em{font-style:normal;color:var(--pen)}
+code,.n{font-family:var(--mono);font-size:.92em;font-variant-numeric:tabular-nums}
+.calc{font:400 14px/1.7 var(--mono);background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:10px 12px;overflow-x:auto;white-space:pre}
+.fig{color:var(--ink);width:100%;height:auto;display:block;margin:4px 0}
+.fig text{font:400 10.5px var(--mono);fill:var(--mute)}
+.alt{border:1px solid var(--hair);border-radius:8px;padding:14px;display:flex;flex-direction:column;gap:10px;background:var(--panel)}
+.alt .k{color:var(--pen)}
+.ctx{background:var(--panel);border:1px solid var(--hair);border-radius:8px;padding:12px 14px;margin-top:12px;font-size:16px}
+.act{display:flex;flex-direction:column;gap:10px;margin-top:22px}
+.btn{display:block;width:100%;background:var(--ink);color:#09090B;font-weight:600;padding:14px 16px;border-radius:8px;text-align:center;transition:transform .08s}
+.btn:active{transform:scale(.98)}
+.btn[disabled]{background:var(--hair);color:var(--mute);cursor:default}
+.btn.line{background:transparent;color:var(--ink);box-shadow:inset 0 0 0 1px var(--hair);font-weight:500}
+.btn.red{background:var(--bad);color:#fff}
+.txt{color:var(--mute);font:400 13px var(--mono);text-decoration:underline;text-underline-offset:3px;padding:8px 0}
+.hud{display:flex;align-items:center;gap:14px;font:500 13px var(--mono);color:var(--mute)}
+.hud #bk{padding:6px 0;color:var(--mute)}
+.toc button[disabled]{cursor:default}
+.hud #out{font-size:16px;padding:6px 8px 6px 0;color:var(--mute)}
+.hud .sp{flex:1}
+.ttl{display:flex;align-items:center;gap:5px}
+.ttl i{width:8px;height:8px;border-radius:50%;background:var(--bad)}
+.ttl i.off{background:var(--hair)}
+.cmb{color:var(--pen)}
+.cmb.hot{animation:pulse .35s ease-out}
+@keyframes pulse{from{transform:scale(1.6)}}
+.hud .xp b{color:var(--ink);font-weight:500}
+.ticks{display:flex;gap:3px;margin-top:12px}
+.ticks i{flex:1;height:3px;border-radius:2px;background:var(--hair)}
+.ticks i.d{background:var(--ink)}.ticks i.c{background:var(--pen)}
+.boss{margin-top:14px}
+.boss .k{display:flex;justify-content:space-between;color:var(--bad)}
+.boss .hp{display:flex;gap:3px;margin-top:6px}
+.boss .hp i{flex:1;height:6px;border-radius:2px;background:var(--bad)}
+.boss .hp i.x{background:var(--hair)}
+.hero{padding:8px 0 0}
+.rk{display:flex;align-items:baseline;justify-content:space-between;margin-top:20px}
+.rk .rn{font:500 15px var(--mono);color:var(--ink)}
+.rk .xv{font:400 13px var(--mono);color:var(--mute)}
+.xpb{height:3px;border-radius:2px;background:var(--hair);margin-top:8px;overflow:hidden}
+.xpb i{display:block;height:100%;background:var(--pen);transition:width .8s cubic-bezier(.2,.8,.2,1)}
+.map{width:100%;height:auto;display:block;margin-top:18px;border:1px solid var(--hair);border-radius:8px;background:var(--panel)}
+.map .road{fill:none;stroke:#3A3A42;stroke-width:1.2}
+.map .went{fill:none;stroke:var(--hac);stroke-width:1.8}
+.map .sh{fill:var(--panel);stroke:#5A5A64;stroke-width:1.2}
+.map .d .sh{fill:var(--hac);stroke:var(--hac)}
+.map .cur .sh{stroke:var(--hac);stroke-width:1.8}
+.map .ping{fill:none;stroke:var(--hac);stroke-width:1}
+.map text{font:500 9.5px var(--mono);fill:var(--mute)}
+.map .d text,.map .cur text{fill:var(--ink)}
+.map .hit{fill:transparent;cursor:pointer}
+.map .pkt{fill:#fff}
+.toc{margin-top:22px;border-top:1px solid var(--hair)}
+.toc button{display:flex;align-items:baseline;gap:12px;width:100%;padding:14px 0;border-bottom:1px solid var(--hair)}
+.toc .no{font:400 13px var(--mono);color:var(--mute);width:24px;flex:none}
+.toc .ti{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
+.toc .ti b{font-weight:500;font-size:17px;line-height:1.3}
+.toc .sc{font:400 14px var(--mono);color:var(--mute);white-space:nowrap}
+.toc .done .sc{color:var(--pen)}
+.toc .fin .no{color:var(--bad)}
+.foot{display:flex;justify-content:flex-end;margin-top:14px}
+.opts{margin-top:14px;display:flex;flex-direction:column;gap:8px}
+.opt{display:flex;gap:12px;width:100%;padding:13px 14px;border:1px solid var(--hair);border-radius:8px}
+.opt .l{font:500 14px/1.7 var(--mono);width:16px;flex:none;color:var(--mute)}
+.opt .c{flex:1;min-width:0;display:flex;flex-direction:column;gap:5px}
+.opt .why{font-size:15px;color:var(--mute)}
+.opt.sel{border-color:var(--ink);background:var(--panel)}.opt.sel .l{color:var(--ink)}
+.opt.right{border-color:var(--pen);background:var(--okbg)}.opt.right .l{color:var(--pen)}.opt.right .why{color:#B9CEFF}
+.opt.wrong{border-color:var(--bad);background:var(--badbg)}.opt.wrong .l{color:var(--bad)}
+.inrow{display:flex;align-items:baseline;gap:10px;margin-top:16px;border:1px solid var(--hair);border-radius:8px;padding:4px 14px;background:var(--panel)}
+.inrow:focus-within{border-color:var(--ink)}
+.inrow input{flex:1;min-width:0;font:500 22px var(--mono);padding:10px 0;border:0;background:transparent;color:var(--ink);border-radius:0}
+.inrow input::placeholder{color:#3A3A42}
+.inrow input:focus{outline:none}
+.inrow span{font:400 13px var(--mono);color:var(--mute);white-space:nowrap}
+.seq{display:flex;flex-direction:column;gap:6px;margin-top:14px;min-height:48px}
+.seq button{display:flex;gap:12px;padding:11px 14px;border:1px solid var(--ink);border-radius:8px;width:100%}
+.seq .n{color:var(--mute);width:16px}
+.pool{display:flex;flex-wrap:wrap;gap:8px;margin-top:14px}
+.pool button{border:1px solid var(--hair);border-radius:8px;padding:9px 13px;font-size:16px}
+.fb{margin-top:18px;padding:14px;border-radius:8px;display:flex;flex-direction:column;gap:10px;animation:rise .2s ease both}
+.fb.ok{background:var(--okbg);border:1px solid #2B3F6B}
+.fb.bad{background:var(--badbg);border:1px solid #5A2327}
+.fb.hint{background:var(--panel);border:1px solid var(--hair)}
+.fb .prose{margin-top:0}
+.verd{font:500 14px var(--mono);display:flex;align-items:baseline;justify-content:space-between;gap:10px;text-transform:uppercase;letter-spacing:.04em}
+.fb.ok .verd{color:var(--pen)}.fb.bad .verd{color:var(--bad)}
+.verd small{font:400 13px var(--mono);color:var(--mute);text-transform:none;letter-spacing:0}
+.big{font:600 56px/1 var(--ui);letter-spacing:-.03em;margin-top:12px;font-variant-numeric:tabular-nums}
+.big.y{color:var(--ink)}.big.r{color:var(--bad);font-size:40px}
+.stat{display:flex;gap:26px;margin-top:20px;font:400 12px var(--mono);color:var(--mute);text-transform:uppercase;letter-spacing:.04em}
+.stat b{display:block;font:600 24px/1.2 var(--ui);color:var(--ink);letter-spacing:-.01em}
+.res{display:flex;flex-wrap:wrap;gap:5px;margin-top:20px}
+.res i{width:14px;height:14px;border-radius:3px;animation:pop .25s ease-out both}
+.res i.a{background:var(--pen)}.res i.b{background:#3A4F80}.res i.z{background:var(--bad)}
+@keyframes pop{from{transform:scale(0)}}
+.leg{font:400 12px var(--mono);color:var(--mute);margin-top:8px}
+.up{border:1px solid var(--pen);color:var(--pen);border-radius:8px;padding:10px 14px;margin-top:20px;font:500 14px var(--mono);animation:rise .3s .5s ease both}
+</style>
+</head>
+<body>
+<div id="app"></div>
+<div id="fx"></div>
+<canvas id="cv"></canvas>
+<script>
+"use strict";
+const S='fill="none" stroke="currentColor" stroke-width="1.5"',D='fill="currentColor"';
+const FIG={
+conn:`<svg class="fig" viewBox="0 0 320 84" role="img" aria-label="Αριστερά δύο κόμβοι με δική τους ζεύξη. Δεξιά τέσσερις κόμβοι πάνω σε κοινό καλώδιο."><g ${S}><circle cx="30" cy="28" r="9"/><circle cx="120" cy="28" r="9"/><path d="M39 28H111"/><path d="M178 44H312"/><path d="M195 20v24M232 20v24M269 20v24M306 20v24"/></g><g ${D}><circle cx="195" cy="16" r="5"/><circle cx="232" cy="16" r="5"/><circle cx="269" cy="16" r="5"/><circle cx="306" cy="16" r="5"/></g><text x="75" y="70" text-anchor="middle">σημείο προς σημείο</text><text x="245" y="70" text-anchor="middle">κοινό μέσο</text></svg>`,
+sw:`<svg class="fig" viewBox="0 0 320 112" role="img" aria-label="Πάνω ένα δεσμευμένο μονοπάτι από τον Α στον Β. Κάτω χωριστά πακέτα που ταξιδεύουν από κόμβο σε κόμβο."><g ${S}><path d="M28 24H292" stroke-width="5"/><path d="M28 78H292"/></g><g fill="var(--paper)" stroke="currentColor" stroke-width="1.5"><circle cx="20" cy="24" r="9"/><rect x="100" y="14" width="20" height="20"/><rect x="200" y="14" width="20" height="20"/><circle cx="300" cy="24" r="9"/><circle cx="20" cy="78" r="9"/><rect x="100" y="68" width="20" height="20"/><rect x="200" y="68" width="20" height="20"/><circle cx="300" cy="78" r="9"/></g><g ${D}><rect x="48" y="73" width="12" height="10"/><rect x="66" y="73" width="12" height="10"/><rect x="152" y="73" width="12" height="10"/><rect x="250" y="73" width="12" height="10"/></g><text x="160" y="52" text-anchor="middle">κύκλωμα: το μονοπάτι είναι δεσμευμένο</text><text x="160" y="106" text-anchor="middle">πακέτα: το καθένα προωθείται χωριστά</text></svg>`,
+topo:`<svg class="fig" viewBox="0 0 320 96" role="img" aria-label="Τέσσερις τοπολογίες: αστέρας, δακτύλιος, δίαυλος, δένδρο."><g ${S}><path d="M40 40L40 14M40 40L64 32M40 40L55 62M40 40L25 62M40 40L16 32"/><circle cx="120" cy="40" r="23"/><path d="M172 40H238M182 40V22M198 40V58M214 40V22M230 40V58"/><path d="M282 16L266 40M282 16L298 40M266 40L257 64M266 40L275 64M298 40L289 64M298 40L307 64"/></g><g ${D}><rect x="35" y="35" width="10" height="10"/><circle cx="40" cy="14" r="4"/><circle cx="64" cy="32" r="4"/><circle cx="55" cy="62" r="4"/><circle cx="25" cy="62" r="4"/><circle cx="16" cy="32" r="4"/><circle cx="120" cy="17" r="4"/><circle cx="142" cy="33" r="4"/><circle cx="134" cy="59" r="4"/><circle cx="106" cy="59" r="4"/><circle cx="98" cy="33" r="4"/><circle cx="182" cy="20" r="4"/><circle cx="198" cy="60" r="4"/><circle cx="214" cy="20" r="4"/><circle cx="230" cy="60" r="4"/><circle cx="282" cy="16" r="4"/><circle cx="266" cy="40" r="4"/><circle cx="298" cy="40" r="4"/><circle cx="257" cy="64" r="4"/><circle cx="275" cy="64" r="4"/><circle cx="289" cy="64" r="4"/><circle cx="307" cy="64" r="4"/></g><text x="40" y="88" text-anchor="middle">αστέρας</text><text x="120" y="88" text-anchor="middle">δακτύλιος</text><text x="205" y="88" text-anchor="middle">δίαυλος</text><text x="282" y="88" text-anchor="middle">δένδρο</text></svg>`,
+lay:`<svg class="fig" viewBox="0 0 320 124" role="img" aria-label="Δύο συστήματα με τρία επίπεδα το καθένα. Οριζόντια ανάμεσα στα ίδια επίπεδα το πρωτόκολλο, κάθετα προς το πάνω επίπεδο η υπηρεσία."><g ${S}><rect x="14" y="8" width="92" height="26"/><rect x="14" y="46" width="92" height="26"/><rect x="14" y="84" width="92" height="26"/><rect x="214" y="8" width="92" height="26"/><rect x="214" y="46" width="92" height="26"/><rect x="214" y="84" width="92" height="26"/><path d="M106 21H214M106 59H214" stroke-dasharray="4 4"/><path d="M106 97H214" stroke-width="3"/><path d="M60 46V34M60 84V72M260 46V34M260 84V72"/></g><text x="60" y="25" text-anchor="middle">επίπεδο 3</text><text x="60" y="63" text-anchor="middle">επίπεδο 2</text><text x="60" y="101" text-anchor="middle">επίπεδο 1</text><text x="260" y="25" text-anchor="middle">επίπεδο 3</text><text x="260" y="63" text-anchor="middle">επίπεδο 2</text><text x="260" y="101" text-anchor="middle">επίπεδο 1</text><text x="160" y="16" text-anchor="middle">πρωτόκολλο 3</text><text x="160" y="54" text-anchor="middle">πρωτόκολλο 2</text><text x="160" y="92" text-anchor="middle">φυσικό μέσο</text><text x="160" y="120" text-anchor="middle">κάθετα ↑ : υπηρεσία προς το πάνω επίπεδο</text></svg>`
+};
+let T=[], LEC=null, IDX=null;
+/* ---------- κατάσταση ---------- */
+const KEY="diktya-d1-v1";
+let save={};
+try{save=JSON.parse(localStorage.getItem(KEY)||"{}")||{}}catch(e){save={}}
+if(typeof save.xp!=="number") save.xp=0;
+if(!save.L) save.L={};
+(function(){const old={};Object.keys(save).forEach(k=>{if(/^(t\d+|final)$/.test(k)){old[k]=save[k];delete save[k]}});if(Object.keys(old).length) save.L["dik-01"]=Object.assign(old,save.L["dik-01"]||{});})();
+const PR=()=>save.L[LEC.id]||(save.L[LEC.id]={});
+const pad=n=>String(n).padStart(2,"0");
+const persist=()=>{try{localStorage.setItem(KEY,JSON.stringify(save))}catch(e){}};
+const app=document.getElementById("app"), $=id=>document.getElementById(id);
+const fmt=n=>String(n).replace(".",",");
+const nf=n=>Math.round(n).toString().replace(/\B(?=(\d{3})+(?!\d))/g,".");
+const AB=["Α","Β","Γ","Δ"];
+const STILL=!!(window.matchMedia&&matchMedia("(prefers-reduced-motion:reduce)").matches);
+const RANKS=[[0,"Hub"],[1500,"Switch"],[4000,"Router"],[8000,"Core Router"],[14000,"Backbone"]];
+function rank(xp){let i=0;RANKS.forEach((r,j)=>{if(xp>=r[0])i=j});const nx=RANKS[i+1];return{i,name:RANKS[i][1],lo:RANKS[i][0],hi:nx?nx[0]:null,next:nx?nx[1]:null}}
+let run=null;
+
+/* ---------- ήχος και εφέ ---------- */
+let AC=null;
+function snd(kind){
+  return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state==="suspended") AC.resume();
+    const seq={ok:[[660,.07],[990,.13]],ok2:[[520,.1]],hint:[[200,.09]],bad:[[150,.22]],tap:[[440,.03]],win:[[523,.08],[659,.08],[784,.08],[1047,.22]],dead:[[220,.15],[165,.15],[110,.35]]}[kind];
+    let t=AC.currentTime;
+    seq.forEach(p=>{const o=AC.createOscillator(),g=AC.createGain();o.type=(kind==="bad"||kind==="dead"||kind==="hint")?"sawtooth":"square";o.frequency.value=p[0];g.gain.setValueAtTime(.05,t);g.gain.exponentialRampToValueAtTime(.001,t+p[1]);o.connect(g);g.connect(AC.destination);o.start(t);o.stop(t+p[1]);t+=p[1]});
+  }catch(e){}
+}
+function flash(k){const f=$("fx");f.className="";void f.offsetWidth;f.className=k}
+function shake(){app.classList.remove("shake");void app.offsetWidth;app.classList.add("shake")}
+function burst(n){
+  if(STILL) return;
+  const cv=$("cv"), d=window.devicePixelRatio||1, w=innerWidth, h=innerHeight;
+  cv.width=w*d; cv.height=h*d;
+  const c=cv.getContext("2d"); c.setTransform(d,0,0,d,0,0);
+  const col=["#6E9BFF","#FFFFFF","#6E9BFF","#B9CEFF"];
+  const ps=[]; for(let i=0;i<(n||40);i++) ps.push({x:w/2,y:h*.62,vx:(Math.random()-.5)*18,vy:-6-Math.random()*13,s:3+Math.random()*5,r:Math.random()*6,c:col[i%4]});
+  const t0=performance.now();
+  (function f(t){
+    const k=(t-t0)/1100; c.clearRect(0,0,w,h);
+    if(k>=1) return;
+    ps.forEach(p=>{p.x+=p.vx;p.y+=p.vy;p.vy+=.55;p.r+=.2;c.save();c.translate(p.x,p.y);c.rotate(p.r);c.globalAlpha=1-k*k;c.fillStyle=p.c;c.fillRect(-p.s/2,-p.s*.35,p.s,p.s*.7);c.restore()});
+    requestAnimationFrame(f);
+  })(t0);
+}
+function countUp(el,to,pre){
+  if(STILL||!window.requestAnimationFrame){el.textContent=(pre||"")+nf(to);return}
+  const t0=performance.now();
+  (function f(n){const k=Math.min(1,(n-t0)/900);el.textContent=(pre||"")+nf(to*(1-Math.pow(1-k,3)));if(k<1)requestAnimationFrame(f)})(t0);
+}
+
+/* ---------- αρχική ---------- */
+function home(){
+  run=null;
+  const pr=PR(), lv=T.filter(t=>!t.final), done=lv.filter(t=>pr[t.id]!=null).length;
+  const P=T.map((t,i)=>[22+i*(276/Math.max(1,T.length-1)),i%2?96:44]);
+  let tgt=T.findIndex(t=>pr[t.id]==null); const all=tgt<0; if(all) tgt=T.length-1;
+  const line=a=>a.map((p,i)=>(i?"L":"M")+p[0]+" "+p[1]).join(" ");
+  let map=`<svg class="map" viewBox="0 0 320 140" role="img" aria-label="Η διαδρομή της διάλεξης: ${done} από ${lv.length} ενότητες ολοκληρωμένες"><path d="${line(P)}" class="road"/>`;
+  if(tgt>0) map+=`<path d="${line(P.slice(0,tgt+1))}" class="went"/>`;
+  T.forEach((t,i)=>{
+    const d=pr[t.id]!=null, x=P[i][0], y=P[i][1], cur=i===tgt&&!all;
+    map+=`<g class="nd ${d?"d":""} ${cur?"cur":""}" data-i="${i}">`;
+    if(cur&&!STILL) map+=`<circle cx="${x}" cy="${y}" r="9" class="ping"><animate attributeName="r" values="9;19" dur="1.4s" repeatCount="indefinite"/><animate attributeName="opacity" values=".9;0" dur="1.4s" repeatCount="indefinite"/></circle>`;
+    map+=t.final?`<rect class="sh" x="${x-8}" y="${y-8}" width="16" height="16" transform="rotate(45 ${x} ${y})"/>`:`<circle class="sh" cx="${x}" cy="${y}" r="9"/>`;
+    map+=`<text x="${x}" y="${y+(i%2?27:-18)}" text-anchor="middle">${t.final?"BOSS":pad(i+1)}</text><rect x="${x-17}" y="${y-32}" width="34" height="64" class="hit"/></g>`;
+  });
+  if(tgt>0&&!STILL) map+=`<rect x="-5" y="-4" width="10" height="8" class="pkt"><animateMotion dur="${(.8+tgt*.35).toFixed(2)}s" repeatCount="indefinite" path="${line(P.slice(0,tgt+1))}" rotate="auto"/></rect>`;
+  map+=`</svg>`;
+  const r=rank(save.xp), w=r.hi?Math.round((save.xp-r.lo)/(r.hi-r.lo)*100):100, nt=T[tgt];
+  let h=`<div class="hud"><button id="bk">← Διαλέξεις</button></div><div class="hero"><p class="k">${LEC.course} · <b>${LEC.label}</b></p><h1>${LEC.title}</h1>
+  <div class="rk"><span class="rn">${r.name}</span><span class="xv">${nf(save.xp)} XP</span></div><div class="xpb"><i style="width:${w}%"></i></div>
+  <p class="k" style="margin-top:8px">${r.hi?"άλλα "+nf(r.hi-save.xp)+" XP για "+r.next:"ανώτατος βαθμός"}</p>${map}</div>
+  <div class="act" style="margin-top:6px"><button class="btn" id="cta">${all?"Ξανά στο Boss":(done?"Συνέχεια · ":"Ξεκίνα · ")+(nt.final?"Boss":pad(tgt+1))}</button></div>
+  <p class="mute" style="margin-top:18px">Θεωρία, παράδειγμα, ασκήσεις. Σωστό με την πρώτη ανεβάζει το <b>combo</b> και πολλαπλασιάζει τα XP, μέχρι x5. Ξεκινάς με <b>TTL 3</b>: κάθε άσκηση που χάνεις και στις δύο προσπάθειες κόβει ένα. Στο 0 το πακέτο πετιέται και η ενότητα ξαναρχίζει.</p><div class="toc">`;
+  T.forEach((t,i)=>{
+    const s=pr[t.id], nq=t.steps.filter(x=>x.t==="q").length;
+    h+=`<button class="${s!=null?"done":""} ${t.final?"fin":""}" data-i="${i}"><span class="no">${pad(i+1)}</span><span class="ti"><b>${t.final?"Boss: το Firewall":t.title}</b><span class="mute">${t.final?nq+" ασκήσεις από όλη τη διάλεξη":(t.sl?"διαφ. "+t.sl+" · ":"")+nq+" ασκήσεις"}</span></span><span class="sc">${s!=null?s+"%":"→"}</span></button>`;
+  });
+  h+=`</div><div class="foot"><button class="txt" id="rst">Μηδενισμός αυτής της διάλεξης</button></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll(".toc button,.map .nd").forEach(b=>b.onclick=()=>{snd("tap");start(+b.dataset.i)});
+  $("cta").onclick=()=>{snd("tap");start(tgt)};
+  $("bk").onclick=()=>course(LEC.ci);
+  const rs=$("rst");
+  rs.onclick=()=>{ if(rs.dataset.sure){save.L[LEC.id]={};persist();home()} else {rs.dataset.sure=1;rs.textContent="Σίγουρα; Πάτα ξανά"} };
+  window.scrollTo(0,0);
+}
+
+/* ---------- ροή ενότητας ---------- */
+function start(i){
+  const t=T[i], nq=t.steps.filter(s=>s.t==="q").length;
+  run={ti:i,q:t.steps.map(s=>({s})),i:0,pts:0,max:nq*2,res:[],cmb:0,best:0,xp:0,ttl:3,hp:nq,nq};
+  step();
+}
+function hud(pop){
+  const t=T[run.ti];
+  const ticks=run.q.map((_,j)=>`<i class="${j<run.i?"d":j===run.i?"c":""}"></i>`).join("");
+  let h=`<div class="hud"><button id="out" aria-label="Πίσω στις ενότητες">✕</button><span class="ttl" aria-label="TTL ${run.ttl}">TTL ${[0,1,2].map(j=>`<i class="${j<run.ttl?"":"off"}"></i>`).join("")}</span><span class="sp"></span>${run.cmb>=1?`<span class="cmb ${pop?"hot":""}">x${Math.min(5,run.cmb+1)}</span>`:""}<span class="xp"><b>${nf(run.xp)}</b> XP</span></div><div class="ticks">${ticks}</div>`;
+  if(t.final) h+=`<div class="boss"><p class="k"><span>Firewall</span><span>${run.hp} / ${run.nq}</span></p><div class="hp">${Array.from({length:run.nq},(_,j)=>`<i class="${j<run.hp?"":"x"}"></i>`).join("")}</div></div>`;
+  return h;
+}
+function step(){
+  if(run.ttl<=0) return dropped();
+  if(run.i>=run.q.length) return finish();
+  const it=run.q[run.i], s=it.s, t=T[run.ti];
+  let h=`<div id="hud">${hud()}</div><div class="rule">`;
+  if(s.t!=="q"){
+    const th=s.t==="th";
+    h+=`<p class="k"><b>${th?"Θεωρία":"Παράδειγμα"}</b> · ${t.title}</p><h2>${s.h}</h2><div class="prose">${s.fig?FIG[s.fig]:""}${s.b}<div id="alt"></div></div></div>
+    <div class="act"><button class="btn" id="go">${th?"Συνέχεια":"Στις ασκήσεις"}</button>${s.x?`<button class="btn line" id="more">Εξήγησέ το αλλιώς</button>`:""}</div>`;
+    app.innerHTML=h;
+    $("go").onclick=()=>{snd("tap");run.i++;step()};
+    if(s.x) $("more").onclick=()=>{ snd("tap"); $("alt").innerHTML=`<div class="alt"><p class="k">Με άλλα λόγια</p>${s.x}</div>`; $("more").remove(); $("alt").scrollIntoView({block:"start",behavior:"smooth"}); };
+  } else {
+    h+=`<p class="k"><b>${it.redo?"Ρεβάνς":"Άσκηση"}</b> · ${t.final?"Boss":t.title}</p>${s.ctx?`<div class="ctx">${s.ctx}</div>`:""}<h2 class="q">${s.q}</h2><div id="ui"></div><div id="fb"></div></div><div class="act"><button class="btn" id="chk" disabled>Έλεγχος</button></div>`;
+    app.innerHTML=h;
+    question(it);
+  }
+  $("out").onclick=home;
+  window.scrollTo(0,0);
+}
+function question(it){
+  const s=it.s, ui=$("ui"), fb=$("fb"), chk=$("chk");
+  let tries=0, get, lock=false, reveal=()=>{};
+  if(s.k==="mc"){
+    let sel=-1;
+    ui.innerHTML=`<div class="opts">${s.o.map((o,j)=>`<button class="opt" data-j="${j}"><span class="l">${AB[j]}</span><span class="c"><span>${o}</span><span class="why" hidden></span></span></button>`).join("")}</div>`;
+    const bs=[...ui.querySelectorAll(".opt")];
+    bs.forEach(b=>b.onclick=()=>{ if(lock||b.classList.contains("wrong"))return; snd("tap"); sel=+b.dataset.j; bs.forEach(x=>{x.classList.toggle("sel",x===b)}); chk.disabled=false; });
+    get=()=>sel===s.a;
+    reveal=(final)=>bs.forEach((b,j)=>{
+      b.classList.remove("sel");
+      const w=b.querySelector(".why");
+      if(j===sel&&sel!==s.a){b.classList.add("wrong");w.textContent=s.w[j];w.hidden=false}
+      if(final){ if(j===s.a)b.classList.add("right"); w.textContent=s.w[j]; w.hidden=false; }
+    });
+  } else if(s.k==="num"){
+    ui.innerHTML=`<div class="inrow"><input id="ans" inputmode="decimal" autocomplete="off" placeholder="0" aria-label="Η απάντησή σου"><span>${s.u||""}</span></div>`;
+    const inp=$("ans");
+    inp.oninput=()=>{chk.disabled=inp.value.trim()===""};
+    inp.onkeydown=e=>{if(e.key==="Enter"&&!chk.disabled)chk.click()};
+    get=()=>{ let v=inp.value.trim().replace(/\s/g,""); if(/,/.test(v)&&/\./.test(v)) v=v.replace(/\./g,"").replace(",","."); else if(/^\d{1,3}(\.\d{3})+$/.test(v)) v=v.replace(/\./g,""); else v=v.replace(",","."); const x=parseFloat(v); const tol=s.tol!=null?s.tol:Math.abs(s.a)*0.01; return isFinite(x)&&Math.abs(x-s.a)<=tol+1e-9; };
+    reveal=(final)=>{ if(final) inp.disabled=true; };
+  } else {
+    const n=s.items.length, pool=s.items.map((x,j)=>j).sort((a,b)=>((a*7+3)%n)-((b*7+3)%n)); let seq=[];
+    const draw=()=>{
+      ui.innerHTML=`<div class="seq">${seq.map((j,p)=>`<button data-j="${j}"><span class="n">${p+1}</span><span>${s.items[j]}</span></button>`).join("")||'<p class="mute" style="padding:12px 0">Πάτα τα στοιχεία με τη σωστή σειρά. Πάτα ένα τοποθετημένο για να το βγάλεις.</p>'}</div><div class="pool">${pool.filter(j=>!seq.includes(j)).map(j=>`<button data-j="${j}">${s.items[j]}</button>`).join("")}</div>`;
+      ui.querySelectorAll(".seq button").forEach(b=>b.onclick=()=>{if(lock)return;seq=seq.filter(j=>j!==+b.dataset.j);draw()});
+      ui.querySelectorAll(".pool button").forEach(b=>b.onclick=()=>{if(lock)return;snd("tap");seq.push(+b.dataset.j);draw()});
+      chk.disabled=seq.length!==n;
+    };
+    draw();
+    get=()=>seq.every((j,p)=>j===p);
+  }
+  chk.onclick=()=>{
+    if(lock){run.i++;return step()}
+    tries++;
+    const ok=get(), sol=s.k==="mc"?"":`<div class="prose">${s.sol}</div>`;
+    if(ok){
+      lock=true; reveal(true);
+      let gain;
+      if(it.redo){gain=20;run.cmb=0}
+      else if(tries===1){gain=100*Math.min(5,run.cmb+1);run.cmb++;run.best=Math.max(run.best,run.cmb);run.pts+=2;run.res.push("a")}
+      else{gain=40;run.cmb=0;run.pts+=1;run.res.push("b")}
+      run.xp+=gain; if(!it.redo) run.hp=Math.max(0,run.hp-1);
+      flash("ok"); snd(tries===1?"ok":"ok2"); if(tries===1&&!it.redo) burst(18+run.cmb*8);
+      $("hud").innerHTML=hud(tries===1&&!it.redo); $("out").onclick=home;
+      fb.innerHTML=`<div class="fb ok"><p class="verd"><span>ACK</span><small>+${gain} XP${tries===1&&!it.redo&&run.cmb>1?" · combo x"+Math.min(5,run.cmb):""}</small></p>${s.k==="mc"?"<p>Δες και γιατί οι άλλες δεν στέκουν.</p>":sol}</div>`;
+      chk.textContent="Επόμενο"; chk.disabled=false;
+    } else if(tries===1){
+      reveal(false); shake(); snd("hint");
+      run.cmb=0; $("hud").innerHTML=hud(); $("out").onclick=home;
+      fb.innerHTML=`<div class="fb hint"><p class="verd"><span>Όχι ακόμα</span><small>τελευταία προσπάθεια</small></p><p>${s.k==="mc"?"Διάβασε γιατί δεν στέκει αυτό που διάλεξες και πάρε άλλη.":(s.hint||"Ξαναδιάβασε προσεκτικά την εκφώνηση.")}</p></div>`;
+      if(s.k==="mc") chk.disabled=true;
+    } else {
+      lock=true; reveal(true);
+      run.cmb=0;
+      if(!it.redo){run.ttl--;run.res.push("z");run.q.push({s,redo:true})}
+      flash("bad"); shake(); snd("bad");
+      $("hud").innerHTML=hud(); $("out").onclick=home;
+      const dead=run.ttl<=0;
+      fb.innerHTML=`<div class="fb bad"><p class="verd"><span>NAK</span><small>${it.redo?"":"TTL −1"}</small></p>${s.k==="num"?`<p>Σωστή απάντηση: <b class="n">${fmt(s.a)}</b> ${s.u||""}</p>`:""}${s.k==="mc"?"<p>Η σωστή είναι η πράσινη. Διάβασε την εξήγηση κάτω από κάθε επιλογή.</p>":sol}<p class="mute">${dead?"Το TTL μηδενίστηκε.":it.redo?"":"Θα σου ξανάρθει για ρεβάνς στο τέλος."}</p></div>`;
+      chk.textContent=dead?"Δες τη ζημιά":"Επόμενο"; if(dead) chk.classList.add("red"); chk.disabled=false;
+    }
+    fb.scrollIntoView({block:"nearest",behavior:"smooth"});
+  };
+}
+function dropped(){
+  const t=T[run.ti], i=run.ti;
+  snd("dead"); flash("bad");
+  app.innerHTML=`<div class="rule"><p class="k" style="color:var(--bad)">TTL = 0 · ${t.final?"Boss":t.title}</p><p class="big r">Packet dropped</p><div class="prose"><p>Τρεις ασκήσεις χαμένες και το πακέτο πετάχτηκε, όπως σε κάθε δρομολογητή. Τα ${nf(run.xp)} XP της προσπάθειας δεν μετράνε.</p><p class="mute">Αυτή τη φορά άνοιξε το «Εξήγησέ το αλλιώς» στη θεωρία πριν πας στις ασκήσεις.</p></div></div>
+  <div class="act"><button class="btn red" id="ag">Ξανά από την αρχή</button><button class="btn line" id="hm">Ενότητες</button></div>`;
+  $("ag").onclick=()=>{snd("tap");start(i)};
+  $("hm").onclick=home;
+  window.scrollTo(0,0);
+}
+function finish(){
+  const t=T[run.ti], pct=Math.round(run.pts/run.max*100), prev=PR()[t.id], i=run.ti;
+  const perfect=run.res.every(r=>r==="a"), bonus=perfect?500:0, total=run.xp+bonus;
+  const r0=rank(save.xp);
+  save.xp+=total; if(prev==null||pct>prev) PR()[t.id]=pct; persist();
+  const r1=rank(save.xp), next=T[i+1];
+  const w=r1.hi?Math.round((save.xp-r1.lo)/(r1.hi-r1.lo)*100):100;
+  app.innerHTML=`<div class="rule"><p class="k"><b>${t.final?"Firewall down":"Παραδόθηκε"}</b> · ${t.final?"όλη η διάλεξη":t.title}</p><p class="big y" id="cnt">+0</p><p class="k" style="margin-top:4px">XP${perfect?" · με bonus 500 για καθαρό πέρασμα":""}</p>
+  <div class="stat"><span><b>${pct}%</b>ευστοχία</span><span><b>x${Math.min(5,Math.max(1,run.best))}</b>καλύτερο combo</span><span><b>${run.ttl}</b>TTL</span></div>
+  <div class="res">${run.res.map((r,j)=>`<i class="${r}" style="animation-delay:${j*70}ms"></i>`).join("")}</div><p class="leg">μπλε: με την πρώτη · σκούρο μπλε: με τη δεύτερη · κόκκινο: χαμένη</p>
+  ${r1.i>r0.i?`<p class="up">Rank up · ${r1.name}</p>`:""}
+  <div class="rk"><span class="rn">${r1.name}</span><span class="xv">${nf(save.xp)} XP</span></div><div class="xpb"><i id="bar" style="width:0%"></i></div><p class="k" style="margin-top:8px">${r1.hi?"άλλα "+nf(r1.hi-save.xp)+" XP για "+r1.next:"ανώτατος βαθμός"}${prev!=null?" · ρεκόρ ενότητας "+Math.max(prev,pct)+"%":""}</p></div>
+  <div class="act">${next?`<button class="btn" id="nx">${next.final?"Πάμε στο Boss":"Επόμενη · "+pad(i+2)}</button>`:""}<button class="btn line" id="ag">Ξανά για καλύτερο σκορ</button><button class="btn line" id="hm">Ενότητες</button></div>`;
+  countUp($("cnt"),total,"+"); snd("win"); burst(perfect?90:50);
+  setTimeout(()=>{const b=$("bar"); if(b) b.style.width=w+"%"},80);
+  if(next) $("nx").onclick=()=>{snd("tap");start(i+1)};
+  $("ag").onclick=()=>{snd("tap");start(i)};
+  $("hm").onclick=home;
+  window.scrollTo(0,0);
+}
+
+/* ---------- μαθήματα και διαλέξεις ---------- */
+function rankBar(){const r=rank(save.xp), w=r.hi?Math.round((save.xp-r.lo)/(r.hi-r.lo)*100):100;return `<div class="rk"><span class="rn">${r.name}</span><span class="xv">${nf(save.xp)} XP</span></div><div class="xpb"><i style="width:${w}%"></i></div><p class="k" style="margin-top:8px">${r.hi?"άλλα "+nf(r.hi-save.xp)+" XP για "+r.next:"ανώτατος βαθμός"}</p>`}
+function lecDone(l){const p=save.L[l.id]||{};return Object.keys(p).filter(k=>p[k]!=null).length}
+function courses(){
+  run=null; LEC=null;
+  let h=`<div class="hud"><button id="bk">← Mallou</button></div><div class="hero"><p class="k">ΔΙΠΑΕ Σερρών · <b>Γ εξάμηνο</b></p><h1>Τα μαθήματά σου</h1>${rankBar()}</div><div class="toc">`;
+  IDX.courses.forEach((c,ci)=>{
+    const rd=c.lecs.filter(l=>l.ready), tot=rd.reduce((a,l)=>a+l.nt,0), dn=rd.reduce((a,l)=>a+Math.min(l.nt,lecDone(l)),0);
+    h+=`<button data-i="${ci}" class="${tot&&dn===tot?"done":""}"><span class="no">${pad(ci+1)}</span><span class="ti"><b>${c.title}</b><span class="mute">${rd.length} από ${c.lecs.length} διαλέξεις έτοιμες</span></span><span class="sc">${tot?Math.round(dn/tot*100)+"%":"σύντομα"}</span></button>`;
+  });
+  h+=`</div><div class="foot"><button class="txt" id="rst">Μηδενισμός όλων</button></div>`;
+  app.innerHTML=h;
+  app.querySelectorAll(".toc button").forEach(b=>b.onclick=()=>course(+b.dataset.i));
+  $("bk").onclick=()=>{location.href="../"};
+  const rs=$("rst");
+  rs.onclick=()=>{ if(rs.dataset.sure){save={xp:0,L:{}};persist();courses()} else {rs.dataset.sure=1;rs.textContent="Σίγουρα; Πάτα ξανά"} };
+  window.scrollTo(0,0);
+}
+function course(ci){
+  run=null; LEC=null;
+  const c=IDX.courses[ci];
+  let h=`<div class="hud"><button id="bk">← Μαθήματα</button></div><div class="hero"><p class="k">Γ εξάμηνο · <b>${c.teacher||""}</b></p><h1>${c.title}</h1></div><div class="toc">`;
+  c.lecs.forEach((l,li)=>{
+    const dn=l.ready?Math.min(l.nt,lecDone(l)):0;
+    h+=`<button data-i="${li}" ${l.ready?"":"disabled"} class="${l.ready&&dn===l.nt?"done":""}" style="${l.ready?"":"opacity:.45"}"><span class="no">${pad(l.n)}</span><span class="ti"><b>${l.title}</b><span class="mute">${l.ready?l.nt+" ενότητες · "+l.nq+" ασκήσεις":"ετοιμάζεται"}</span></span><span class="sc">${l.ready?dn+"/"+l.nt:""}</span></button>`;
+  });
+  h+=`</div>`;
+  app.innerHTML=h;
+  $("bk").onclick=courses;
+  app.querySelectorAll(".toc button").forEach(b=>b.onclick=()=>openLec(ci,+b.dataset.i));
+  window.scrollTo(0,0);
+}
+function openLec(ci,li){
+  const c=IDX.courses[ci], l=c.lecs[li];
+  if(!l.ready) return;
+  app.innerHTML=`<p class="k" style="margin-top:40px">Φορτώνει η διάλεξη…</p>`;
+  fetch("data/"+l.id+".json").then(r=>{if(!r.ok)throw 0;return r.json()}).then(d=>{
+    T=d.topics; LEC={id:l.id,ci,title:l.title,course:c.title,label:(c.unit||"Διάλεξη")+" "+l.n}; home();
+  }).catch(()=>{app.innerHTML=`<div class="hud"><button id="bk">← Πίσω</button></div><p style="margin-top:30px">Η διάλεξη δεν φόρτωσε. Έλεγξε τη σύνδεσή σου και δοκίμασε ξανά.</p>`;$("bk").onclick=()=>course(ci)});
+}
+/* Από το πλάνο του Mallou: study/#dik-04 ανοίγει κατευθείαν τη διάλεξη */
+function route(){
+  const m=location.hash.match(/^#([a-z]{3}-\d{2})$/);
+  if(m){
+    history.replaceState(null,"",location.pathname);
+    for(let ci=0;ci<IDX.courses.length;ci++){const li=IDX.courses[ci].lecs.findIndex(l=>l.id===m[1]);if(li>=0&&IDX.courses[ci].lecs[li].ready){openLec(ci,li);return}}
+  }
+  courses();
+}
+addEventListener("hashchange",()=>{if(IDX&&/^#[a-z]{3}-\d{2}$/.test(location.hash))route()});
+/* αν το διάβασμα γίνεται σε άλλη καρτέλα, κράτα την πρόοδο συγχρονισμένη */
+addEventListener("storage",e=>{if(e.key===KEY&&e.newValue&&!run){try{save=JSON.parse(e.newValue)||save;if(!save.L)save.L={}}catch(x){}}});
+fetch("data/index.json").then(r=>r.json()).then(d=>{IDX=d;route()}).catch(()=>{app.innerHTML=`<p style="margin-top:40px">Δεν φόρτωσαν τα μαθήματα. Έλεγξε τη σύνδεσή σου και ξανάνοιξε τη σελίδα.</p>`});
+</script>
+</body>
+</html>

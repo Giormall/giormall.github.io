@@ -1,0 +1,1588 @@
+<!DOCTYPE html>
+<html lang="el">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover">
+<meta name="theme-color" content="#0B0E17">
+<meta name="robots" content="noindex, nofollow, noarchive, nosnippet">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Mallou">
+<title>Το πρόγραμμά μου</title>
+<link rel="manifest" href="../manifest.webmanifest">
+<style>
+:root{
+  --bg:#0B0E17; --surface:#141926; --raised:#1B2233; --line:#29314A; --line2:#1E2536;
+  --ink:#EBEEF7; --dim:#8A93AC; --faint:#5A6480;
+  --shift:#7C6CF5; --exam:#FF5C6B; --uni:#E9A93B; --study:#35C08E; --me:#34B6F0;
+  --out:#F2678F; --off:#6B7590;
+  --rail:60px;
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{background:var(--bg);overflow-x:hidden;overscroll-behavior:none;height:100%}
+*{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none}
+input,select,textarea{-webkit-user-select:text;user-select:text}
+img,svg{max-width:100%}
+body{
+  margin:0;background:
+    radial-gradient(120% 70% at 50% -10%, #151C2E 0%, transparent 60%), var(--bg);
+  color:var(--ink);
+  font-family:system-ui,-apple-system,"Helvetica Neue",Arial,sans-serif;
+  font-size:16px;line-height:1.45;font-variant-numeric:tabular-nums;
+  padding:0 0 92px;padding-top:env(safe-area-inset-top);
+  -webkit-font-smoothing:antialiased;
+  width:100%;max-width:100vw;overflow-x:hidden;
+  overscroll-behavior:none;touch-action:pan-y;position:relative;
+}
+h1,h2,h3{margin:0;font-weight:640;letter-spacing:-.015em}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+button:focus-visible,input:focus-visible,select:focus-visible,label:focus-visible{
+  outline:2px solid var(--me);outline-offset:2px}
+input,select{
+  font:inherit;color:var(--ink);background:var(--raised);
+  border:1px solid var(--line);border-radius:11px;padding:11px 12px;
+  width:100%;min-width:0;max-width:100%}
+input[type=date],input[type=time]{-webkit-appearance:none;appearance:none;text-align:left}
+input[type=checkbox],input[type=radio]{width:20px;height:20px;flex:none;accent-color:var(--me)}
+.wrap{max-width:660px;margin:0 auto;padding:0 16px}
+.hide{display:none!important}
+
+/* ---------- header ---------- */
+header{padding:20px 0 6px;display:flex;align-items:flex-end;gap:14px}
+header h1{font-size:30px;line-height:1.05}
+header .sub{color:var(--dim);font-size:14px;margin-top:3px}
+.arrows{margin-left:auto;display:flex;align-items:center;gap:4px}
+.arrows button{
+  width:36px;height:36px;border-radius:50%;color:var(--dim);font-size:18px;
+  display:grid;place-items:center;transition:background .12s}
+.arrows button:active{background:var(--raised)}
+.arrows .dot{width:8px;height:8px;border-radius:50%;background:var(--faint);padding:0}
+.arrows .dot.live{background:var(--me);box-shadow:0 0 0 4px rgba(52,182,240,.18)}
+
+/* ---------- urgent strip ---------- */
+.urgent{
+  display:flex;align-items:center;gap:14px;margin:16px 0 4px;padding:13px 15px;
+  border-radius:14px;background:linear-gradient(100deg,rgba(255,92,107,.16),rgba(255,92,107,.04));
+  box-shadow:inset 3px 0 0 var(--exam)}
+.urgent .n{font-size:30px;font-weight:300;letter-spacing:-.03em;color:#FF8E97;line-height:1;
+  flex:none;text-align:center}
+.urgent .n.at{font-size:23px;font-weight:400}
+.urgent .n small{font-size:11.5px;font-weight:500;display:block;letter-spacing:0;
+  color:#E0808A;margin-top:3px;white-space:nowrap}
+.urgent .b{min-width:0;flex:1}
+.warn{margin-top:14px;padding:11px 13px;border-radius:11px;font-size:13.5px;color:#F5C97B;
+  background:rgba(233,169,59,.12);box-shadow:inset 3px 0 0 var(--uni);line-height:1.4}
+.warn b{color:#F7DCA8;font-weight:650}
+.urgent .b .t{font-weight:620;font-size:16px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.urgent .b .m{color:var(--dim);font-size:13.5px;margin-top:2px}
+
+/* ---------- day rail ---------- */
+.rail{position:relative;touch-action:pan-y;margin:18px 0 8px;padding-left:var(--rail)}
+.tick{position:absolute;left:calc(var(--rail) - 9px);right:0;height:0;border-top:1px solid var(--line2)}
+.tick span{position:absolute;left:calc(9px - var(--rail));top:-9px;width:calc(var(--rail) - 18px);
+  text-align:right;font-size:12px;color:var(--faint)}
+.spine{position:absolute;left:calc(var(--rail) - 9px);top:0;bottom:0;width:2px;
+  background:linear-gradient(var(--line),var(--line2))}
+.lanes{position:absolute;left:var(--rail);right:0;top:0;bottom:0}
+.rail>.now{position:absolute;left:calc(var(--rail) - 16px);right:0;height:0;
+  border-top:1.5px solid var(--me);z-index:3}
+.rail>.now::before{content:'';position:absolute;left:-4px;top:-4.5px;width:9px;height:9px;
+  border-radius:50%;background:var(--me);box-shadow:0 0 8px rgba(52,182,240,.8)}
+.ev{
+  position:absolute;border-radius:11px;padding:9px 12px;overflow:hidden;
+  background:var(--surface);box-shadow:inset 3px 0 0 var(--line);z-index:2}
+.ev .t{font-weight:600;font-size:15px;line-height:1.25;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev .m{font-size:12.5px;color:var(--dim);margin-top:2px;
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.ev.short{padding:7px 12px;display:flex;align-items:center;gap:8px}
+.ev.short .m{margin-top:0}
+.ev.tap{cursor:pointer}
+.ev.tap:active{filter:brightness(1.25)}
+.ev::after{content:'';position:absolute;left:0;top:0;bottom:0;width:3px}
+.ev.k-shift{box-shadow:inset 3px 0 0 var(--shift);background:linear-gradient(90deg,rgba(124,108,245,.16),var(--surface) 55%)}
+.ev.k-exam{box-shadow:inset 3px 0 0 var(--exam);background:linear-gradient(90deg,rgba(255,92,107,.2),var(--surface) 55%)}
+.ev.k-class{box-shadow:inset 3px 0 0 var(--uni);background:linear-gradient(90deg,rgba(233,169,59,.15),var(--surface) 55%)}
+.ev.k-study{box-shadow:inset 3px 0 0 var(--study);background:linear-gradient(90deg,rgba(53,192,142,.15),var(--surface) 55%)}
+.ev.k-custom{box-shadow:inset 3px 0 0 var(--me);background:linear-gradient(90deg,rgba(52,182,240,.15),var(--surface) 55%)}
+.ev.k-out{box-shadow:inset 3px 0 0 var(--out);background:linear-gradient(90deg,rgba(242,103,143,.17),var(--surface) 55%)}
+.allday{display:flex;gap:8px;flex-wrap:wrap;margin:14px 0 0}
+.pill{font-size:13px;padding:6px 11px;border-radius:999px;background:var(--raised);color:var(--dim)}
+.pill.off{color:#B9C2D8;box-shadow:inset 0 0 0 1px var(--line)}
+.pill.hol{color:#F5C97B;background:rgba(233,169,59,.12);box-shadow:inset 0 0 0 1px rgba(233,169,59,.35)}
+.summary{display:flex;gap:18px;margin:16px 0 0;padding-top:14px;border-top:1px solid var(--line2)}
+.summary div{font-size:13px;color:var(--dim)}
+.summary b{display:block;font-size:21px;font-weight:350;color:var(--ink);letter-spacing:-.02em}
+.blank{padding:34px 2px;color:var(--faint);font-size:15px}
+
+/* ---------- week ---------- */
+.wk{margin-top:16px;touch-action:pan-y}
+.strip{display:block;width:100%;text-align:left;padding:12px 0 14px;border-bottom:1px solid var(--line2)}
+.strip .top{display:flex;align-items:baseline;gap:9px}
+.strip .d{font-size:15px;font-weight:600}
+.strip .n{font-size:15px;color:var(--faint);font-weight:400}
+.strip.today .d,.strip.today .n{color:var(--me)}
+.strip .load{margin-left:auto;font-size:12.5px;color:var(--faint)}
+.bar{position:relative;height:26px;border-radius:7px;background:var(--line2);margin-top:9px;overflow:hidden}
+.bar i{position:absolute;top:0;bottom:0;display:block}
+.bar i.k-shift{background:var(--shift)}
+.bar i.k-exam{background:var(--exam)}
+.bar i.k-class{background:var(--uni)}
+.bar i.k-study{background:var(--study)}
+.bar i.k-custom{background:var(--me)}
+.bar i.k-out{background:var(--out)}
+.bar i.k-off{background:repeating-linear-gradient(45deg,#333B54 0 5px,#2A3149 5px 10px)}
+.bar u{position:absolute;top:0;bottom:0;width:1px;background:rgba(255,255,255,.07)}
+.strip .names{margin-top:7px;font-size:13px;color:var(--dim);
+  overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.mhead{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px;margin:12px 0 6px}
+.mhead span{font-size:11.5px;color:var(--faint);text-align:center}
+.mgrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.cell{aspect-ratio:1;border-radius:9px;background:var(--surface);padding:5px 2px;
+  display:flex;flex-direction:column;align-items:center;gap:3px;font-size:12.5px;
+  color:var(--dim);min-width:0;overflow:hidden}
+.cell.out{background:none}
+.cell.today{background:var(--raised);box-shadow:inset 0 0 0 1.5px var(--me);color:var(--ink)}
+.cell .dots{display:flex;gap:2px;flex-wrap:wrap;justify-content:center}
+.cell .dots i{width:5px;height:5px;border-radius:50%;display:block}
+.cell em{font-style:normal;font-size:9.5px;color:var(--faint);margin-top:auto;
+  letter-spacing:-.02em;white-space:nowrap}
+.hh{font-size:13.5px;color:var(--dim);font-weight:600;margin:26px 0 12px;
+  padding-bottom:9px;border-bottom:1px solid var(--line2)}
+.hbars{display:flex;flex-direction:column;gap:7px}
+.hrow{display:flex;align-items:center;gap:10px;width:100%;text-align:left;padding:3px 0}
+.hrow .lb{font-size:12.5px;color:var(--faint);width:52px;flex:none}
+.hrow .tr{flex:1;height:14px;border-radius:4px;background:var(--line2);overflow:hidden;min-width:0}
+.hrow .tr i{display:block;height:100%;background:var(--shift);border-radius:4px}
+.hrow .vl{font-size:12.5px;color:var(--dim);width:44px;flex:none;text-align:right}
+.hrow.on .lb,.hrow.on .vl{color:var(--ink)}
+.hrow.on .tr i{background:linear-gradient(90deg,var(--shift),#A99BFF)}
+.arow{display:grid;grid-template-columns:72px minmax(0,1fr) minmax(0,1fr);gap:8px;align-items:center;margin-bottom:8px}
+.arow span{font-size:14px;color:var(--dim)}
+.arow select{padding:9px 8px;font-size:13.5px}
+.ver{text-align:center;font-size:12px;color:var(--faint);margin:28px 0 8px}
+.split{display:flex;height:16px;border-radius:5px;overflow:hidden;gap:2px;background:var(--line2)}
+.split i{display:block;height:100%}
+.scale{display:flex;justify-content:space-between;font-size:11.5px;color:var(--faint);
+  padding:6px 0 2px}
+
+/* ---------- settings ---------- */
+.sec{margin:34px 0;padding:0}
+.sec:first-child{margin-top:20px}
+.sec>h2,.h2row{display:flex;align-items:center;gap:10px;width:100%;text-align:left;
+  font-size:15.5px;color:var(--ink);font-weight:650;letter-spacing:-.01em;
+  padding:0 0 11px;border-bottom:1px solid var(--line);margin-bottom:16px}
+.sec>h2::before,.h2row::before{content:'';flex:none;width:3px;height:16px;border-radius:2px;
+  background:var(--acc,var(--line))}
+.h2row em{font-style:normal;font-weight:400;font-size:13px;color:var(--faint);margin-left:auto}
+.h2row b{font-weight:400;font-size:15px;color:var(--faint);transition:transform .15s}
+.h2row b.up{transform:rotate(180deg)}
+@media(prefers-reduced-motion:reduce){.h2row b{transition:none}}
+.sec p{color:var(--faint);font-size:13.5px;margin:0 0 13px;max-width:52ch}
+.field{margin:13px 0;min-width:0}
+.field label{display:block;font-size:13px;color:var(--dim);margin-bottom:6px}
+.two{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:11px}
+.btn{display:inline-block;padding:12px 16px;border-radius:12px;background:var(--raised);
+  font-size:15px;font-weight:550;text-align:center;box-shadow:inset 0 0 0 1px var(--line)}
+.btn:active{background:#232B40}
+.btn.pri{background:var(--me);color:#06131D;box-shadow:none}
+.btn.wide{display:block;width:100%}
+.btn.ghost{background:none;color:var(--dim)}
+.btn.danger{background:none;color:#FF7A85;box-shadow:inset 0 0 0 1px rgba(255,92,107,.3)}
+.drop{display:block;padding:22px 16px;border-radius:14px;text-align:center;
+  border:1.5px dashed var(--line);color:var(--dim);font-size:14.5px}
+.drop b{display:block;color:var(--ink);font-size:15.5px;font-weight:600;margin-bottom:3px}
+.status{font-size:13.5px;margin-top:12px;color:var(--dim);line-height:1.7}
+.status.ok{color:var(--study)}
+.status.err{color:#FF8E97}
+.files{margin-top:12px;display:flex;flex-direction:column;gap:7px}
+.files div{font-size:13.5px;color:var(--dim);display:flex;gap:9px;align-items:baseline}
+.files span{color:var(--study)}
+.files em{color:var(--faint);font-style:normal;margin-left:auto;font-size:12.5px;
+  max-width:45%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt{display:flex;align-items:center;gap:12px;min-width:0;padding:11px 12px;border-radius:11px;
+  background:var(--surface);font-size:14.5px;margin-bottom:6px}
+.opt>span{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.opt small{color:var(--faint);flex:none;font-size:12.5px;white-space:nowrap}
+.opt select{width:auto;padding:6px 8px;font-size:13px;flex:none}
+.opt.on{background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.legend{display:flex;flex-wrap:wrap;gap:12px;margin-top:4px}
+.legend span{font-size:12.5px;color:var(--dim);display:flex;align-items:center;gap:6px}
+.legend i{width:9px;height:9px;border-radius:3px;display:block}
+
+/* ---------- nav ---------- */
+nav{position:fixed;left:0;right:0;bottom:0;display:flex;z-index:30;
+  background:rgba(11,14,23,.92);backdrop-filter:blur(14px);
+  border-top:1px solid var(--line2);padding-bottom:env(safe-area-inset-bottom)}
+nav button{flex:1;touch-action:manipulation;padding:11px 4px 13px;font-size:11.5px;color:var(--faint);
+  display:flex;flex-direction:column;align-items:center;gap:3px}
+nav button .ic{width:20px;height:20px;display:block}
+nav button.on{color:var(--me)}
+nav button.on .ic{filter:drop-shadow(0 0 6px rgba(52,182,240,.5))}
+
+/* ---------- sheet ---------- */
+.sheet{position:fixed;inset:0;background:rgba(5,7,12,.75);display:flex;align-items:flex-end;
+  z-index:40;overflow:hidden}
+.sheet .inner{background:var(--surface);width:100%;min-width:0;max-width:100%;
+  max-height:88vh;overflow-y:auto;overflow-x:hidden;overscroll-behavior:contain;
+  border-radius:20px 20px 0 0;padding:8px 16px calc(22px + env(safe-area-inset-bottom));
+  box-shadow:0 -1px 0 var(--line)}
+.grab{width:38px;height:4px;border-radius:2px;background:var(--line);margin:8px auto 16px}
+@media(min-width:640px){.sheet{align-items:center;justify-content:center}
+  .sheet .inner{max-width:520px;border-radius:20px}}
+@media(prefers-reduced-motion:no-preference){
+  .sheet .inner{animation:up .2s cubic-bezier(.2,.8,.3,1)}
+  @keyframes up{from{transform:translateY(18px);opacity:.6}}
+}
+.seg{display:flex;gap:4px;background:var(--bg);padding:4px;border-radius:12px;margin-top:6px;min-width:0}
+.seg button{flex:1 1 0;min-width:0;padding:9px 2px;border-radius:9px;font-size:12.5px;
+  color:var(--dim);white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.seg button.on{background:var(--raised);color:var(--ink);box-shadow:inset 0 0 0 1px var(--line)}
+.picks{display:flex;flex-wrap:wrap;gap:7px}
+.picks button{padding:8px 12px;border-radius:999px;font-size:13.5px;color:var(--dim);
+  background:var(--raised);box-shadow:inset 0 0 0 1px var(--line)}
+.picks button.on{background:var(--me);color:#06131D;box-shadow:none}
+</style>
+</head>
+<body>
+
+<div class="wrap">
+  <header>
+    <div>
+      <h1 id="hTitle">Σήμερα</h1>
+      <div class="sub" id="hSub"></div>
+    </div>
+    <div class="arrows" id="arrows">
+      <button id="prev" aria-label="Προηγούμενη">‹</button>
+      <button id="today" class="dot" aria-label="Σήμερα"></button>
+      <button id="next" aria-label="Επόμενη">›</button>
+    </div>
+  </header>
+
+  <main>
+    <section id="vDay"></section>
+    <section id="vWeek" class="hide"></section>
+    <section id="vSet" class="hide"></section>
+  </main>
+</div>
+
+<nav>
+  <button data-v="home" aria-label="Πίσω στην αρχική του Mallou">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M4 11.5 12 5l8 6.5"/><path d="M6.5 10v9h11v-9"/></svg>Mallou</button>
+  <button data-v="day" class="on">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <circle cx="12" cy="12" r="8.5"/><path d="M12 7.5V12l3 2" stroke-linecap="round"/></svg>Σήμερα</button>
+  <button data-v="week">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <rect x="3.5" y="5" width="17" height="15" rx="2.5"/><path d="M3.5 10h17M8 3.5v3M16 3.5v3" stroke-linecap="round"/></svg>Εβδομάδα</button>
+  <button data-v="add">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7" stroke-linecap="round">
+      <path d="M12 5.5v13M5.5 12h13"/></svg>Προσθήκη</button>
+  <button data-v="set">
+    <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.7">
+      <path d="M4 7h10M18 7h2M4 17h2M10 17h10" stroke-linecap="round"/>
+      <circle cx="16" cy="7" r="2.2"/><circle cx="8" cy="17" r="2.2"/></svg>Ρυθμίσεις</button>
+</nav>
+
+<div id="sheet" class="sheet hide"><div class="inner" id="sheetBody"></div></div>
+
+<script src="lib/pdf.min.js"></script>
+<script src="lib/xlsx.full.min.js"></script>
+<script src="core.js"></script>
+<script src="../plan.js"></script>
+<script>
+/* ---------- shared helpers ---------- */
+
+/* ================= 1. TIMETABLE (.xls / .xlsx) ================= */
+/* Sheet layout: row with GR day names = header. Column 1 = "8:00-9:00".
+   Cell text = one or more entries separated by newline:
+     "ΠΡΟΓΡΑΜΜΑΤΙΣΜΟΣ ΙΙ Ε1 (Ε.ΨΕΣ) - ΖΙΩΓΑΣ"
+   Θ = theory (everyone). Ε1..Ε9 = lab group(s), can be several: "Ε1 Ε3". */
+
+function parseEntry(raw) {
+  let t = (raw || '').replace(/,\s*$/, '').trim();
+  if (!t) return null;
+
+  // room in parentheses
+  let room = null;
+  const rm = t.match(/\(([^)]+)\)/);
+  if (rm) { room = rm[1].trim(); t = t.replace(rm[0], ' '); }
+
+  // teachers after the first " - "
+  let teachers = [];
+  const dash = t.split(/\s*[-\u2013]\s*/);
+  if (dash.length > 1) { teachers = dash.slice(1).map(s => s.trim()).filter(Boolean); t = dash[0]; }
+
+  t = t.replace(/\s+/g, ' ').trim();
+
+  // trailing Θ or lab groups
+  const groups = [];
+  let kind = null;
+  const tokens = t.split(' ');
+  while (tokens.length) {
+    const last = norm(tokens[tokens.length - 1]);
+    if (last === 'Θ') { kind = 'theory'; tokens.pop(); continue; }
+    if (/^Ε\d+$/.test(last)) { kind = 'lab'; groups.unshift(last); tokens.pop(); continue; }
+    break;
+  }
+  groups.sort((a, b) => (parseInt(a.slice(1), 10) || 0) - (parseInt(b.slice(1), 10) || 0));
+  const course = tokens.join(' ').trim();
+  if (!course) return null;
+  return { course, courseKey: norm(course), kind: kind || 'theory', groups, room, teachers };
+}
+
+function parseTimetableWorkbook(XLSX, data) {
+  const wb = XLSX.read(data, { type: 'buffer' });
+  const rooms = {};
+  const semesters = {};
+
+  // room legend sheet (optional)
+  const legendName = wb.SheetNames.find(n => norm(n).includes('ΠΕΡΙΓΡΑΦΗ'));
+  if (legendName) {
+    const rows = XLSX.utils.sheet_to_json(wb.Sheets[legendName], { header: 1, defval: '' });
+    for (const r of rows) {
+      const abbr = (r[0]||'').toString().trim();
+      const name = (r[1]||'').toString().trim();
+      const floor = (r[2]||'').toString().trim();
+      const code = (r[3]||'').toString().trim();
+      if (abbr && code && norm(abbr) !== 'ΣΥΝΤΟΜΟΓΡΑΦΙΑ') rooms[norm(abbr)] = { name, floor, code };
+    }
+  }
+
+  for (const sheetName of wb.SheetNames) {
+    const sheet = wb.Sheets[sheetName];
+    const rows = XLSX.utils.sheet_to_json(sheet, { header: 1, defval: '' });
+
+    // find every day-header row (labs sheet has many blocks)
+    const headers = [];
+    rows.forEach((r, i) => {
+      const cells = r.map(c => norm(c));
+      if (cells.filter(c => GR_DAYS.includes(c)).length >= 3) headers.push(i);
+    });
+    if (!headers.length) continue;
+
+    const raw = [];
+    headers.forEach((hi, bi) => {
+      const dayCol = {};
+      rows[hi].forEach((c, ci) => { const n = norm(c); if (GR_DAYS.includes(n)) dayCol[ci] = n; });
+      const stop = bi + 1 < headers.length ? headers[bi + 1] : rows.length;
+
+      for (let ri = hi + 1; ri < stop; ri++) {
+        const row = rows[ri] || [];
+        const slotCell = row.find(c => /^\s*\d{1,2}:\d{2}\s*-\s*\d{1,2}:\d{2}\s*$/.test((c||'').toString()));
+        if (!slotCell) continue;
+        const [a, b] = slotCell.toString().split('-').map(s => s.trim());
+        const start = hhmm(...a.split(':'));
+        const end = hhmm(...b.split(':'));
+
+        for (const ci of Object.keys(dayCol)) {
+          const text = (row[ci] || '').toString();
+          if (!text.trim()) continue;
+          for (const part of text.split(/\r?\n/)) {
+            const e = parseEntry(part);
+            if (e) raw.push({ ...e, day: dayCol[ci], start, end, sheet: sheetName });
+          }
+        }
+      }
+    });
+
+    // merge consecutive hourly slots of the identical entry into one block
+    const key = e => [e.day, e.courseKey, e.kind, e.groups.join('+'), e.room].join('|');
+    const byKey = {};
+    for (const e of raw) (byKey[key(e)] ||= []).push(e);
+    const merged = [];
+    for (const k of Object.keys(byKey)) {
+      const list = byKey[k].sort((x, y) => toMin(x.start) - toMin(y.start));
+      let cur = { ...list[0] };
+      for (let i = 1; i < list.length; i++) {
+        if (toMin(list[i].start) <= toMin(cur.end)) cur.end = list[i].end;
+        else { merged.push(cur); cur = { ...list[i] }; }
+      }
+      merged.push(cur);
+    }
+    if (merged.length) semesters[sheetName] = merged;
+  }
+  return { semesters, rooms };
+}
+
+/* ================= 2. NHS SHIFT PDF ================= */
+/* Month grid. Day cells hold "01 Sep" then blocks of
+   time / NAME / role, or "Vacation / Full day / NAME".
+   Uses x/y positions: cluster items into columns by x, read top-down. */
+
+function parseShiftsFromItems(items, opts) {
+  const year = opts.year;
+  const MONTHS = { JAN:0,FEB:1,MAR:2,APR:3,MAY:4,JUN:5,JUL:6,AUG:7,SEP:8,OCT:9,NOV:10,DEC:11 };
+
+  // group into text lines by y, then walk columns by x
+  const lines = [];
+  for (const it of items) {
+    const t = it.str.trim();
+    if (!t) continue;
+    lines.push({ t, x: it.x, y: it.y });
+  }
+  // day-cell anchors: "01 Sep"
+  const anchors = lines
+    .map(l => {
+      const m = l.t.match(/^(\d{1,2})\s+([A-Za-z]{3})$/);
+      if (!m) return null;
+      const mo = MONTHS[m[2].toUpperCase()];
+      if (mo === undefined) return null;
+      return { ...l, day: +m[1], month: mo };
+    })
+    .filter(Boolean);
+  if (!anchors.length) return { shifts: [], people: [] };
+
+  const shifts = [];
+  const people = new Set();
+
+  // column width = smallest horizontal gap between anchors on the same row
+  const xs = [...new Set(anchors.map(a => Math.round(a.x)))].sort((a, b) => a - b);
+  const gaps = [];
+  for (let i = 1; i < xs.length; i++) { const g = xs[i] - xs[i - 1]; if (g > 20) gaps.push(g); }
+  const colW = gaps.length ? Math.min(...gaps) : 120;
+
+  // each cell ends where the next anchor in the SAME column (same page) begins
+  const byCol = {};
+  for (const a of anchors) {
+    const k = Math.round(a.x / colW);
+    (byCol[k] ||= []).push(a);
+  }
+  const bounds = new Map();
+  for (const k of Object.keys(byCol)) {
+    const col = byCol[k].sort((p, q) => p.y - q.y);
+    col.forEach((a, i) => {
+      const next = col[i + 1];
+      const samePage = next && Math.floor(next.y / 10000) === Math.floor(a.y / 10000);
+      bounds.set(a, samePage ? next.y : Math.floor(a.y / 10000) * 10000 + 9999);
+    });
+  }
+
+  for (const a of anchors) {
+    const limit = bounds.get(a);
+    const colItems = lines
+      .filter(l => Math.abs(l.x - a.x) < colW * 0.45 && l.y > a.y && l.y < limit)
+      .sort((p, q) => p.y - q.y);
+
+    let i = 0;
+    while (i < colItems.length) {
+      const cur = colItems[i].t;
+      const tm = cur.match(/^(\d{1,2}):(\d{2})(am|pm)\s*[-\u2013]\s*(\d{1,2}):(\d{2})(am|pm)$/i);
+      if (tm) {
+        const to24 = (h, m, ap) => {
+          h = +h; ap = ap.toLowerCase();
+          if (ap === 'am' && h === 12) h = 0;
+          if (ap === 'pm' && h !== 12) h += 12;
+          return hhmm(h, m);
+        };
+        const start = to24(tm[1], tm[2], tm[3]);
+        const end = to24(tm[4], tm[5], tm[6]);
+        const who = (colItems[i + 1] || {}).t || '';
+        const role = (colItems[i + 2] || {}).t || '';
+        people.add(who);
+        shifts.push({
+          type: 'shift', year, month: a.month, day: a.day,
+          start, end, who, role,
+          overnight: toMin(end) <= toMin(start)
+        });
+        i += 3; continue;
+      }
+      if (/^vacation$/i.test(cur)) {
+        const who = (colItems[i + 2] || {}).t || '';
+        people.add(who);
+        shifts.push({ type: 'vacation', year, month: a.month, day: a.day, who, start: null, end: null });
+        i += 3; continue;
+      }
+      i++;
+    }
+  }
+  return { shifts, people: [...people].filter(Boolean).sort() };
+}
+
+/* ================= 3. EXAM PROGRAMME PDF ================= */
+/* Free-flowing cells. Anchor on date headers "ΔΕΥΤΕΡΑ 31/08/2026",
+   then each course cell contains a time range and a programme marker. */
+
+function parseExamsFromText(text) {
+  const exams = [];
+  const dateRe = /(\d{2})\/(\d{2})\/(\d{4})/g;
+  const chunks = [];
+  let m, last = null;
+  while ((m = dateRe.exec(text))) {
+    if (last) chunks.push({ date: last.d, body: text.slice(last.i, m.index) });
+    last = { d: m[0], i: m.index + m[0].length };
+  }
+  if (last) chunks.push({ date: last.d, body: text.slice(last.i) });
+  return chunks;
+}
+
+
+/* ===== 3b. EXAM PDF with coordinates ===== */
+function parseExamsFromItems(items) {
+  const dateHdr = [];
+  for (const it of items) {
+    const m = it.str.match(/^(\d{2})\/(\d{2})\/(\d{4})$/);
+    if (m) dateHdr.push({ cx: it.x + (it.w || 0) / 2, y: it.y, date: `${m[3]}-${m[2]}-${m[1]}` });
+  }
+  if (!dateHdr.length) return [];
+
+  const pageOf = v => Math.floor(v / 10000);
+  const exams = [];
+  const profs = new Set();   // λέξεις που στέκονται μόνες τους ακριβώς πριν την ώρα
+
+  for (const p of [...new Set(dateHdr.map(d => pageOf(d.y)))]) {
+    const cols = dateHdr.filter(d => pageOf(d.y) === p).sort((a, b) => a.cx - b.cx);
+    const hdrY = Math.max(...cols.map(c => c.y));
+    const body = items.filter(i =>
+      pageOf(i.y) === p && i.y > hdrY + 2 && !/^\d{2}\/\d{2}\/\d{4}$/.test(i.str.trim()));
+
+    for (let ci = 0; ci < cols.length; ci++) {
+      const span = cols.length > 1 ? cols[1].cx - cols[0].cx : 200;
+      const left = ci === 0 ? cols[0].cx - span / 2 : (cols[ci - 1].cx + cols[ci].cx) / 2;
+      const right = ci === cols.length - 1 ? Infinity : (cols[ci].cx + cols[ci + 1].cx) / 2;
+      const col = body
+        .map(i => ({ ...i, cx: i.x + (i.w || 0) / 2 }))
+        .filter(i => i.cx >= left && i.cx < right)
+        .sort((a, b) => a.y - b.y);
+
+      let buf = [];
+      for (let i = 0; i < col.length; i++) {
+        const t = col[i].str.trim();
+        const tm = t.match(/^(\d{1,2}):(\d{2})\s*[-–]\s*(\d{1,2}):(\d{2})$/);
+        if (!tm) { buf.push(t); continue; }
+
+        const prev = (col[i - 1] || {}).str || '';
+        if (/^[Α-ΩA-Z][Α-ΩA-Zά-ώΐΰ.\-]{3,}$/.test(prev.trim())) profs.add(norm(prev.trim()));
+
+        const room = [];
+        let j = i + 1;
+        while (j < col.length && /^(ΣΤΕΦ|ΠΛΗΡΟΦ|\(|ΣΠ)/.test(col[j].str.trim())) { room.push(col[j].str.trim()); j++; }
+
+        const blob = buf.join(' ').replace(/\s+/g, ' ').trim();
+        const U = norm(blob);
+        let track = 'both';
+        const uni = U.includes('ΣΠΟΥΔΩΝ ΠΑΝΕΠΙΣΤΗΜΙΟΥ');
+        const tei = /ΣΠΟΥΔΩΝ ΤΕΙ|ΣΠΟΥΔΩΝ TEI|ΣΠΟΥΔΩΝ ΤΕΙ\)/.test(U);
+        if (uni && !tei) track = 'uni';
+        else if (tei && !uni) track = 'tei';
+
+        // course title = text before the first "(Πρόγραμμα"
+        let title = blob.split(/\(\s*Πρόγραμμα/i)[0].replace(/\s+/g, ' ').trim();
+        title = title.replace(/[,\s]+$/, '');
+
+        exams.push({
+          date: cols[ci].date,
+          start: hhmm(...[tm[1], tm[2]]),
+          end: hhmm(...[tm[3], tm[4]]),
+          title, track, room: room.join(' ').trim(), raw: blob
+        });
+        buf = []; i = j - 1;
+      }
+    }
+  }
+  // καθάρισμα: γράμμα εξαμήνου μπροστά, όνομα καθηγητή στο τέλος
+  for (const e of exams) {
+    let t = e.title.replace(/^[ΑΒΓΔΕΖΗΘΙ]\s+/, '').trim();
+    let tk = t.split(/\s+/);
+    while (tk.length > 1 && profs.has(norm(tk[tk.length - 1]))) tk.pop();
+    e.title = tk.join(' ').replace(/[\s,\-]+$/, '').trim();
+  }
+  return exams;
+}
+
+</script>
+<script>
+/* ============ storage ============ */
+const KEY = 'plan_v1';
+const mem = {};
+const store = {
+  read() {
+    let s;
+    try { s = Object.assign(blank(), JSON.parse(localStorage.getItem(KEY) || 'null')); }
+    catch (e) { return mem[KEY] || blank(); }
+    // παλιά μορφή: μία περίοδος για όλα → μεταφορά στο τρέχον εξάμηνο
+    if (s.termStart && s.semester && !s.terms[s.semester])
+      s.terms[s.semester] = { start: s.termStart, end: s.termEnd || '' };
+    delete s.termStart; delete s.termEnd;
+    if (s.imported.timetable && !s.ttFiles.length) s.ttFiles = [s.imported.timetable];
+    if (s.imported.shifts && !s.shiftFiles.length) s.shiftFiles = [s.imported.shifts];
+    // παλιά μορφή ειδοποιήσεων (μία τιμή) → νέες προεπιλογές
+    if (!s.ics.alarms) s.ics.alarms = { shift:[1440,600], exam:[1440,120], class:[1440,60], mine:[30,0] };
+    delete s.ics.leadShift; delete s.ics.leadExam; delete s.ics.leadOther;
+    return s;
+  },
+  write(s) { mem[KEY] = s; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch (e) {} }
+};
+function blank() {
+  return { me:null, people:[], shifts:[], exams:[], timetable:null, semester:null,
+    myCourses:[], labGroups:{}, rooms:{}, terms:{}, ttSource:{}, ttFiles:[],
+    custom:[], shiftEdits:{}, shiftFiles:[], extraOff:[], icsSent:{},
+    ics:{ shift:true, exam:true, class:true, mine:true, days:90,
+      alarms:{ shift:[1440,600], exam:[1440,120], class:[1440,60], mine:[30,0] } }, dayStart:'08:00', dayEnd:'23:00', imported:{}, ui:{} };
+}
+let S = store.read();
+const save = () => store.write(S);
+
+/* ============ dates ============ */
+let cursor = new Date();
+let view = 'day';
+/* ============ render ============ */
+const $ = s => document.querySelector(s);
+const esc = s => (s||'').replace(/[&<>"]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]));
+
+function render() {
+  $('#vDay').classList.toggle('hide', view !== 'day');
+  $('#vWeek').classList.toggle('hide', view !== 'week');
+  $('#vSet').classList.toggle('hide', view !== 'set');
+  $('#arrows').classList.toggle('hide', view === 'set');
+  $('#today').classList.toggle('live', iso(cursor) === iso(new Date()));
+  document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.v === view));
+  ({day:renderDay, week:renderCal, set:renderSet})[view]();
+}
+
+const PPM = 0.95;              // pixels per minute
+const MINH = 40;               // shortest readable block
+
+function renderDay() {
+  const key = iso(cursor), today = key === iso(new Date());
+  $('#hTitle').textContent = today ? 'Σήμερα' : DAYS[cursor.getDay()];
+  $('#hSub').textContent = `${cursor.getDate()} ${MONTHS[cursor.getMonth()]}`;
+
+  const evs = viewEvents(key);
+  const timed = evs.filter(e => !e.allDay);
+  const allDay = evs.filter(e => e.allDay);
+  let html = '';
+
+  const clashes = [];
+  for (let i = 0; i < timed.length; i++)
+    for (let j = i + 1; j < timed.length; j++) {
+      const a = timed[i], bb = timed[j];
+      const a2 = a.end === '24:00' ? 1440 : mins(a.end), b1 = mins(bb.start);
+      if (b1 < a2) clashes.push(`${a.title} ↔ ${bb.title}`);
+    }
+
+  const ne = nextExam();
+  if (ne && today) {
+    const days = Math.round((fromIso(ne.date) - fromIso(key)) / 864e5);
+    const ed = fromIso(ne.date);
+    html += `<div class="urgent">
+      <div class="n${days === 0 ? ' at' : ''}">${days === 0 ? ne.start : days}<small>${
+        days === 0 ? 'εξέταση σήμερα' : days === 1 ? 'μέρα' : 'μέρες'}</small></div>
+      <div class="b"><div class="t">${esc(ne.title)}</div>
+        <div class="m">${DAYS_S[ed.getDay()]} ${ed.getDate()}/${ed.getMonth()+1} · ${ne.start}–${ne.end} · ${esc(ne.room)}</div></div></div>`;
+  }
+
+  if (clashes.length)
+    html += `<div class="warn" style="margin:14px 0 0"><b>Συμπίπτουν:</b> ${esc(clashes.join(' · '))}</div>`;
+
+  if (allDay.length)
+    html += `<div class="allday">${allDay.map(e =>
+      `<span class="pill ${e.kind === 'hol' ? 'hol' : 'off'}">${esc(e.title)}</span>`).join('')}</div>`;
+
+  if (!timed.length) {
+    html += `<div class="blank">Τίποτα κλεισμένο${allDay.length ? '' : ' σήμερα'}. Πάτα ＋ και βάλε κάτι.</div>`;
+  } else {
+    // visible range, snapped to the hour, always covering the waking window
+    let lo = Math.min(mins(S.dayStart), ...timed.map(e => mins(e.start)));
+    let hi = Math.max(mins(S.dayEnd), ...timed.map(e => e.end === '24:00' ? 1440 : mins(e.end)));
+    lo = Math.floor(lo/60)*60; hi = Math.ceil(hi/60)*60;
+    const H = (hi-lo)*PPM;
+
+    // group into overlap clusters, then lane inside each cluster
+    for (const e of timed) { e._s = mins(e.start); e._t = e.end === '24:00' ? 1440 : mins(e.end); }
+    let cluster = [], clusterEnd = -1;
+    const flush = () => {
+      if (!cluster.length) return;
+      const lanes = [];
+      for (const e of cluster) {
+        let li = lanes.findIndex(l => l <= e._s);
+        if (li === -1) { lanes.push(e._t); li = lanes.length - 1; } else lanes[li] = e._t;
+        e._lane = li;
+      }
+      cluster.forEach(e => e._n = lanes.length);
+      cluster = [];
+    };
+    for (const e of timed) {
+      if (cluster.length && e._s >= clusterEnd) { flush(); clusterEnd = -1; }
+      cluster.push(e);
+      clusterEnd = Math.max(clusterEnd, e._t);
+    }
+    flush();
+
+    let ticks = '';
+    const step = (hi-lo) > 15*60 ? 120 : 60;
+    for (let m = lo; m <= hi; m += step)
+      ticks += `<div class="tick" style="top:${(m-lo)*PPM}px"><span>${hm(m===1440?1440:m)}</span></div>`;
+
+    let blocks = '';
+    for (const e of timed) {
+      const top = (e._s-lo)*PPM;
+      const h = Math.max(MINH, (e._t-e._s)*PPM - 4);
+      const N = e._n, w = 100/N, left = e._lane*w;
+      const short = h < 56;
+      const time = `${e.start}–${e.end === '24:00' ? '24:00' : e.end}`;
+      if (h > 90) e._roomy = true;
+      blocks += `<div class="ev k-${e.kind}${short ? ' short' : ''}${e.editable ? ' tap' : ''}"
+        ${e.editable ? `data-ed="${e.editable}" data-id="${esc(String(e.id))}"` : ''}
+        style="top:${top}px;height:${h}px;left:${left}%;width:calc(${w}% - ${N > 1 ? 5 : 0}px)">
+        <div class="t">${esc(e.title)}</div>
+        <div class="m">${time}${e.meta ? ' · ' + esc(e.meta) : ''}</div></div>`;
+    }
+
+    let nowLine = '';
+    if (today) {
+      const n = new Date(), nm = n.getHours()*60 + n.getMinutes();
+      if (nm >= lo && nm <= hi) nowLine = `<div class="now" style="top:${(nm-lo)*PPM}px"></div>`;
+    }
+
+    html += `<div class="rail" style="height:${H}px"><div class="spine"></div>${ticks}${nowLine}
+      <div class="lanes">${blocks}</div></div>`;
+
+    const gaps = freeWindows(evs);
+    const busy = mergeSpans(busySpans(evs)).reduce((a,[x,y]) => a + (y-x), 0) / 60;
+    html += `<div class="summary">
+      <div><b>${nice(busy)}ω</b>πιασμένες</div>
+      <div><b>${nice(gaps.reduce((a,g)=>a+g.h,0))}ω</b>ελεύθερες</div>
+      <div><b>${gaps.length || '—'}</b>${gaps.length === 1 ? 'παράθυρο' : 'παράθυρα'}</div></div>`;
+    if (gaps.length)
+      html += `<div class="allday">${gaps.map(g => `<span class="pill">${g.from}–${g.to}</span>`).join('')}</div>`;
+  }
+  $('#vDay').innerHTML = html;
+  document.querySelectorAll('#vDay .ev.tap').forEach(el => el.onclick = () => {
+    if (el.dataset.ed === 'custom') openEntry(S.custom.find(c => String(c.id) === el.dataset.id));
+    else openShift(el.dataset.id);
+  });
+}
+
+let calMode = 'week';
+
+function renderCal() {
+  const seg = `<div class="seg" id="calSeg" style="margin-bottom:4px">
+    <button data-m="week" class="${calMode==='week'?'on':''}">Εβδομάδα</button>
+    <button data-m="month" class="${calMode==='month'?'on':''}">Μήνας</button>
+    <button data-m="hours" class="${calMode==='hours'?'on':''}">Ώρες</button></div>`;
+  if (calMode === 'week') renderWeek(seg);
+  else if (calMode === 'month') renderMonth(seg);
+  else renderHours(seg);
+  document.querySelectorAll('#calSeg button').forEach(b => b.onclick = () => {
+    calMode = b.dataset.m; renderCal();
+  });
+  document.querySelectorAll('.strip,.cell').forEach(el => el.onclick = () => {
+    cursor = fromIso(el.dataset.d); view = 'day'; render();
+  });
+}
+
+// σύνολα ανά είδος για έναν μήνα
+function monthTotals(y, m) {
+  const days = new Date(y, m + 1, 0).getDate();
+  const by = {};
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    for (const e of eventsFor(key)) {
+      if (e.allDay) continue;
+      const h = ((e.end === '24:00' ? 1440 : mins(e.end)) - mins(e.start)) / 60;
+      if (h > 0) by[e.kind] = (by[e.kind] || 0) + h;
+    }
+  }
+  return by;
+}
+
+function dataMonths() {
+  const set = new Set();
+  for (const s of S.shifts) {
+    if (S.me && norm(s.who) !== norm(S.me)) continue;
+    if (S.shiftEdits[shiftId(s)] === 'del') continue;
+    set.add(`${s.year}-${s.month}`);
+  }
+  for (const c of S.custom) {
+    const d = fromIso(c.date);
+    set.add(`${d.getFullYear()}-${d.getMonth()}`);
+  }
+  return [...set].map(k => k.split('-').map(Number))
+    .sort((a, b) => a[0] - b[0] || a[1] - b[1]);
+}
+
+function renderHours(seg) {
+  $('#hTitle').textContent = 'Ώρες';
+  $('#hSub').textContent = 'Πόσο δουλεύεις, πού πάει ο χρόνος';
+
+  const months = dataMonths();
+  if (!months.length) {
+    $('#vWeek').innerHTML = seg + `<div class="blank">Δεν υπάρχουν ακόμα δεδομένα.
+      Ανέβασε ωράριο ή πρόσθεσε καταχωρήσεις.</div>`;
+    return;
+  }
+
+  const rows = months.map(([y, m]) => ({ y, m, by: monthTotals(y, m) }));
+  const work = rows.map(r => r.by.shift || 0);
+  const peak = Math.max(...work, 1);
+  const totalWork = work.reduce((a, b) => a + b, 0);
+  const avg = totalWork / rows.length;
+
+  const cur = rows.find(r => r.y === cursor.getFullYear() && r.m === cursor.getMonth()) || rows[rows.length-1];
+  const order = ['shift','class','study','out','exam','custom'];
+  const curTotal = order.reduce((a, k) => a + (cur.by[k] || 0), 0);
+
+  $('#vWeek').innerHTML = seg + `
+    <div class="summary" style="margin-top:16px">
+      <div><b>${nice(totalWork)}ω</b>δουλειά συνολικά</div>
+      <div><b>${nice(avg)}ω</b>μέσος όρος μήνα</div>
+      <div><b>${rows.length}</b>${rows.length===1?'μήνας':'μήνες'}</div>
+    </div>
+
+    <h3 class="hh">Ώρες δουλειάς ανά μήνα</h3>
+    <div class="hbars">${rows.map(r => {
+      const h = r.by.shift || 0;
+      const now = r.y === cursor.getFullYear() && r.m === cursor.getMonth();
+      return `<button class="hrow${now?' on':''}" data-y="${r.y}" data-m="${r.m}">
+        <span class="lb">${MON_S[r.m]} ${String(r.y).slice(2)}</span>
+        <span class="tr"><i style="width:${Math.max(2, h/peak*100)}%"></i></span>
+        <span class="vl">${h ? nice(h) + 'ω' : '—'}</span></button>`;
+    }).join('')}</div>
+
+    <h3 class="hh">Πού πήγε ο ${MON_N[cur.m]} ${cur.y}</h3>
+    ${curTotal ? `<div class="split">${order.filter(k => cur.by[k]).map(k =>
+      `<i class="k-${k}" style="width:${(cur.by[k]/curTotal*100).toFixed(1)}%;
+        background:var(--${KIND_VAR[k]||'me'})" title="${KIND_NAME[k]}"></i>`).join('')}</div>
+    <div class="legend" style="margin-top:10px">${order.filter(k => cur.by[k]).map(k =>
+      `<span><i style="background:var(--${KIND_VAR[k]||'me'})"></i>${KIND_NAME[k]} ${nice(cur.by[k])}ω</span>`).join('')}</div>`
+    : `<p style="color:var(--faint);font-size:13.5px">Τίποτα καταχωρημένο αυτόν τον μήνα.</p>`}`;
+
+  document.querySelectorAll('.hrow').forEach(r => r.onclick = () => {
+    cursor = new Date(+r.dataset.y, +r.dataset.m, 1); renderCal();
+  });
+}
+
+function renderMonth(seg) {
+  const y = cursor.getFullYear(), m = cursor.getMonth();
+  $('#hTitle').textContent = MON_N[m];
+  $('#hSub').textContent = y;
+
+  const first = new Date(y, m, 1), lead = (first.getDay() + 6) % 7;
+  const days = new Date(y, m + 1, 0).getDate();
+  let cells = '', workDays = 0, workMins = 0, exams = [];
+
+  for (let i = 0; i < lead; i++) cells += `<div class="cell out"></div>`;
+  for (let d = 1; d <= days; d++) {
+    const key = `${y}-${String(m+1).padStart(2,'0')}-${String(d).padStart(2,'0')}`;
+    const evs = eventsFor(key);
+    const today = key === iso(new Date());
+    const sh = evs.filter(e => e.kind === 'shift');
+    if (sh.length) {
+      workDays++;
+      workMins += sh.reduce((a,e) => a + ((e.end==='24:00'?1440:mins(e.end)) - mins(e.start)), 0);
+    }
+    evs.filter(e => e.kind === 'exam').forEach(e => exams.push({d, t:e.title, s:e.start}));
+    const kinds = [...new Set(evs.map(e => e.kind))];
+    cells += `<div class="cell${today?' today':''}" data-d="${key}">
+      <span>${d}</span>
+      <div class="dots">${kinds.map(k =>
+        `<i style="background:var(--${KIND_VAR[k]||'me'})"></i>`).join('')}</div>
+      ${sh.length ? `<em>${sh[0].start}</em>` : ''}</div>`;
+  }
+
+  $('#vWeek').innerHTML = seg +
+    `<div class="mhead">${DAYS_S.slice(1).concat(DAYS_S[0]).map(d=>`<span>${d}</span>`).join('')}</div>
+     <div class="mgrid">${cells}</div>
+     <div class="summary">
+       <div><b>${workDays}</b>μέρες δουλειά</div>
+       <div><b>${nice(workMins/60)}ω</b>σύνολο</div>
+       <div><b>${exams.length}</b>${exams.length===1?'εξέταση':'εξετάσεις'}</div></div>
+     ${exams.length ? `<div class="allday">${exams.map(e =>
+        `<span class="pill" style="color:#FF9AA2">${e.d}/${m+1} · ${esc(e.t.length>24?e.t.slice(0,23)+'…':e.t)}</span>`).join('')}</div>` : ''}`;
+}
+
+function renderWeek(seg) {
+  const mon = addDays(cursor, -((cursor.getDay()+6)%7));
+  $('#hTitle').textContent = 'Εβδομάδα';
+  const end = addDays(mon,6);
+  const sm = d => MON_S[d.getMonth()];
+  $('#hSub').textContent = mon.getMonth() === end.getMonth()
+    ? `${mon.getDate()} – ${end.getDate()} ${MONTHS[mon.getMonth()]}`
+    : `${mon.getDate()} ${sm(mon)}. – ${end.getDate()} ${sm(end)}.`;
+
+  const kinds = new Set();
+  let html = seg + '<div class="scale"><span>00</span><span>06</span><span>12</span><span>18</span><span>24</span></div><div class="wk">';
+  for (let i = 0; i < 7; i++) {
+    const d = addDays(mon,i), key = iso(d), evs = viewEvents(key);
+    const today = key === iso(new Date());
+    const timed = evs.filter(e => !e.allDay);
+    timed.forEach(e => kinds.add(e.kind));
+    const busy = mergeSpans(busySpans(evs)).reduce((a,[x,y]) => a + (y-x), 0) / 60;
+
+    let segs = '<u style="left:25%"></u><u style="left:50%"></u><u style="left:75%"></u>';
+    for (const e of evs.filter(e => e.allDay && e.kind === 'off')) segs += `<i class="k-off" style="left:0;width:100%"></i>`;
+    for (const e of timed) {
+      const s = mins(e.start), t = e.end === '24:00' ? 1440 : mins(e.end);
+      segs += `<i class="k-${e.kind}" style="left:${s/14.4}%;width:${Math.max(1.2,(t-s)/14.4)}%"></i>`;
+    }
+    const names = timed.map(e => e.title).join(' · ');
+    html += `<button class="strip${today ? ' today' : ''}" data-d="${key}">
+      <div class="top"><span class="d">${DAYS_S[d.getDay()]}</span><span class="n">${d.getDate()}/${d.getMonth()+1}</span>
+        <span class="load">${busy ? nice(busy) + 'ω' : 'ελεύθερη'}</span></div>
+      <div class="bar">${segs}</div>
+      ${names ? `<div class="names">${esc(names)}</div>` : ''}</button>`;
+  }
+  html += '</div>';
+  if (kinds.size) html += `<div class="legend" style="margin-top:14px">${[...kinds]
+    .map(k => `<span><i style="background:var(--${KIND_VAR[k]||'me'})"></i>${KIND_NAME[k]}</span>`).join('')}</div>`;
+  $('#vWeek').innerHTML = html;
+}
+
+/* ============ settings ============ */
+function renderSet() {
+  $('#hTitle').textContent = 'Ρυθμίσεις';
+  $('#hSub').textContent = 'Αρχεία, μαθήματα, αντίγραφο';
+  const imp = S.imported, courses = allCourses();
+  const term = S.terms[S.semester] || { start:'', end:'', labStart:'' };
+  const open = !!(S.ui || {}).courses;
+  const popen = (S.ui || {}).people === undefined ? !S.me : !!S.ui.people;
+  const mine = S.shifts.filter(s => S.me && s.who === S.me && s.type === 'shift').length;
+
+  $('#vSet').innerHTML = `
+  <div class="sec" style="--acc:var(--me)">
+    <h2>Αρχεία</h2>
+    <p>Ωράριο κέντρου και πρόγραμμα εξετάσεων σε PDF, ωρολόγιο σχολής σε .xls. Αναγνωρίζονται μόνα τους.</p>
+    <label class="drop" for="file"><b>Διάλεξε αρχείο</b>PDF ή Excel, από τα Αρχεία ή το Mail</label>
+    <input id="file" type="file" accept=".pdf,.xls,.xlsx" class="hide">
+    <div class="files">
+      ${(S.shiftFiles || []).map(f => `<div><span>✓</span>Ωράριο κέντρου<em>${esc(f)}</em></div>`).join('')}
+      ${imp.exams ? `<div><span>✓</span>Εξεταστική<em>${esc(imp.exams)}</em></div>` : ''}
+      ${(S.ttFiles || []).map(f => `<div><span>✓</span>Ωρολόγιο σχολής<em>${esc(f)}</em></div>`).join('')}
+    </div>
+    <div class="status" id="fstat">${imp.shifts||imp.exams||imp.timetable ? '' : 'Κανένα αρχείο ακόμα.'}</div>
+  </div>
+
+  ${S.people.length ? `<div class="sec" style="--acc:var(--shift)">
+    <button class="h2row" id="ptog" aria-expanded="${popen ? 'true' : 'false'}">
+      <span>Ποιος είσαι στο ωράριο</span>
+      <em>${S.me ? esc(S.me) : 'δεν διάλεξες'}</em>
+      <b class="${popen ? 'up' : ''}">⌄</b>
+    </button>
+    ${!popen
+      ? `<p style="margin:0">${S.me
+          ? `Κρατάω μόνο τις δικές σου — ${mine} αυτόν τον μήνα.`
+          : 'Πάτα εδώ πάνω για να διαλέξεις το όνομά σου.'}</p>`
+      : `<p>Το PDF έχει όλη τη βάρδια. Διάλεξε το όνομά σου και κρατάμε μόνο τα δικά σου.</p>
+    ${S.people.map(p => `<label class="opt${S.me===p?' on':''}">
+      <input type="radio" name="me" value="${esc(p)}" ${S.me===p?'checked':''}>
+      <span>${esc(p)}</span>
+      <small>${S.shifts.filter(s=>s.who===p&&s.type==='shift').length} βάρδιες</small></label>`).join('')}
+    ${S.me ? `<p style="margin-top:10px">Δικές σου αυτόν τον μήνα: ${mine}.</p>` : ''}`}
+  </div>` : ''}
+
+  ${S.timetable ? `<div class="sec" style="--acc:var(--uni)">
+    <h2>Εξάμηνο</h2>
+    <p>Ανέβασε όσα ωρολόγια θέλεις — χειμερινό και εαρινό ζουν μαζί. Διάλεξε σε ποιο εξάμηνο είσαι τώρα.</p>
+    <div class="field"><label>Σε ποιο εξάμηνο είσαι</label><select id="sem">
+      <option value="">— διάλεξε —</option>
+      ${Object.keys(S.timetable).filter(k=>/^\d/.test(k))
+        .sort((a,b)=>parseInt(a)-parseInt(b))
+        .map(k=>`<option ${S.semester===k?'selected':''}>${esc(k)} εξάμηνο</option>`).join('')}
+    </select></div>
+    <div class="two">
+      <div class="field"><label>Μαθήματα από</label><input type="date" id="ts" value="${term.start}"></div>
+      <div class="field"><label>έως</label><input type="date" id="te" value="${term.end}"></div>
+    </div>
+    <div class="field"><label>Εργαστήρια από <span style="color:var(--faint)">— αν ξεκινούν αργότερα</span></label>
+      <input type="date" id="tl" value="${term.labStart || ''}"></div>
+    <div class="field"><label>Αργίες — εκείνες τις μέρες δεν βγαίνουν μαθήματα</label>
+      <div class="allday" style="margin-top:4px">${HOLIDAYS.map(([a,b2,n]) =>
+        `<span class="pill">${n} · ${fmtRange(a,b2)}</span>`).join('')}
+        ${(S.extraOff||[]).map((x,i) => `<button class="pill hol xo" data-i="${i}">${esc(x.name||'Χωρίς μαθήματα')} · ${fmtRange(x.date,x.date)} ✕</button>`).join('')}
+      </div></div>
+    <div class="field"><label>Πρόσθεσε μέρα χωρίς μαθήματα <span style="color:var(--faint)">(απεργία, κατάληψη)</span></label>
+      <div class="two"><input type="date" id="xoD"><button class="btn wide" id="xoAdd">Προσθήκη</button></div></div>
+    <p>Τα μαθήματα είναι εβδομαδιαία, οπότε χρειάζονται αρχή και τέλος για να μη γεμίζουν όλο τον χρόνο.
+       <b style="color:var(--dim);font-weight:600">Στην εξεταστική άφησέ τα κενά</b> — τότε βλέπεις μόνο εξετάσεις και βάρδιες.</p>
+  </div>` : ''}
+
+  ${courses.length ? `<div class="sec" style="--acc:var(--uni)">
+    <button class="h2row" id="ctog" aria-expanded="${open ? 'true' : 'false'}">
+      <span>Τα μαθήματά μου</span>
+      <em>${S.myCourses.length ? S.myCourses.length + ' δηλωμένα' : 'κανένα ακόμα'}</em>
+      <b class="${open ? 'up' : ''}">⌄</b>
+    </button>
+    ${!open ? (S.myCourses.length
+        ? `<div class="allday" style="margin-top:0">${S.myCourses.map(c =>
+            `<span class="pill">${esc(c)}</span>`).join('')}</div>`
+        : `<p style="margin:0">Πάτα εδώ πάνω για να διαλέξεις από τα ${courses.length} μαθήματα.</p>`)
+    : `<p>Τσέκαρε όσα δήλωσες. Όπου υπάρχει εργαστήριο, διάλεξε τμήμα.</p>
+    <input id="cq" placeholder="Αναζήτηση στα ${courses.length} μαθήματα" autocomplete="off"
+      style="margin-bottom:10px">
+    <div id="cnone" class="hide" style="color:var(--faint);font-size:13.5px;padding:4px 2px 10px">
+      Κανένα μάθημα δεν ταιριάζει.</div>
+    ${courses.map(c => `<label class="opt crow" data-n="${esc(norm(c.name))}">
+      <input type="checkbox" class="crs" value="${esc(c.name)}" ${S.myCourses.includes(c.name)?'checked':''}>
+      <span>${esc(c.name)}</span>
+      ${c.groups.length ? `<select class="grp" data-c="${esc(c.name)}">
+          <option value="">τμήμα</option>
+          ${c.groups.map(g=>`<option ${S.labGroups[c.name]===g?'selected':''}>${g}</option>`).join('')}
+        </select>` : `<small>${c.src}</small>`}</label>`).join('')}`}
+  </div>` : ''}
+
+  <div class="sec" style="--acc:var(--exam)">
+    <h2>Ειδοποιήσεις</h2>
+    <p>Η εφαρμογή δεν μπορεί να χτυπήσει μόνη της όταν είναι κλειστή. Στέλνω το πρόγραμμα
+       στο Ημερολόγιο του iPhone και τις ειδοποιήσεις τις βγάζει εκείνο — και χωρίς ίντερνετ.</p>
+    ${[['shift','Βάρδιες'],['exam','Εξετάσεις'],['class','Μαθήματα'],['mine','Δικές μου καταχωρήσεις']]
+      .map(([k,l]) => `<label class="opt${S.ics[k]?' on':''}">
+        <input type="checkbox" class="icsk" data-k="${k}" ${S.ics[k]?'checked':''}>
+        <span>${l}</span></label>`).join('')}
+    <h3 class="hh" style="margin-top:20px">Πότε να σε ειδοποιεί</h3>
+    ${[['shift','Βάρδια'],['exam','Εξέταση'],['class','Μάθημα'],['mine','Δικά μου']].map(([k,l]) => `
+      <div class="arow">
+        <span>${l}</span>
+        ${[0,1].map(i => `<select class="alm" data-k="${k}" data-i="${i}" aria-label="${l}, ${i ? '2η' : '1η'} ειδοποίηση">
+          ${LEAD_OPTS.map(([v,t]) => `<option value="${v}" ${(S.ics.alarms[k]||[])[i]===v?'selected':''}>${t}</option>`).join('')}
+        </select>`).join('')}
+      </div>`).join('')}
+    <p style="margin-top:8px">Μετράει από την ώρα που αρχίζει. Βάρδια στις 07:00 με 24 και 10 ώρες →
+      σε ειδοποιεί 07:00 και 21:00 της προηγούμενης μέρας.</p>
+    <div class="field"><label>Για πόσο μπροστά</label><select id="lD">
+      ${[[30,'30 μέρες'],[60,'60 μέρες'],[90,'90 μέρες'],[180,'6 μήνες']]
+        .map(([v,l])=>`<option value="${v}" ${S.ics.days==v?'selected':''}>${l}</option>`).join('')}
+    </select></div>
+    ${(() => {
+      const sentN = Object.keys(S.icsSent || {}).length;
+      const fresh = buildICS({ onlyNew: true, dry: true }).count;
+      return sentN
+        ? `<p style="margin:14px 0 10px">Έχουν ήδη σταλεί <b style="color:var(--ink)">${sentN}</b>.
+             Καινούρια που δεν έχουν σταλεί: <b style="color:var(--ink)">${fresh}</b>.</p>
+           <button class="btn wide pri" id="icsNew" ${fresh ? '' : 'disabled style="opacity:.45"'}>
+             Στείλε μόνο τα καινούρια${fresh ? ` (${fresh})` : ''}</button>
+           <button class="btn wide ghost" id="icsGo" style="margin-top:6px">Στείλε όλα από την αρχή</button>`
+        : `<button class="btn wide pri" id="icsGo">Στείλ' το στο Ημερολόγιο</button>
+           <button class="btn wide" id="icsMark" style="margin-top:8px">Τα έχω ήδη στείλει — σημείωσέ τα</button>
+           <p style="margin:8px 0 0">Αν έστειλες πρόγραμμα πριν υπάρξει αυτή η επιλογή, πάτα το δεύτερο:
+             η εφαρμογή θα θεωρήσει όσα βλέπεις τώρα ήδη σταλμένα, και από εδώ και πέρα θα στέλνει μόνο τα νέα.</p>`;
+    })()}
+    <div class="status" id="icsStat"></div>
+  </div>
+
+  <div class="sec" style="--acc:var(--study)">
+    <h2>Η μέρα μου</h2>
+    <p>Μέσα σε αυτό το διάστημα μετριούνται τα ελεύθερα παράθυρα.</p>
+    <div class="two">
+      <div class="field"><label>Ξυπνάω</label><input type="time" id="d1" value="${S.dayStart}"></div>
+      <div class="field"><label>Τέλος μέρας</label><input type="time" id="d2" value="${S.dayEnd}"></div>
+    </div>
+  </div>
+
+  <div class="sec" style="--acc:var(--off)">
+    <h2>Αντίγραφο</h2>
+    <p>Όλα ζουν μόνο σε αυτό το iPhone. Αν καθαρίσεις το Safari, χάνονται — κράτα αντίγραφο πού και πού.</p>
+    <div class="two">
+      <button class="btn" id="exp">Εξαγωγή</button>
+      <label class="btn" for="imp">Επαναφορά</label>
+      <input id="imp" type="file" accept=".json" class="hide">
+    </div>
+    <button class="btn wide danger" id="wipe" style="margin-top:11px">Διαγραφή όλων</button>
+  </div>
+  <p class="ver">Έκδοση 25/09/2026 · 21:25</p>`;
+
+  $('#file').onchange = e => handleFile(e.target.files[0]);
+  document.querySelectorAll('[name=me]').forEach(r => r.onchange = () => {
+    S.me = r.value; (S.ui ||= {}).people = false; save(); renderSet();
+  });
+  const sem = $('#sem');
+  if (sem) sem.onchange = () => {
+    S.semester = sem.value.replace(/ εξάμηνο$/, ''); save(); renderSet();
+  };
+  const setTerm = (k, v) => {
+    if (!S.semester) return;
+    (S.terms[S.semester] ||= { start:'', end:'' })[k] = v; save();
+  };
+  const ts = $('#ts'); if (ts) ts.onchange = () => setTerm('start', ts.value);
+  const te = $('#te'); if (te) te.onchange = () => setTerm('end', te.value);
+  const tl = $('#tl'); if (tl) tl.onchange = () => setTerm('labStart', tl.value);
+  const xa = $('#xoAdd');
+  if (xa) xa.onclick = () => {
+    const d = $('#xoD').value; if (!d) return $('#xoD').focus();
+    (S.extraOff ||= []).push({ date: d, name: 'Χωρίς μαθήματα' });
+    S.extraOff.sort((a, b) => a.date.localeCompare(b.date)); save(); renderSet();
+  };
+  document.querySelectorAll('.xo').forEach(bt => bt.onclick = () => {
+    S.extraOff.splice(+bt.dataset.i, 1); save(); renderSet();
+  });
+  $('#d1').onchange = e => { S.dayStart = e.target.value; save(); };
+  $('#d2').onchange = e => { S.dayEnd = e.target.value; save(); };
+  document.querySelectorAll('.crs').forEach(c => c.onchange = () => {
+    S.myCourses = [...document.querySelectorAll('.crs:checked')].map(x => x.value);
+    save(); c.closest('.opt').classList.toggle('on', c.checked);
+  });
+  document.querySelectorAll('.grp').forEach(g => g.onchange = () => { S.labGroups[g.dataset.c] = g.value; save(); });
+  const ptog = $('#ptog');
+  if (ptog) ptog.onclick = () => { (S.ui ||= {}).people = !popen; save(); renderSet(); };
+  const ctog = $('#ctog');
+  if (ctog) ctog.onclick = () => { (S.ui ||= {}).courses = !S.ui.courses; save(); renderSet(); };
+  document.querySelectorAll('.crow').forEach(r =>
+    r.classList.toggle('on', r.querySelector('.crs').checked));
+  const cq = $('#cq');
+  if (cq) cq.oninput = () => {
+    const q = norm(cq.value), rows = document.querySelectorAll('.crow');
+    let n = 0;
+    rows.forEach(r => {
+      const hit = !q || r.dataset.n.includes(q) || r.querySelector('.crs').checked;
+      r.classList.toggle('hide', !hit); if (hit) n++;
+    });
+    $('#cnone').classList.toggle('hide', n > 0);
+  };
+  document.querySelectorAll('.icsk').forEach(c => c.onchange = () => {
+    S.ics[c.dataset.k] = c.checked; save();
+    c.closest('.opt').classList.toggle('on', c.checked);
+  });
+  const bindIcs = (id, key) => { const el = $('#' + id);
+    if (el) el.onchange = () => { S.ics[key] = +el.value; save(); }; };
+  bindIcs('lD','days');
+  document.querySelectorAll('.alm').forEach(sel => sel.onchange = () => {
+    const k = sel.dataset.k, i = +sel.dataset.i;
+    const arr = (S.ics.alarms[k] ||= [0, 0]); arr[i] = +sel.value; save();
+  });
+  const sendIcs = onlyNew => {
+    const { text, count, uids } = buildICS({ onlyNew });
+    const st = $('#icsStat');
+    if (!count) { st.className = 'status err';
+      st.textContent = onlyNew ? 'Δεν υπάρχει τίποτα καινούριο να σταλεί.'
+                               : 'Δεν βρέθηκε τίποτα για τις επόμενες μέρες.'; return; }
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([text], {type:'text/calendar;charset=utf-8'}));
+    a.download = onlyNew ? 'programma-kainourgia.ics' : 'programma.ics'; a.click();
+    S.icsSent ||= {}; uids.forEach(u => S.icsSent[u] = 1); save();
+    renderSet();
+    const st2 = $('#icsStat'); if (!st2) return;
+    st2.className = 'status ok';
+    st2.textContent = `${count} ${count === 1 ? 'γεγονός' : 'γεγονότα'}. Άνοιξέ το και πάτα «Προσθήκη όλων» — μπαίνουν με ειδοποιήσεις.`;
+  };
+  const inew = $('#icsNew'); if (inew) inew.onclick = () => sendIcs(true);
+  const imark = $('#icsMark');
+  if (imark) imark.onclick = () => {
+    if (!confirm('Όσα βλέπεις τώρα στο πρόγραμμα θα θεωρηθούν ήδη σταλμένα στο Ημερολόγιο. Συνέχεια;')) return;
+    const { uids } = buildICS({ dry: true });
+    S.icsSent ||= {}; uids.forEach(u => S.icsSent[u] = 1); save(); renderSet();
+    const st = $('#icsStat'); if (st) { st.className = 'status ok';
+      st.textContent = `Σημειώθηκαν ${uids.length}. Από εδώ και πέρα στέλνονται μόνο τα καινούρια.`; }
+  };
+  const igo = $('#icsGo');
+  if (igo) igo.onclick = () => {
+    if (Object.keys(S.icsSent || {}).length &&
+        !confirm('Θα σταλούν ΟΛΑ ξανά — όσα υπάρχουν ήδη στο Ημερολόγιο θα βγουν διπλά. Σίγουρα;')) return;
+    sendIcs(false);
+  };
+  $('#exp').onclick = () => {
+    const a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([JSON.stringify(S)], {type:'application/json'}));
+    a.download = 'programma-backup.json'; a.click();
+  };
+  $('#imp').onchange = async e => {
+    try { S = Object.assign(blank(), JSON.parse(await e.target.files[0].text())); save(); render(); }
+    catch (err) { say('Το αρχείο δεν διαβάζεται.', 'err'); }
+  };
+  $('#wipe').onclick = () => {
+    if (confirm('Σβήνονται όλα τα δεδομένα. Σίγουρα;')) { S = blank(); save(); render(); }
+  };
+}
+
+function allCourses() {
+  const map = {};
+  const add = (name, src) => {
+    const m = (map[name] ||= { name, groups: [], src });
+    if (m.src === 'δηλωμένο' && src !== 'δηλωμένο') m.src = src;   // δείξε από πού ήρθε
+    return m;
+  };
+
+  // ό,τι έχεις ήδη δηλώσει μένει πάντα στη λίστα, από όποιο αρχείο κι αν ήρθε
+  for (const n of S.myCourses) add(n, 'δηλωμένο');
+
+  for (const e of S.exams) if (e.track !== 'tei') add(e.title, 'εξέταση');
+
+  // εργαστήρια από όλα τα ωρολόγια, όχι μόνο από το επιλεγμένο εξάμηνο
+  for (const sheet of Object.keys(S.timetable || {})) {
+    if (!/^\d/.test(sheet)) continue;
+    for (const c of S.timetable[sheet]) {
+      const m = add(c.course, sheet === S.semester ? 'μάθημα' : sheet);
+      for (const g of c.groups) if (!m.groups.includes(g)) m.groups.push(g);
+      m.groups.sort((x, y) => (parseInt(x.slice(1), 10) || 0) - (parseInt(y.slice(1), 10) || 0));
+    }
+  }
+  return Object.values(map).sort((a, b) => a.name.localeCompare(b.name, 'el'));
+}
+
+/* ============ εξαγωγή στο Ημερολόγιο ============ */
+const ATHENS_VTZ = [
+  'BEGIN:VTIMEZONE','TZID:Europe/Athens',
+  'BEGIN:DAYLIGHT','TZOFFSETFROM:+0200','TZOFFSETTO:+0300','TZNAME:EEST',
+  'DTSTART:19700329T030000','RRULE:FREQ=YEARLY;BYMONTH=3;BYDAY=-1SU','END:DAYLIGHT',
+  'BEGIN:STANDARD','TZOFFSETFROM:+0300','TZOFFSETTO:+0200','TZNAME:EET',
+  'DTSTART:19701025T040000','RRULE:FREQ=YEARLY;BYMONTH=10;BYDAY=-1SU','END:STANDARD',
+  'END:VTIMEZONE'
+];
+const icsEsc = t => (t || '').replace(/\\/g, '\\\\').replace(/;/g, '\\;')
+  .replace(/,/g, '\\,').replace(/\r?\n/g, '\\n');
+function icsFold(line) {
+  const out = []; let cur = line;
+  while (cur.length > 70) { out.push((out.length ? ' ' : '') + cur.slice(0, 70)); cur = cur.slice(70); }
+  out.push((out.length ? ' ' : '') + cur);
+  return out.join('\r\n');
+}
+const stampAt = (dateIso, t) => dateIso.replace(/-/g, '') + 'T' + t.replace(':', '') + '00';
+function uidFor(dateIso, start, title) {
+  let h = 0; const str = dateIso + start + title;
+  for (let i = 0; i < str.length; i++) h = (h * 31 + str.charCodeAt(i)) >>> 0;
+  return `${dateIso.replace(/-/g,'')}-${start.replace(':','')}-${h.toString(36)}@programma`;
+}
+
+const LEAD_OPTS = [[0,'καμία'],[15,'15 λεπτά'],[30,'30 λεπτά'],[60,'1 ώρα'],[120,'2 ώρες'],
+  [180,'3 ώρες'],[360,'6 ώρες'],[600,'10 ώρες'],[720,'12 ώρες'],[1440,'24 ώρες'],[2880,'48 ώρες']];
+const leadLabel = m => (LEAD_OPTS.find(o => o[0] === m) || [0, m + ' λεπτά'])[1];
+
+function buildICS(opts = {}) {
+  const cfg = S.ics;
+  const want = k => k === 'shift' ? cfg.shift : k === 'exam' ? cfg.exam
+    : k === 'class' ? cfg.class : cfg.mine;
+  const grp = k => (k === 'shift' || k === 'exam' || k === 'class') ? k : 'mine';
+  const leads = k => [...new Set((cfg.alarms[grp(k)] || []).filter(m => m > 0))].sort((a, b) => b - a);
+
+  const lines = ['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//programma//planner//EL',
+    'CALSCALE:GREGORIAN','METHOD:PUBLISH','X-WR-CALNAME:Το πρόγραμμά μου', ...ATHENS_VTZ];
+  const dtstamp = new Date().toISOString().replace(/[-:]/g, '').replace(/\.\d{3}/, '');
+  let n = 0; const uids = [];
+  const sent = S.icsSent || {};
+
+  for (let i = 0; i < cfg.days; i++) {
+    const d = addDays(new Date(), i), key = iso(d);
+    for (const e of eventsFor(key)) {
+      if (e.allDay || !want(e.kind)) continue;
+      if (e.title === 'Νυχτερινή, τέλος') continue;
+      let endDate = key, endTime = e.end;
+      if (e.end === '24:00') {
+        const nxt = eventsFor(iso(addDays(d, 1))).find(x => x.title === 'Νυχτερινή, τέλος');
+        endDate = iso(addDays(d, 1));
+        endTime = nxt ? nxt.end : '07:00';
+      }
+      const uid = uidFor(key, e.start, e.title);
+      if (opts.onlyNew && sent[uid]) continue;
+      uids.push(uid);
+      if (opts.dry) { n++; continue; }
+      lines.push('BEGIN:VEVENT');
+      lines.push('UID:' + uid);
+      lines.push('DTSTAMP:' + dtstamp);
+      lines.push('DTSTART;TZID=Europe/Athens:' + stampAt(key, e.start));
+      lines.push('DTEND;TZID=Europe/Athens:' + stampAt(endDate, endTime));
+      lines.push(icsFold('SUMMARY:' + icsEsc((e.kind === 'exam' ? 'Εξέταση · ' : '') + e.title)));
+      if (e.meta) lines.push(icsFold('DESCRIPTION:' + icsEsc(e.meta)));
+      if (e.kind === 'exam' && e.meta) lines.push(icsFold('LOCATION:' + icsEsc(e.meta)));
+      lines.push('CATEGORIES:' + icsEsc(KIND_NAME[e.kind] || 'Πρόγραμμα'));
+      for (const m of leads(e.kind)) {
+        lines.push('BEGIN:VALARM','ACTION:DISPLAY','TRIGGER:-PT' + m + 'M',
+          icsFold('DESCRIPTION:' + icsEsc(`${e.title} σε ${leadLabel(m)}`)),'END:VALARM');
+      }
+      lines.push('END:VEVENT');
+      n++;
+    }
+  }
+  lines.push('END:VCALENDAR');
+  return { text: lines.join('\r\n') + '\r\n', count: n, uids };
+}
+
+/* ============ import ============ */
+let workerReady = null;
+async function ensureWorker() {
+  if (workerReady !== null) return workerReady;
+  const url = new URL('lib/pdf.worker.min.js', location.href).href;
+  try {
+    const res = await fetch(url);
+    if (!res.ok) throw new Error(res.status);
+    pdfjsLib.GlobalWorkerOptions.workerSrc = URL.createObjectURL(await res.blob());
+    workerReady = true;
+  } catch (e) {
+    pdfjsLib.GlobalWorkerOptions.workerSrc = url;   // let pdf.js try, then fall back itself
+    workerReady = false;
+  }
+  return workerReady;
+}
+
+async function pdfItems(buf) {
+  const ok = await ensureWorker();
+  if (!ok) say('Το διαβάζω χωρίς worker, θέλει λίγο παραπάνω…');
+  const doc = await pdfjsLib.getDocument({data:buf}).promise;
+  const items = [];
+  for (let p = 1; p <= doc.numPages; p++) {
+    const page = await doc.getPage(p), vp = page.getViewport({scale:1});
+    for (const it of (await page.getTextContent()).items) {
+      if (!it.str.trim()) continue;
+      items.push({str:it.str, x:it.transform[4], w:it.width, y:(p-1)*10000 + (vp.height - it.transform[5])});
+    }
+  }
+  return items;
+}
+function say(msg, cls) { const el = $('#fstat'); if (el) { el.className = 'status ' + (cls||''); el.textContent = msg; } }
+
+async function handleFile(f) {
+  if (!f) return;
+  say('Διαβάζω το αρχείο…');
+  try {
+    const buf = await f.arrayBuffer();
+    if (/\.xlsx?$/i.test(f.name)) {
+      const r = parseTimetableWorkbook(XLSX, new Uint8Array(buf));
+      const sems = Object.keys(r.semesters).filter(k => /^\d/.test(k));
+      if (!sems.length) return say('Δεν βρήκα πρόγραμμα μαθημάτων μέσα σε αυτό το αρχείο.', 'err');
+      const known = new Set(Object.keys(S.timetable || {}));
+      S.timetable = Object.assign({}, S.timetable, r.semesters);
+      S.rooms = Object.assign({}, S.rooms, r.rooms);
+      sems.forEach(k => { S.ttSource[k] = f.name; });
+      if (!S.ttFiles.includes(f.name)) S.ttFiles.push(f.name);
+      S.imported.timetable = f.name;
+      if (!S.semester) S.semester = sems[0];
+      save(); renderSet();
+      const fresh = sems.filter(k => !known.has(k));
+      return say(fresh.length
+        ? `Προστέθηκαν τα εξάμηνα ${fresh.join(', ')}. Σύνολο τώρα: ${
+            Object.keys(S.timetable).filter(k => /^\d/.test(k)).join(', ')}.`
+        : `Ενημερώθηκαν τα εξάμηνα ${sems.join(', ')}.`, 'ok');
+    }
+    const items = await pdfItems(buf);
+    if (items.length < 20)
+      return say('Αυτό το PDF δεν έχει κείμενο μέσα — μάλλον είναι σκαναρισμένο. Χρειάζεται το κανονικό αρχείο.', 'err');
+
+    const all = norm(items.map(i => i.str).join(' '));
+    if (all.includes('ΠΡΟΓΡΑΜΜΑ ΕΞΕΤΑΣΕΩΝ') || all.includes('ΕΞΕΤΑΣΤΙΚΗ ΠΕΡΙΟΔΟΣ')) {
+      const ex = parseExamsFromItems(items).filter(e => e.track !== 'tei' && e.title);
+      if (!ex.length) return say('Δεν αναγνώρισα εξετάσεις εδώ μέσα.', 'err');
+      S.exams = ex; S.imported.exams = f.name; save(); renderSet();
+      return say(`${ex.length} εξετάσεις του προγράμματος Πανεπιστημίου. Διάλεξε πιο κάτω ποιες σε αφορούν.`, 'ok');
+    }
+    const year = (items.map(i => i.str).join(' ').match(/20\d\d/) || [new Date().getFullYear()])[0];
+    const r = parseShiftsFromItems(items, {year:+year});
+    if (!r.shifts.length) return say('Δεν αναγνώρισα βάρδιες. Σιγουρέψου ότι είναι το μηνιαίο ωράριο του κέντρου.', 'err');
+    const months = new Set(r.shifts.map(s => `${s.year}-${s.month}`));
+    const kept = (S.shifts || []).filter(s => !months.has(`${s.year}-${s.month}`));
+    S.shifts = kept.concat(r.shifts);
+    S.people = [...new Set(S.shifts.map(s => s.who).filter(Boolean))].sort((a,b)=>a.localeCompare(b,'el'));
+    if (!S.shiftFiles.includes(f.name)) S.shiftFiles.push(f.name);
+    S.imported.shifts = f.name;
+    save(); renderSet();
+    const names = [...months].map(k => {
+      const [y, m] = k.split('-'); return `${MON_S[+m]} ${y}`;
+    }).join(', ');
+    say(`Μπήκε ${names}. Σύνολο τώρα ${S.shifts.filter(s=>s.type==='shift').length} βάρδιες, ${S.people.length} άτομα.` +
+        (S.me ? '' : ' Διάλεξε ποιος είσαι.'), 'ok');
+  } catch (err) { say('Κάτι πήγε στραβά: ' + err.message, 'err'); }
+}
+
+/* ============ add ============ */
+const WORK_KINDS = ['Ιστοσελίδα','Χτίσιμο PC','Κάμερες','E-shop','NHS','Επισκευή'];
+let addKind = 'study';
+
+function kindFields(kind, ex) {
+  const v = k => esc((ex && ex[k]) || '');
+  if (kind === 'study') {
+    const cs = S.myCourses;
+    return `<div class="field"><label>Ποιο μάθημα</label>
+      ${cs.length ? `<select id="fCourse"><option value="">— κανένα συγκεκριμένο —</option>
+        ${cs.map(c => `<option ${ex && ex.course === c ? 'selected' : ''}>${esc(c)}</option>`).join('')}</select>`
+      : `<input id="fCourse" value="${v('course')}" placeholder="π.χ. Ηλεκτρικά Κυκλώματα" autocomplete="off">
+         <p style="margin:8px 0 0">Δεν έχεις τσεκάρει μαθήματα στις Ρυθμίσεις, οπότε γράψ' το εδώ.</p>`}</div>`;
+  }
+  if (kind === 'out') {
+    return `<div class="field"><label>Πού</label>
+        <input id="fPlace" value="${v('place')}" placeholder="π.χ. πλατεία, σινεμά" autocomplete="off"></div>
+      <div class="field"><label>Με ποιον</label>
+        <input id="fWho" value="${v('who')}" placeholder="π.χ. με την κοπέλα μου" autocomplete="off"></div>`;
+  }
+  if (kind === 'shift') {
+    return `<div class="field"><label>Περί τίνος</label>
+        <div class="picks" id="fPicks">${WORK_KINDS.map(w =>
+          `<button type="button" data-t="${esc(w)}" class="${ex && ex.topic === w ? 'on' : ''}">${esc(w)}</button>`).join('')}</div>
+        <input id="fTopic" value="${v('topic')}" placeholder="ή γράψ' το μόνος σου" autocomplete="off" style="margin-top:8px"></div>
+      <div class="field"><label>Για ποιον</label>
+        <input id="fWho" value="${v('who')}" placeholder="π.χ. πελάτης, καθηγητής, NHS" autocomplete="off"></div>`;
+  }
+  return `<div class="field"><label>Σημείωση</label>
+    <input id="fNote" value="${v('note')}" placeholder="ό,τι θες να θυμάσαι" autocomplete="off"></div>`;
+}
+
+function bindFields() {
+  const picks = $('#fPicks');
+  if (!picks) return;
+  picks.querySelectorAll('button').forEach(b => b.onclick = () => {
+    const on = b.classList.contains('on');
+    picks.querySelectorAll('button').forEach(x => x.classList.remove('on'));
+    if (!on) { b.classList.add('on'); $('#fTopic').value = b.dataset.t; }
+    else $('#fTopic').value = '';
+  });
+}
+
+function openEntry(ex) {
+  const editing = !!ex;
+  addKind = editing ? (ex.kind || 'custom') : 'study';
+  const d = editing ? ex.date : iso(cursor);
+  $('#sheetBody').innerHTML = `
+    <div class="grab"></div>
+    <h2 style="font-size:20px;margin-bottom:14px">${editing ? 'Επεξεργασία' : 'Νέα καταχώρηση'}</h2>
+    <div class="field"><label>Είδος</label>
+      <div class="seg" id="aK">
+        ${[['study','Διάβασμα'],['out','Έξοδος'],['shift','Δουλειά'],['custom','Άλλο']]
+          .map(([k,l]) => `<button data-k="${k}" class="${addKind===k?'on':''}">${l}</button>`).join('')}
+      </div></div>
+    <div id="aFields">${kindFields(addKind, ex)}</div>
+    <div class="two">
+      <div class="field"><label>Από</label><input type="time" id="aS" value="${editing?ex.start:'18:00'}"></div>
+      <div class="field"><label>Έως</label><input type="time" id="aE" value="${editing?ex.end:'20:00'}"></div>
+    </div>
+    <div class="field"><label>Μέρα</label><input type="date" id="aD" value="${d}"></div>
+    <div class="field"><label>Τίτλος <span style="color:var(--faint)">— αν τον αφήσεις κενό, τον βάζω εγώ</span></label>
+      <input id="aT" placeholder="προαιρετικό" autocomplete="off" value="${editing?esc(ex.title||''):''}"></div>
+    <label class="opt"><input type="checkbox" id="aR" ${editing&&ex.repeat==='weekly'?'checked':''}>
+      <span>Κάθε εβδομάδα την ίδια μέρα</span></label>
+    <div id="aWarn" class="warn hide"></div>
+    <button class="btn wide pri" id="aOk" style="margin-top:14px">Αποθήκευση</button>
+    ${editing ? `<button class="btn wide danger" id="aDel" style="margin-top:8px">Διαγραφή</button>` : ''}
+    <button class="btn wide ghost" id="aX" style="margin-top:6px">Άκυρο</button>`;
+  $('#sheet').classList.remove('hide');
+  bindFields();
+
+  const warn = () => {
+    const list = overlaps($('#aD').value, $('#aS').value, $('#aE').value, editing ? ex.id : null);
+    const el = $('#aWarn');
+    el.classList.toggle('hide', !list.length);
+    if (list.length) el.innerHTML = `<b>Πέφτει πάνω σε:</b> ${esc(clashText(list))}`;
+  };
+  ['aS','aE','aD'].forEach(k => { $('#' + k).onchange = warn; $('#' + k).oninput = warn; });
+  warn();
+
+  document.querySelectorAll('#aK button').forEach(btn => btn.onclick = () => {
+    addKind = btn.dataset.k;
+    document.querySelectorAll('#aK button').forEach(x => x.classList.toggle('on', x === btn));
+    $('#aFields').innerHTML = kindFields(addKind, ex);
+    bindFields();
+  });
+  $('#aX').onclick = closeSheet;
+  if (editing) $('#aDel').onclick = () => {
+    S.custom = S.custom.filter(c => c.id !== ex.id);
+    save(); closeSheet(); render();
+  };
+  $('#aOk').onclick = () => {
+    const val = id => (($('#' + id) || {}).value || '').trim();
+    const e = {
+      id: editing ? ex.id : Date.now(), kind: addKind, date: $('#aD').value,
+      start: $('#aS').value, end: $('#aE').value,
+      repeat: $('#aR').checked ? 'weekly' : null,
+      course: val('fCourse'), place: val('fPlace'), who: val('fWho'),
+      topic: val('fTopic'), note: val('fNote')
+    };
+    e.title = val('aT') || autoTitle(e);
+    if (editing) S.custom = S.custom.map(c => c.id === ex.id ? e : c);
+    else S.custom.push(e);
+    save(); closeSheet();
+    cursor = fromIso(e.date); view = 'day'; render();
+  };
+}
+const openAdd = () => openEntry(null);
+
+/* επεξεργασία βάρδιας που ήρθε από το PDF */
+function openShift(id) {
+  const raw = S.shifts.find(s => shiftId(s) === id);
+  if (!raw) return;
+  const ed = S.shiftEdits[id];
+  const cur = ed && ed !== 'del' ? ed : raw;
+  const day = `${raw.day}/${raw.month + 1}`;
+  $('#sheetBody').innerHTML = `
+    <div class="grab"></div>
+    <h2 style="font-size:20px;margin-bottom:4px">Βάρδια ${day}</h2>
+    <p style="color:var(--faint);font-size:13.5px;margin:0 0 16px">
+      Ήρθε από το ωράριο του κέντρου. Αν άλλαξε, διόρθωσέ τη εδώ —
+      το αρχείο μένει ως έχει.</p>
+    ${raw.type === 'vacation'
+      ? `<p style="margin:0 0 14px">Καταχωρημένη ως ρεπό / άδεια.</p>`
+      : `<div class="two">
+          <div class="field"><label>Από</label><input type="time" id="sS" value="${cur.start}"></div>
+          <div class="field"><label>Έως</label><input type="time" id="sE" value="${cur.end}"></div>
+        </div>
+        <div class="field"><label>Θέση</label>
+          <input id="sR" value="${esc(cur.role||'')}" placeholder="π.χ. Operator" autocomplete="off"></div>`}
+    <div id="sWarn" class="warn hide"></div>
+    ${raw.type !== 'vacation' ? `<button class="btn wide pri" id="sOk">Αποθήκευση</button>` : ''}
+    ${ed ? `<button class="btn wide" id="sReset" style="margin-top:8px">Επαναφορά από το αρχείο</button>` : ''}
+    <button class="btn wide danger" id="sDel" style="margin-top:8px">Δεν δουλεύω αυτή τη μέρα</button>
+    <button class="btn wide ghost" id="sX" style="margin-top:6px">Άκυρο</button>`;
+  $('#sheet').classList.remove('hide');
+  if ($('#sS')) {
+    const day = `${raw.year}-${String(raw.month+1).padStart(2,'0')}-${String(raw.day).padStart(2,'0')}`;
+    const warn = () => {
+      const list = overlaps(day, $('#sS').value, $('#sE').value, id);
+      const el = $('#sWarn');
+      el.classList.toggle('hide', !list.length);
+      if (list.length) el.innerHTML = `<b>Πέφτει πάνω σε:</b> ${esc(clashText(list))}`;
+    };
+    ['sS','sE'].forEach(k => { $('#' + k).onchange = warn; $('#' + k).oninput = warn; });
+    warn();
+  }
+  $('#sX').onclick = closeSheet;
+  const done = () => { save(); closeSheet(); render(); };
+  if ($('#sOk')) $('#sOk').onclick = () => {
+    S.shiftEdits[id] = { start:$('#sS').value, end:$('#sE').value, role:$('#sR').value.trim() };
+    done();
+  };
+  if ($('#sReset')) $('#sReset').onclick = () => { delete S.shiftEdits[id]; done(); };
+  $('#sDel').onclick = () => { S.shiftEdits[id] = 'del'; done(); };
+}
+
+function autoTitle(e) {
+  if (e.kind === 'study') return e.course ? 'Διάβασμα ' + e.course : 'Διάβασμα';
+  if (e.kind === 'out') return e.place ? 'Έξοδος · ' + e.place : (e.who ? 'Έξοδος με ' + e.who : 'Έξοδος');
+  if (e.kind === 'shift') return e.topic || (e.who ? 'Δουλειά για ' + e.who : 'Δουλειά');
+  return e.note || 'Καταχώρηση';
+}
+
+const closeSheet = () => $('#sheet').classList.add('hide');
+
+/* ============ wiring ============ */
+document.querySelectorAll('nav button').forEach(b => b.onclick = () => {
+  if (b.dataset.v === 'home') { location.href = '../'; return; }
+  if (b.dataset.v === 'add') return openAdd();
+  view = b.dataset.v; render();
+});
+const step = dir => {
+  if (view === 'week' && calMode === 'month')
+    cursor = new Date(cursor.getFullYear(), cursor.getMonth() + dir, 1);
+  else cursor = addDays(cursor, dir * (view === 'week' ? 7 : 1));
+  render();
+};
+$('#prev').onclick = () => step(-1);
+$('#next').onclick = () => step(1);
+$('#today').onclick = () => { cursor = new Date(); render(); };
+$('#sheet').onclick = e => { if (e.target.id === 'sheet') closeSheet(); };
+
+/* ============ το πλάνο διαβάσματος του Mallou ============
+   Τα μπλοκ διαβάσματος φαίνονται στη μέρα και στην εβδομάδα, μόνο για προβολή:
+   δεν πάνε στο Ημερολόγιο του iPhone και δεν μετράνε στις ώρες, γιατί αλλάζουν μόνα τους με την πρόοδο. */
+let PLAN = null, PLAN_IDX = null;
+function planNow() {
+  if (!PLAN_IDX || typeof MallouPlan === 'undefined') { PLAN = null; return; }
+  let prog = {}, cfg = {};
+  try { prog = JSON.parse(localStorage.getItem('diktya-d1-v1') || '{}') || {}; } catch (e) {}
+  try { cfg = JSON.parse(localStorage.getItem('mallou.plan') || '{}') || {}; } catch (e) {}
+  try { PLAN = MallouPlan.compute({ S, eventsFor, idx: PLAN_IDX, prog, cfg, now: new Date() }); } catch (e) { PLAN = null; }
+}
+function viewEvents(key) {
+  const evs = eventsFor(key);
+  const d = PLAN && PLAN.days.find(x => x.date === key);
+  if (!d || !d.blocks.length) return evs;
+  const lab = id => { for (const c of PLAN_IDX.courses) { const l = c.lecs.find(x => x.id === id); if (l) return `${c.unit || 'Διάλεξη'} ${l.n}`; } return ''; };
+  const SHORT = { dik: 'Δίκτυα', sim: 'Σήματα & Συστήματα', ari: 'Αριθμητική', psi: 'Ψηφιακά', les: 'Λειτουργικά ΙΙ', alg: 'Αλγόριθμοι' };
+  return evs.concat(d.blocks.map(b => ({ kind: 'study', title: (SHORT[b.cid] || b.title) + (b.review ? ' · επανάληψη' : ''),
+    meta: [...new Set(b.items.map(i => i.lec ? lab(i.lec) : 'δικό σου υλικό'))].join(', '), start: b.start, end: b.end, plan: true })))
+    .sort((a, b) => mins(a.start) - mins(b.start) || mins(a.end) - mins(b.end));
+}
+const renderBase = render;
+render = function () { planNow(); renderBase(); };
+
+if (!S.imported.shifts && !S.imported.exams && !S.imported.timetable) view = 'set';
+render();
+fetch('../study/data/index.json').then(r => r.ok ? r.json() : null).then(d => { if (d) { PLAN_IDX = d; render(); } }).catch(() => {});
+</script>
+</body>
+</html>

@@ -89,6 +89,7 @@ main{padding-block:18px calc(110px + env(safe-area-inset-bottom,0px))}
 @media(max-width:520px){.hero{grid-template-columns:1fr}.big{width:100%}.stat b{font-size:26px}}
 </style>
 <main class="wrap" id="app"></main>
+<script src="../app/back.js" data-pos="top"></script>
 
 <style>
 .qhead{display:flex;align-items:center;gap:10px;margin-bottom:12px}
@@ -705,6 +706,7 @@ function home() {
   <div class="chs">${CH.map(([k, n]) => { const qs = ALL.filter(q => q.c === k), m = qs.filter(q => done(q.id)).length; return `<button class="ch" data-ch="${k}"><strong>${n}</strong><small>${m}/${qs.length}</small><span class="bar"><i style="width:${(100 * m / qs.length).toFixed(1)}%"></i></span></button>`; }).join("")}</div>
   <p class="note">Οι ερωτήσεις είναι γραμμένες για εξάσκηση με βάση τον νέο ΚΟΚ (ν. 5209/2025) και δεν είναι η επίσημη τράπεζα θεμάτων. Αν το βιβλίο της σχολής σου έχει διαφορετικά νούμερα (όρια, πρόστιμα), ρώτα τον εκπαιδευτή σου ποια ζητάνε. Η πρόοδος αποθηκεύεται μόνο σε αυτή τη συσκευή.
   <br>Εικόνες πινακίδων: Wikimedia Commons (κυρίως Christaras A, <a href="https://creativecommons.org/licenses/by-sa/3.0/">CC BY-SA 3.0</a>), μέσω του πακέτου @road-signs/gr (MIT).
+  <br><a href="transfer.html">Μεταφορά δεδομένων σε άλλη εφαρμογή</a>
   <br><button class="ghost" id="reset" style="margin-top:10px">Μηδενισμός προόδου</button></p>`;
   app.querySelector("#go-exam").onclick = exam;
   app.querySelector("#go-rules").onclick = rules;
