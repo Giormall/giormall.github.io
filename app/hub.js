@@ -70,6 +70,7 @@ let S = null;
   const evsOn = d => { if (!hasPlanner()) return []; try { return eventsFor(d) || []; } catch (e) { return []; } };
 
   let IDX = null, CFG = loadCfg(), PROG = loadProg(), R = null, SEL = null;
+  let pendingReload = false, lastCheck = 0; // αυτόματη ενημέρωση (δες πιο κάτω)
 
   function compute() {
     S = loadS(); PROG = loadProg();
@@ -350,8 +351,18 @@ let S = null;
       if (existed && again && !opt.keep) f.src = SRC[name];
       paint(name);
     }
-    if (!opt.silent) try { history.replaceState(null, '', name === 'today' ? location.pathname : '#' + name); } catch (e) {}
+    // ιστορικό: από το Σήμερα σε άλλη καρτέλα μπαίνει ένα βήμα, ώστε το «πίσω» του Android να γυρνά στο Σήμερα
+    if (!opt.silent) try {
+      const url = name === 'today' ? location.pathname : '#' + name;
+      if (name !== 'today' && !history.state) history.pushState({ tab: name }, '', url);
+      else history.replaceState(name === 'today' ? null : { tab: name }, '', url);
+    } catch (e) {}
+    if (name === 'today') maybeReload();
   }
+  addEventListener('popstate', e => {
+    const t = (e.state && e.state.tab) || (SRC[location.hash.slice(1)] ? location.hash.slice(1) : 'today');
+    if (t !== TAB) openTab(t, { silent: true, keep: true });
+  });
   function openStudy(lecId) {
     const f = frame('study');
     if (!f) { openTab('study', { src: 'study/#' + lecId }); return; }
@@ -401,7 +412,9 @@ let S = null;
           <span class="ex">Ώρες συνολικά</span><input type="number" min="0" max="200" step="1" inputmode="numeric" data-extra="${esc(t)}" value="${+c.extra[t] || ''}" placeholder="0" aria-label="Ώρες για ${esc(t)}">
           <span class="ex">Εξέταση</span>${examField(t, t)}</div>`).join('')}</div>` : ''}
       <div class="fld"><button class="btn" id="setXfer">Μεταφορά δεδομένων</button></div>
-      <div class="fld" style="border:0"><button class="btn" id="resetCfg">Επαναφορά προεπιλογών</button></div>`;
+      <div class="fld" style="border:0"><button class="btn" id="resetCfg">Επαναφορά προεπιλογών</button></div>
+      <p class="ver" id="ver">Έκδοση …</p>`;
+    showVersion();
 
     const upd = () => { saveCfg(); renderAll(); };
     document.querySelectorAll('[data-st]').forEach(b => b.onclick = () => {
@@ -479,11 +492,61 @@ let S = null;
   addEventListener('storage', () => { if (IDX && TAB === 'today') renderAll(); });
   setInterval(() => { if (!document.hidden && IDX && TAB === 'today' && $('set').classList.contains('hide')) renderAll(); }, 60 * 1000);
 
-  if ('serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost')) {
+  /* ---------- αυτόματη ενημέρωση ----------
+     Σε κάθε άνοιγμα, σε κάθε επιστροφή στην εφαρμογή και κάθε 30 λεπτά ελέγχει αν υπάρχει νέα έκδοση.
+     Μόλις κατέβει όλη, φορτώνει ξανά: αμέσως αν είσαι στο Σήμερα ή αν η εφαρμογή είναι στο παρασκήνιο,
+     αλλιώς μόλις γυρίσεις στο Σήμερα, για να μη σε κόψει μέσα σε παιχνίδι ή διάβασμα. */
+  const SWOK = 'serviceWorker' in navigator && (location.protocol === 'https:' || location.hostname === 'localhost');
+  const hadController = SWOK && !!navigator.serviceWorker.controller;
+  function safeToReload() {
+    const ae = document.activeElement;
+    return TAB === 'today' && $('set').classList.contains('hide') && $('xfer').classList.contains('hide')
+      && !(ae && /^(INPUT|SELECT|TEXTAREA)$/.test(ae.tagName));
+  }
+  function maybeReload(force) {
+    if (!pendingReload) return;
+    if (force || document.hidden || safeToReload()) {
+      pendingReload = false;
+      try { sessionStorage.setItem('mallou.updated', '1'); } catch (e) {}
+      location.reload();
+    }
+  }
+  function checkUpdates() {
+    if (!SWOK || navigator.onLine === false || Date.now() - lastCheck < 60 * 1000) return;
+    lastCheck = Date.now();
+    navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.update().catch(() => {}))).catch(() => {});
+  }
+  function showVersion() {
+    if (!('caches' in window)) return;
+    caches.keys().then(ks => {
+      const k = ks.find(x => x.startsWith('mallou-')), el = $('ver');
+      if (el) el.textContent = k ? `Έκδοση ${k.slice(7)} · ενημερώνεται μόνο του` : 'Ενημερώνεται μόνο του';
+    }).catch(() => {});
+  }
+  function toast(msg) {
+    const t = document.createElement('div'); t.className = 'toast'; t.setAttribute('role', 'status'); t.textContent = msg;
+    document.body.appendChild(t);
+    setTimeout(() => { t.style.opacity = '0'; setTimeout(() => t.remove(), 400); }, 2600);
+  }
+  try { if (sessionStorage.getItem('mallou.updated')) { sessionStorage.removeItem('mallou.updated'); setTimeout(() => toast('Το Mallou ενημερώθηκε'), 400); } } catch (e) {}
+  if (SWOK) {
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      if (!hadController) return; // πρώτη εγκατάσταση, όχι ενημέρωση
+      pendingReload = true; maybeReload();
+    });
     addEventListener('load', () => {
       navigator.serviceWorker.register('sw.js', { updateViaCache: 'none' }).catch(() => {});
       navigator.serviceWorker.register('../mallougames/sw.js', { scope: '../mallougames/' }).catch(() => {});
       navigator.serviceWorker.register('../simata/sw.js', { scope: '../simata/', updateViaCache: 'none' }).catch(() => {});
+      setTimeout(checkUpdates, 3000);
     });
+    document.addEventListener('visibilitychange', () => {
+      if (document.hidden) maybeReload(); else { checkUpdates(); maybeReload(); }
+    });
+    addEventListener('focus', checkUpdates);
+    addEventListener('online', checkUpdates);
+    setInterval(checkUpdates, 30 * 60 * 1000);
   }
+  // να μη σβήσει ο browser τα δεδομένα όταν χρειαστεί χώρο (στο iPhone ισχύει κυρίως για το εικονίδιο της οθόνης Αφετηρίας)
+  try { if (navigator.storage && navigator.storage.persist) navigator.storage.persisted().then(p => { if (!p) navigator.storage.persist().catch(() => {}); }).catch(() => {}); } catch (e) {}
 })();
