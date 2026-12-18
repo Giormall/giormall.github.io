@@ -63,7 +63,7 @@ button,a{font:inherit;touch-action:manipulation}
 
 /* ---- Σελίδα παιχνιδιού για δύο ---- */
 .duel{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:12px;
-  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+  padding:calc(var(--sa-top) + 8px) calc(var(--sa-right) + 14px) calc(var(--sa-bottom) + 12px) calc(var(--sa-left) + 14px)}
 .side{width:100%;max-width:520px;display:flex;flex-direction:column;gap:12px;flex:none}
 .top{display:flex;align-items:center;justify-content:space-between;gap:10px}
 .top h1{font-size:clamp(22px,7.4vw,30px);text-align:center;flex:1;min-width:0;padding:4px 0}
@@ -113,7 +113,7 @@ button,a{font:inherit;touch-action:manipulation}
 .kb button.no{background:#4a3526;color:#b89a80;box-shadow:0 3px 0 #2a1c12}
 .kb button:disabled{cursor:default}
 .kb.off button{pointer-events:none}
-.toast{position:fixed;left:50%;top:calc(env(safe-area-inset-top) + 76px);z-index:70;transform:translate(-50%,-12px);opacity:0;pointer-events:none;
+.toast{position:fixed;left:50%;top:calc(var(--sa-top) + 76px);z-index:70;transform:translate(-50%,-12px);opacity:0;pointer-events:none;
   padding:10px 16px;border-radius:12px;background:#2e170a;color:#ffe9c4;font-weight:800;font-size:16px;white-space:nowrap;
   box-shadow:0 8px 20px rgba(0,0,0,.45),inset 0 0 0 1.5px rgba(255,214,110,.5);transition:opacity .2s,transform .2s}
 .toast.on{opacity:1;transform:translate(-50%,0)}
@@ -140,7 +140,7 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
   box-shadow:inset 0 3px 6px rgba(60,25,5,.35),0 1px 0 rgba(255,235,200,.4)}
 .inp::placeholder{color:#a67c52;font-weight:700}
 .inp:focus{outline:3px solid #ffd256;outline-offset:1px}
-.ov.form{align-items:flex-start;overflow-y:auto;padding-top:calc(env(safe-area-inset-top) + 34px)}
+.ov.form{align-items:flex-start;overflow-y:auto;padding-top:calc(var(--sa-top) + 34px)}
 .fld{display:block;text-align:left;margin-top:14px}
 .fld>span{display:block;margin:0 2px 6px;font-size:14px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 .chips{display:flex;flex-wrap:wrap;gap:8px}
@@ -167,7 +167,7 @@ input,textarea{-webkit-user-select:text;user-select:text;font:inherit}
 /* ---- Σελίδες της παρέας (ρυθμίσεις, λίστες) ---- */
 .page{position:absolute;inset:0;overflow-y:auto;-webkit-overflow-scrolling:touch;overscroll-behavior:contain}
 .pagein{max-width:520px;margin:0 auto;display:flex;flex-direction:column;gap:12px;min-height:100%;
-  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 16px) calc(env(safe-area-inset-left) + 14px)}
+  padding:calc(var(--sa-top) + 8px) calc(var(--sa-right) + 14px) calc(var(--sa-bottom) + 16px) calc(var(--sa-left) + 14px)}
 .panel{padding:14px;border-radius:16px;background:rgba(50,20,2,.28);box-shadow:inset 0 2px 4px rgba(40,15,0,.35)}
 .panel>h3{margin:0 0 10px;font-size:16px;font-weight:800;color:#ffe27a;text-shadow:0 1px 0 var(--brown2)}
 .panel .set{margin-top:10px;padding:0;background:none;box-shadow:none}

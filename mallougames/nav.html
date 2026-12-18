@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
+<script>if(window.self!==window.top)document.documentElement.classList.add('in-mallou')</script><style>/* περιθώρια οθόνης (notch, μπάρα κάτω)· μέσα στο Mallou τα βάζει η εφαρμογή γύρω-γύρω, οπότε εδώ μηδενίζονται */:root{--sa-top:env(safe-area-inset-top,0px);--sa-right:env(safe-area-inset-right,0px);--sa-bottom:env(safe-area-inset-bottom,0px);--sa-left:env(safe-area-inset-left,0px)}html.in-mallou{--sa-top:0px;--sa-right:0px;--sa-bottom:0px;--sa-left:0px}</style>
 <meta charset="utf-8">
 <script>/* Στο iPhone η σελίδα απλώνεται κάτω από την εγκοπή (viewport-fit=cover). Στο Android το ίδιο κάνει μερικά κινητά να κόβουν το κάτω μέρος, οπότε εκεί δεν το ζητάμε. */
 (function(){var a=/Android/i.test(navigator.userAgent);if(a)document.documentElement.className+=' droid';document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(a?'':', viewport-fit=cover')+'">');})();</script>
@@ -20,14 +21,14 @@
 <title>Ναυμαχία</title>
 <style>
 .nv{position:absolute;inset:0;display:flex;flex-direction:column;align-items:center;gap:10px;
-  padding:calc(env(safe-area-inset-top) + 8px) calc(env(safe-area-inset-right) + 14px) calc(env(safe-area-inset-bottom) + 12px) calc(env(safe-area-inset-left) + 14px)}
+  padding:calc(var(--sa-top) + 8px) calc(var(--sa-right) + 14px) calc(var(--sa-bottom) + 12px) calc(var(--sa-left) + 14px)}
 .nv .side{gap:10px}
 .sea{position:relative;flex:none;display:grid;grid-template-columns:repeat(10,1fr);grid-template-rows:repeat(10,1fr);aspect-ratio:1;
   border:5px solid;border-color:#8d5528 #b0723f #e1ad75 #b0723f;border-radius:9px;
   background:linear-gradient(180deg,rgba(30,84,140,.62),rgba(10,44,92,.68)),var(--wdark) center/cover,#12233f;
   box-shadow:0 0 0 1px #6f3d19,0 10px 22px rgba(50,20,0,.4),inset 0 4px 10px rgba(0,0,0,.5)}
-.sea.big{width:min(calc(100vw - 28px),calc(var(--appH,100vh) - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}
-@supports (height:100dvh){.sea.big{width:min(calc(100vw - 28px),calc(var(--appH,100dvh) - 336px - env(safe-area-inset-top) - env(safe-area-inset-bottom)),520px)}}
+.sea.big{width:min(calc(100vw - 28px),calc(var(--appH,100vh) - 336px - var(--sa-top) - var(--sa-bottom)),520px)}
+@supports (height:100dvh){.sea.big{width:min(calc(100vw - 28px),calc(var(--appH,100dvh) - 336px - var(--sa-top) - var(--sa-bottom)),520px)}}
 .sea.small{width:132px;border-width:4px}
 .sea .c{position:relative;border:0;padding:0;margin:0;background:none;box-shadow:inset -1px -1px 0 rgba(4,12,30,.55),inset 1px 1px 0 rgba(170,205,255,.07)}
 .sea.aim .c:not(:disabled){cursor:crosshair}

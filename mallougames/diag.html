@@ -1,6 +1,7 @@
 <!DOCTYPE html>
 <html lang="el">
 <head>
+<script>if(window.self!==window.top)document.documentElement.classList.add('in-mallou')</script><style>/* περιθώρια οθόνης (notch, μπάρα κάτω)· μέσα στο Mallou τα βάζει η εφαρμογή γύρω-γύρω, οπότε εδώ μηδενίζονται */:root{--sa-top:env(safe-area-inset-top,0px);--sa-right:env(safe-area-inset-right,0px);--sa-bottom:env(safe-area-inset-bottom,0px);--sa-left:env(safe-area-inset-left,0px)}html.in-mallou{--sa-top:0px;--sa-right:0px;--sa-bottom:0px;--sa-left:0px}</style>
 <meta charset="utf-8">
 <script>
 (function(){var q=location.search,a=/Android/i.test(navigator.userAgent),c=/cover=1/.test(q)?true:/cover=0/.test(q)?false:!a;window.__cover=c;document.write('<meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no'+(c?', viewport-fit=cover':'')+'">');})();
@@ -19,7 +20,7 @@ body{position:fixed;inset:0;background:#2b1a10;color:#fff;font:14px/1.35 system-
 pre{margin:0;white-space:pre-wrap;word-break:break-word;font:13px/1.4 ui-monospace,Menlo,monospace}
 a,button{color:#ffd256;font:inherit;background:none;border:1px solid #ffd256;border-radius:8px;padding:6px 10px;margin:6px 6px 0 0;display:inline-block;text-decoration:none}
 .p{position:absolute;left:-9999px;top:0;width:1px}
-#sa{position:absolute;left:-9999px;top:0;padding:env(safe-area-inset-top) env(safe-area-inset-right) env(safe-area-inset-bottom) env(safe-area-inset-left)}
+#sa{position:absolute;left:-9999px;top:0;padding:var(--sa-top) var(--sa-right) var(--sa-bottom) var(--sa-left)}
 </style>
 </head>
 <body>
